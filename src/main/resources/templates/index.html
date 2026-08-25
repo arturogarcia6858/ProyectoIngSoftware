@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOTEL - Panel Principal</title>
+
+    <!-- Bootstrap CSS Local -->
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" href="css/bootstrap.min.css">
+
+    <style>
+        :root {
+            --brand-primary: #0f172a;
+            --brand-accent: #2563eb;
+            --brand-surface: #ffffff;
+            --brand-bg: #f1f5f9;
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: var(--brand-bg);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .full-page-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* Banner Hotelero */
+        .hotel-banner {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            border-bottom: 3px solid var(--brand-accent);
+        }
+
+        .hotel-brand-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #ffffff;
+            line-height: 1.2;
+        }
+
+        .hotel-brand-subtitle {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            letter-spacing: 0.03em;
+        }
+
+        /* Contenedor Principal */
+        .app-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Barra Lateral */
+        aside {
+            width: 220px;
+            background-color: var(--brand-surface);
+            border-right: 1px solid #e2e8f0;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .nav-btn {
+            display: block;
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 1px solid #cbd5e1;
+            background-color: #f8fafc;
+            color: #1e293b;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.15s ease;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--brand-accent);
+            border-color: var(--brand-accent);
+            color: #ffffff;
+        }
+
+        /* Panel Principal */
+        main {
+            flex: 1;
+            padding: 1.5rem;
+            overflow: auto;
+            background-color: var(--brand-bg);
+        }
+
+        .main-card {
+            background-color: var(--brand-surface);
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
+        }
+
+        .status-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 2px solid #f1f5f9;
+            margin-bottom: 1.5rem;
+        }
+
+        .status-bar h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #1e293b;
+            margin: 0;
+        }
+
+        .status-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .status-badge {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #475569;
+        }
+
+        /* Tabla Timeline */
+        .timeline-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .timeline-table th, .timeline-table td {
+            border: 1px solid #e2e8f0;
+            padding: 0.75rem;
+            height: 48px;
+            vertical-align: middle;
+            font-size: 0.88rem;
+        }
+
+        .timeline-table th {
+            background-color: #f8fafc;
+            font-weight: 700;
+            color: #1e293b;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.04em;
+        }
+
+        .occupied-cell {
+            background-color: #94a3b8;
+            color: #ffffff;
+            text-align: center;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+        }
+    </style>
+</head>
+<body>
+
+<div class="full-page-container">
+
+    <!-- Banner Corporativo Hotelero -->
+    <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
+        <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div>
+                    <div class="hotel-brand-title">HOTEL</div>
+                    <div class="hotel-brand-subtitle">Sistema de Gestión Hotelera</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="badge bg-light text-dark fw-semibold px-3 py-2 border">👤 Javier</span>
+                <button title="Salir" class="btn btn-outline-light btn-sm px-3">Salir</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="app-body">
+        <!-- Barra Lateral -->
+        <aside>
+            <a th:href="@{/reservacion}" href="reservacion.html" class="nav-btn">Reservación</a>
+            <button class="nav-btn">Check-In</button>
+            <button class="nav-btn">Check-Out</button>
+        </aside>
+
+        <!-- Contenido Central -->
+        <main>
+            <div class="main-card">
+                <div class="status-bar">
+                    <h2>Estado Diario</h2>
+                    <div class="status-pills">
+                        <span class="status-badge">🟢 Disponible: <strong class="text-dark">12</strong></span>
+                        <span class="status-badge">🔴 Ocupadas: <strong class="text-dark">8</strong></span>
+                        <span class="status-badge">🔵 IN: <strong class="text-dark">3</strong></span>
+                        <span class="status-badge">🟠 OUT: <strong class="text-dark">2</strong></span>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="timeline-table">
+                        <thead>
+                        <tr>
+                            <th style="width: 150px;">HABITACIÓN</th>
+                            <th colspan="10" class="text-center">FECHA</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><strong>HAB 101</strong></td>
+                            <td colspan="4" class="occupied-cell">Ocupada</td>
+                            <td></td><td></td><td></td><td></td><td></td><td></td>
+                        </tr>
+                        <tr>
+                            <td><strong>HAB 202</strong></td>
+                            <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                        </tr>
+                        <tr>
+                            <td><strong>HAB 303</strong></td>
+                            <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                        </tr>
+                        <tr>
+                            <td><strong>HAB 304</strong></td>
+                            <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+</div>
+
+<!-- Bootstrap JS Local -->
+<script th:src="@{/js/bootstrap.bundle.min.js}" src="js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
