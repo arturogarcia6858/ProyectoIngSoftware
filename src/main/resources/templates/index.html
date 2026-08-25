@@ -52,7 +52,7 @@
             letter-spacing: 0.03em;
         }
 
-        /* Contenedor Principal */
+        /* Layout */
         .app-body {
             display: flex;
             flex: 1;
@@ -94,12 +94,14 @@
             color: #ffffff;
         }
 
-        /* Panel Principal */
+        /* Área Central */
         main {
             flex: 1;
             padding: 1.5rem;
-            overflow: auto;
+            overflow-y: auto;
             background-color: var(--brand-bg);
+            display: flex;
+            flex-direction: column;
         }
 
         .main-card {
@@ -108,75 +110,67 @@
             border-radius: 12px;
             padding: 1.5rem;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px -2px rgba(0, 0, 0, 0.03);
-        }
-
-        .status-bar {
+            flex: 1;
             display: flex;
-            flex-wrap: wrap;
+            flex-direction: column;
             justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-            padding-bottom: 1.2rem;
-            border-bottom: 2px solid #f1f5f9;
-            margin-bottom: 1.5rem;
         }
 
-        .status-bar h2 {
-            font-size: 1.1rem;
+        .panel-card {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1.25rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .panel-card h3 {
+            font-size: 0.85rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.4rem;
             color: #1e293b;
-            margin: 0;
         }
 
-        .status-pills {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-        }
-
-        .status-badge {
-            background-color: #f8fafc;
-            border: 1px solid #e2e8f0;
-            padding: 0.4rem 0.8rem;
-            border-radius: 6px;
-            font-size: 0.85rem;
+        .field-col label, .field-row label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
             color: #475569;
         }
 
-        /* Tabla Timeline */
-        .timeline-table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            border-radius: 8px;
-            overflow: hidden;
+        .form-control, .form-select {
+            font-size: 0.9rem;
+            border-color: #cbd5e1;
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            background-color: #f8fafc;
+            color: #0f172a;
         }
 
-        .timeline-table th, .timeline-table td {
+        .form-control:focus, .form-select:focus {
+            background-color: #ffffff;
+            border-color: var(--brand-accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        textarea.form-control {
+            resize: none;
+            height: 65px;
+        }
+
+        .summary-box {
+            background-color: #f8fafc;
+            border-radius: 6px;
             border: 1px solid #e2e8f0;
             padding: 0.75rem;
-            height: 48px;
-            vertical-align: middle;
-            font-size: 0.88rem;
-        }
-
-        .timeline-table th {
-            background-color: #f8fafc;
-            font-weight: 700;
-            color: #1e293b;
-            text-transform: uppercase;
-            font-size: 0.8rem;
-            letter-spacing: 0.04em;
-        }
-
-        .occupied-cell {
-            background-color: #94a3b8;
-            color: #ffffff;
-            text-align: center;
-            font-weight: 600;
-            letter-spacing: 0.04em;
         }
     </style>
 </head>
@@ -195,7 +189,6 @@
             </div>
             <div class="d-flex align-items-center gap-3">
                 <span class="badge bg-light text-dark fw-semibold px-3 py-2 border">👤 Javier</span>
-                <button title="Salir" class="btn btn-outline-light btn-sm px-3">Salir</button>
             </div>
         </div>
     </header>
@@ -203,52 +196,226 @@
     <div class="app-body">
         <!-- Barra Lateral -->
         <aside>
-            <a th:href="@{/reservacion}" href="reservacion.html" class="nav-btn">Reservación</a>
+            <a href="#" class="nav-btn">Reservaciones</a>
             <button class="nav-btn">Check-In</button>
             <button class="nav-btn">Check-Out</button>
         </aside>
 
-        <!-- Contenido Central -->
+        <!-- Contenido Central: Campos de Reservación -->
         <main>
             <div class="main-card">
-                <div class="status-bar">
-                    <h2>Estado Diario</h2>
-                    <div class="status-pills">
-                        <span class="status-badge">🟢 Disponible: <strong class="text-dark">12</strong></span>
-                        <span class="status-badge">🔴 Ocupadas: <strong class="text-dark">8</strong></span>
-                        <span class="status-badge">🔵 IN: <strong class="text-dark">3</strong></span>
-                        <span class="status-badge">🟠 OUT: <strong class="text-dark">2</strong></span>
+
+                <!-- Grid de Tarjetas (6 Paneles de tu código) -->
+                <div class="row g-4 mb-4">
+
+                    <!-- 1. Huésped -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="panel-card">
+                            <h3>Huésped</h3>
+                            <div class="field-col">
+                                <label>Nombre:</label>
+                                <input type="text" class="form-control" placeholder="Nombre completo">
+                            </div>
+                            <div class="field-col">
+                                <label>Teléfono:</label>
+                                <input type="text" class="form-control" placeholder="Número de contacto">
+                            </div>
+                            <div class="field-col">
+                                <label>Correo:</label>
+                                <input type="text" class="form-control" placeholder="correo@ejemplo.com">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Estancia -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="panel-card">
+                            <h3>Estancia</h3>
+                            <div class="row g-2">
+                                <div class="col-6 field-col">
+                                    <label>Llegada:</label>
+                                    <input type="date" class="form-control">
+                                </div>
+                                <div class="col-6 field-col">
+                                    <label>Salida:</label>
+                                    <input type="date" class="form-control">
+                                </div>
+                            </div>
+                            <div class="field-col">
+                                <label>Noches:</label>
+                                <input type="number" min="1" value="1" class="form-control">
+                            </div>
+                            <div>
+                                <label class="d-block mb-1" style="font-size: 0.82rem; font-weight: 600; color: #475569;">Ocupantes:</label>
+                                <div class="row g-2">
+                                    <div class="col-6 field-col">
+                                        <label style="font-size: 11px;">Adultos:</label>
+                                        <input type="number"  min="1" value="1" class="form-control">
+                                    </div>
+                                    <div class="col-6 field-col">
+                                        <label style="font-size: 11px;">Niños:</label>
+                                        <input type="number" min="0" value="0" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Habitación -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="panel-card">
+                            <h3>Habitación</h3>
+                            <div class="field-col">
+                                <label>Tipo:</label>
+                                <select class="form-select">
+                                    <option>Sencilla</option>
+                                    <option>Doble</option>
+                                    <option>Suite</option>
+                                </select>
+                            </div>
+                            <div class="field-col">
+                                <label>No. Habitación:</label>
+                                <div class="d-flex align-items-center gap-2">
+                                    <input type="text" placeholder="Ej: 101" class="form-control">
+                                    <label style="font-size: 11px; margin: 0;"></label>
+                                </div>
+                            </div>
+                            <div class="field-col">
+                                <label>Detalles:</label>
+                                <textarea placeholder="Piso, vista, observaciones..." class="form-control"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. Peticiones & Origen -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="panel-card justify-content-between">
+                            <div>
+                                <h3>Peticiones & Origen</h3>
+                                <div class="field-col">
+                                    <label>Notas / Peticiones:</label>
+                                    <textarea placeholder="Cama extra, cuna..." class="form-control"></textarea>
+                                </div>
+                            </div>
+                            <div class="bg-light p-3 rounded border mt-2">
+                                <p class="m-0 text-muted"><strong>Folio:</strong> <span class="text-dark font-monospace fw-bold">HP-713</span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Anticipo / Cobro -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="panel-card">
+                            <h3>Anticipo / Cobro</h3>
+                            <div class="field-col">
+                                <label>Estatus:</label>
+                                <select class="form-select">
+                                    <option>Pendiente</option>
+                                    <option>Parcial</option>
+                                    <option>Pagado</option>
+                                </select>
+                            </div>
+                            <div class="field-col">
+                                <label>Método de Pago:</label>
+                                <select class="form-select" id="metodoPagoSelect" onchange="mostrarCamposDinamicos()">
+                                    <option value="" selected>Seleccione...</option>
+                                    <option value="efectivo">Efectivo</option>
+                                    <option value="tarjeta">Tarjeta (Débito/Crédito)</option>
+                                    <option value="transferencia">Transferencia</option>
+                                </select>
+                            </div>
+
+                            <!-- Campos Dinámicos para EFECTIVO -->
+                            <div id="campos-efectivo" class="campos-metodo-pago mt-2" style="display: none;">
+                                <div class="row g-2">
+                                    <div class="col-6 field-col">
+                                        <label>Monto Recibido:</label>
+                                        <input type="number" class="form-control" placeholder="Ej: 500" step="0.01">
+                                    </div>
+                                    <div class="col-6 field-col">
+                                        <label>Cambio:</label>
+                                        <input type="number" class="form-control bg-light" placeholder="0.00" readonly>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Campos Dinámicos para TARJETA -->
+                            <div id="campos-tarjeta" class="campos-metodo-pago mt-2" style="display: none;">
+                                <div class="row g-2">
+                                    <div class="col-6 field-col">
+                                        <label>Terminación (4 dígitos):</label>
+                                        <input type="text" class="form-control" placeholder="Ej: 4125" maxlength="4">
+                                    </div>
+                                    <div class="col-6 field-col">
+                                        <label>Tipo:</label>
+                                        <select class="form-select">
+                                            <option>Visa</option>
+                                            <option>MasterCard</option>
+                                            <option>Amex</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="field-col mt-2">
+                                    <label>Código de Autorización:</label>
+                                    <input type="text" class="form-control" placeholder="No. de aprobación/voucher">
+                                </div>
+                            </div>
+
+                            <!-- Campos Dinámicos para TRANSFERENCIA -->
+                            <div id="campos-transferencia" class="campos-metodo-pago mt-2" style="display: none;">
+                                <div class="field-col">
+                                    <label>Banco Origen (Huésped):</label>
+                                    <input type="text" class="form-control" placeholder="Ej: BBVA, Santander...">
+                                </div>
+                                <div class="field-col mt-2">
+                                    <label>Clave de Rastreo / Referencia:</label>
+                                    <input type="text" class="form-control" placeholder="Número de referencia SPEI">
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+
+
+                    <!-- 4. Resumen Financiero -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="panel-card justify-content-between">
+                            <div>
+                                <h3>Resumen Financiero</h3>
+                                <div class="summary-box mb-3">
+                                    <p class="mb-2 d-flex justify-content-between text-muted">
+                                        <span>Tarifa:</span> <strong class="text-dark">$0.00</strong>
+                                    </p>
+                                    <p class="mb-0 d-flex justify-content-between text-muted">
+                                        <span>Cargos extra:</span> <strong class="text-dark">$0.00</strong>
+                                    </p>
+                                </div>
+                                <hr style="border: none; border-top: 1px dashed #cbd5e1; margin: 10px 0;">
+                                <p class="mb-2 d-flex justify-content-between" style="font-size: 15px;">
+                                    <span>Total:</span> <strong>$0.00</strong>
+                                </p>
+                                <p class="mb-2 d-flex justify-content-between text-muted">
+                                    <span>Anticipo / Pagado:</span> <strong class="text-success">$0.00</strong>
+                                </p>
+                            </div>
+                            <div class="pt-2 border-top">
+                                <p class="text-danger fw-bold mb-0 d-flex justify-content-between fs-6">
+                                    <span>Pendiente:</span> <span>$0.00</span>
+                                </p>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="table-responsive">
-                    <table class="timeline-table">
-                        <thead>
-                        <tr>
-                            <th style="width: 150px;">HABITACIÓN</th>
-                            <th colspan="10" class="text-center">FECHA</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr>
-                            <td><strong>HAB 101</strong></td>
-                            <td colspan="4" class="occupied-cell">Ocupada</td>
-                            <td></td><td></td><td></td><td></td><td></td><td></td>
-                        </tr>
-                        <tr>
-                            <td><strong>HAB 202</strong></td>
-                            <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
-                        </tr>
-                        <tr>
-                            <td><strong>HAB 303</strong></td>
-                            <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
-                        </tr>
-                        <tr>
-                            <td><strong>HAB 304</strong></td>
-                            <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
-                        </tr>
-                        </tbody>
-                    </table>
+                <!-- Botones de Acción Inferiores -->
+                <div class="border-top pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <a th:href="@{/}" href="http://localhost:8081/" class="btn btn-outline-secondary px-4 fw-medium">✕ Cancelar</a>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-primary px-4 fw-semibold shadow-sm">✔ Confirmar (PDF)</button>
+                    </div>
                 </div>
             </div>
         </main>
@@ -258,5 +425,28 @@
 
 <!-- Bootstrap JS Local -->
 <script th:src="@{/js/bootstrap.bundle.min.js}" src="js/bootstrap.bundle.min.js"></script>
+
+<!-- Script para mostrar/ocultar los campos de pago -->
+<script>
+    function mostrarCamposDinamicos() {
+        // 1. Ocultar todos los divs que tienen la clase "campos-metodo-pago"
+        const todosLosCampos = document.querySelectorAll('.campos-metodo-pago');
+        todosLosCampos.forEach(function(div) {
+            div.style.display = 'none';
+        });
+
+        // 2. Obtener el valor de la opción seleccionada
+        const metodoSeleccionado = document.getElementById('metodoPagoSelect').value;
+
+        // 3. Si hay un método seleccionado válido, mostrar el div correspondiente
+        if (metodoSeleccionado) {
+            const camposAMostrar = document.getElementById('campos-' + metodoSeleccionado);
+            if (camposAMostrar) {
+                camposAMostrar.style.display = 'block';
+            }
+        }
+    }
+</script>
+
 </body>
 </html>
