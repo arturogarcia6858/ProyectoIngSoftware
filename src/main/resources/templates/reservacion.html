@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOTEL - Gestión de Reservación</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <style>
+        :root { --brand-primary: #0f172a; --brand-accent: #2563eb; --brand-surface: #ffffff; --brand-bg: #f1f5f9; }
+        html, body { height: 100%; margin: 0; padding: 0; background-color: var(--brand-bg); font-family: system-ui, -apple-system, sans-serif; }
+        .full-page-container { display: flex; flex-direction: column; min-height: 100vh; width: 100%; }
+        .hotel-banner { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%); border-bottom: 3px solid var(--brand-accent); }
+        .hotel-brand-title { font-size: 1.35rem; font-weight: 800; text-transform: uppercase; color: #ffffff; }
+        .hotel-brand-subtitle { font-size: 0.8rem; color: #94a3b8; }
+        .app-body { display: flex; flex: 1; overflow: hidden; }
+        aside { width: 220px; background-color: var(--brand-surface); border-right: 1px solid #e2e8f0; padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+        .nav-btn { display: block; width: 100%; padding: 0.7rem 1rem; border: 1px solid #cbd5e1; background-color: #f8fafc; color: #1e293b; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; text-align: center; text-decoration: none; border-radius: 8px; transition: all 0.15s ease; }
+        .nav-btn:hover { background-color: var(--brand-accent); color: #ffffff; }
+        main { flex: 1; padding: 1.5rem; overflow-y: auto; background-color: var(--brand-bg); display: flex; flex-direction: column; }
+        .main-card { background-color: var(--brand-surface); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.03); flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .panel-card { background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.25rem; height: 100%; display: flex; flex-direction: column; gap: 0.65rem; }
+        .panel-card h3 { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; border-bottom: 2px solid #f1f5f9; padding-bottom: 0.5rem; margin-bottom: 0.4rem; color: #1e293b; }
+        .field-col label { font-size: 0.82rem; font-weight: 600; margin-bottom: 0.25rem; color: #475569; }
+        .form-control, .form-select { font-size: 0.9rem; border-color: #cbd5e1; border-radius: 6px; padding: 0.5rem 0.75rem; background-color: #f8fafc; color: #0f172a; }
+        .form-control:focus, .form-select:focus { background-color: #ffffff; border-color: var(--brand-accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+        .summary-box { background-color: #f8fafc; border-radius: 6px; border: 1px solid #e2e8f0; padding: 0.75rem; }
+    </style>
+</head>
+<body>
+
+<div class="full-page-container">
+    <header class="hotel-banner text-white px-4 py-3 sticky-top">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <div>
+                <div class="hotel-brand-title">HOTEL</div>
+                <div class="hotel-brand-subtitle">Sistema de Gestión Hotelera</div>
+            </div>
+            <span class="badge bg-light text-dark fw-semibold px-3 py-2 border">👤 Arturo</span>
+        </div>
+    </header>
+
+    <div class="app-body">
+        <aside>
+            <a th:href="@{/}" class="nav-btn">Ver Reservas</a>
+        </aside>
+
+        <main>
+            <form class="main-card" id="reservationForm" th:action="@{/reservacion/guardar}" th:object="${reservation}" method="post">
+                <input type="hidden" th:field="*{folio}">
+
+                <div class="row g-4 mb-4">
+                    <!-- 1. Huésped -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="panel-card">
+                            <h3>Huésped</h3>
+                            <div class="field-col">
+                                <label>Nombre:</label>
+                                <input type="text" class="form-control" th:field="*{guestName}" required>
+                            </div>
+                            <div class="field-col">
+                                <label>Teléfono:</label>
+                                <input type="text" class="form-control" th:field="*{guestPhone}">
+                            </div>
+                            <div class="field-col">
+                                <label>Correo:</label>
+                                <input type="text" class="form-control" th:field="*{guestEmail}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Estancia -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="panel-card">
+                            <h3>Estancia</h3>
+                            <div class="row g-2">
+                                <div class="col-6 field-col">
+                                    <label>Llegada:</label>
+                                    <input type="date" class="form-control" th:field="*{arrivalDate}" id="arrivalDate" required>
+                                </div>
+                                <div class="col-6 field-col">
+                                    <label>Salida:</label>
+                                    <input type="date" class="form-control" th:field="*{departureDate}" id="departureDate" required>
+                                </div>
+                            </div>
+                            <div class="field-col">
+                                <label>Noches:</label>
+                                <input type="number" class="form-control bg-light" th:field="*{nights}" id="nights" readonly>
+                            </div>
+                            <div>
+                                <label class="d-block mb-1">Ocupantes:</label>
+                                <div class="row g-2">
+                                    <div class="col-6 field-col">
+                                        <label>Adultos:</label>
+                                        <input type="number" min="1" class="form-control" th:field="*{adults}">
+                                    </div>
+                                    <div class="col-6 field-col">
+                                        <label>Niños:</label>
+                                        <input type="number" min="0" class="form-control" th:field="*{children}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Habitación -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="panel-card">
+                            <h3>Habitación</h3>
+                            <div class="field-col">
+                                <label>Tipo:</label>
+                                <select class="form-select" th:field="*{roomType}" id="roomType">
+                                    <option value="Sencilla">Sencilla</option>
+                                    <option value="Doble">Doble</option>
+                                    <option value="Suite">Suite</option>
+                                </select>
+                            </div>
+                            <div class="field-col">
+                                <label>No. Habitación:</label>
+                                <select class="form-select" th:field="*{roomNumber}" id="roomNumber">
+                                    <!-- Opciones JS -->
+                                </select>
+                            </div>
+                            <div class="field-col">
+                                <label>Detalles:</label>
+                                <textarea class="form-control" th:field="*{roomDetails}"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 6. Peticiones & Origen -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="panel-card justify-content-between">
+                            <div>
+                                <h3>Peticiones & Origen</h3>
+                                <div class="field-col">
+                                    <label>Notas / Peticiones:</label>
+                                    <textarea class="form-control" th:field="*{notes}"></textarea>
+                                </div>
+                            </div>
+                            <div class="bg-light p-3 rounded border mt-2">
+                                <p class="m-0 text-muted"><strong>Folio:</strong>
+                                    <span class="text-dark font-monospace fw-bold" th:text="${reservation.folio != null ? reservation.folio : 'Se generará al guardar'}"></span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5. Anticipo / Cobro -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="panel-card">
+                            <h3>Anticipo / Cobro</h3>
+                            <div class="field-col">
+                                <label>Método de Pago:</label>
+                                <select class="form-select" th:field="*{paymentMethod}" id="metodoPagoSelect">
+                                    <option value="">Seleccione...</option>
+                                    <option value="Efectivo">Efectivo</option>
+                                    <option value="Tarjeta">Tarjeta (Débito/Crédito)</option>
+                                    <option value="Transferencia">Transferencia</option>
+                                </select>
+                            </div>
+
+                            <!-- Campos Dinámicos -->
+                            <div id="campos-efectivo" class="campos-metodo-pago mt-2" style="display: none;">
+                                <div class="row g-2">
+                                    <div class="col-6 field-col">
+                                        <label>Monto Recibido:</label>
+                                        <input type="number" class="form-control" id="montoRecibido" placeholder="Ej: 500" step="0.01">
+                                        <!-- Alerta agregada -->
+                                        <span id="efectivoWarning" class="text-danger mt-1 fw-bold" style="font-size: 11px; display: none;">¡Fondos insuficientes!</span>
+                                    </div>
+                                    <div class="col-6 field-col">
+                                        <label>Cambio:</label>
+                                        <input type="number" class="form-control bg-light" id="cambio" placeholder="0.00" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="campos-tarjeta" class="campos-metodo-pago mt-2" style="display: none;">
+                                <div class="row g-2">
+                                    <div class="col-6 field-col">
+                                        <label>Terminación (4 dígitos):</label>
+                                        <input type="text" class="form-control" placeholder="Ej: 4125" maxlength="4">
+                                    </div>
+                                    <div class="col-6 field-col">
+                                        <label>Tipo:</label>
+                                        <select class="form-select">
+                                            <option>Visa</option>
+                                            <option>MasterCard</option>
+                                            <option>Amex</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="field-col mt-2">
+                                    <label>Código de Autorización:</label>
+                                    <input type="text" class="form-control" placeholder="No. de aprobación/voucher">
+                                </div>
+                            </div>
+                            <div id="campos-transferencia" class="campos-metodo-pago mt-2" style="display: none;">
+                                <div class="field-col">
+                                    <label>Banco Origen:</label>
+                                    <input type="text" class="form-control" placeholder="Ej: BBVA, Santander...">
+                                </div>
+                                <div class="field-col mt-2">
+                                    <label>Clave de Rastreo:</label>
+                                    <input type="text" class="form-control" placeholder="Número de referencia SPEI">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Resumen Financiero -->
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="panel-card justify-content-between">
+                            <div>
+                                <h3>Resumen Financiero</h3>
+                                <div class="summary-box mb-3">
+                                    <p class="mb-2 d-flex justify-content-between text-muted">
+                                        <span>Tarifa x Noche:</span> <strong class="text-dark" id="displayTarifa">$0.00</strong>
+                                    </p>
+                                    <p class="mb-0 d-flex justify-content-between text-muted">
+                                        <span>Cargos extra:</span> <strong class="text-dark">$0.00</strong>
+                                    </p>
+                                </div>
+                                <hr style="border: none; border-top: 1px dashed #cbd5e1; margin: 10px 0;">
+                                <p class="mb-2 d-flex justify-content-between" style="font-size: 15px;">
+                                    <span>Total:</span> <strong id="displayTotal">$0.00</strong>
+                                </p>
+                            </div>
+
+                            <div class="pt-2 border-top">
+                                <p class="text-danger fw-bold mb-0 d-flex justify-content-between fs-6">
+                                    <span>Pendiente:</span> <span id="displayPendiente">$0.00</span>
+                                </p>
+                            </div>
+                            <div class="field-col">
+                                <label>Estatus:</label>
+                                <select class="form-select" th:field="*{paymentStatus}">
+                                    <option value="Pendiente">Pendiente</option>
+                                    <option value="Parcial">Parcial</option>
+                                    <option value="Pagado">Pagado</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Botones -->
+                <div class="border-top pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <a th:href="@{/}" class="btn btn-outline-secondary px-4 fw-medium">✕ Cancelar</a>
+                    <!-- ID agregado al botón -->
+                    <button type="submit" id="btnGuardar" class="btn btn-primary px-4 fw-semibold shadow-sm">✔ Confirmar y Guardar</button>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+
+<script>
+    /* --- CONFIGURACIÓN DEL HOTEL --- */
+    const habitacionesDisponibles = {
+        "Sencilla": ["101", "102", "103", "104", "105"],
+        "Doble": ["201", "202", "203", "204"],
+        "Suite": ["301", "302"]
+    };
+
+    const tarifas = {
+        "Sencilla": 850.00,
+        "Doble": 1300.00,
+        "Suite": 2100.00
+    };
+
+    let totalCalculado = 0;
+
+    const formatMoneda = new Intl.NumberFormat('es-MX', {
+        style: 'currency',
+        currency: 'MXN'
+    });
+
+    const arrivalDate = document.getElementById('arrivalDate');
+    const departureDate = document.getElementById('departureDate');
+    const nightsInput = document.getElementById('nights');
+    const roomType = document.getElementById('roomType');
+    const roomNumberSelect = document.getElementById('roomNumber');
+
+    const displayTarifa = document.getElementById('displayTarifa');
+    const displayTotal = document.getElementById('displayTotal');
+    const displayPendiente = document.getElementById('displayPendiente');
+
+    const metodoPagoSelect = document.getElementById('metodoPagoSelect');
+    const montoRecibidoInput = document.getElementById('montoRecibido');
+    const cambioInput = document.getElementById('cambio');
+
+    const efectivoWarning = document.getElementById('efectivoWarning');
+    const btnGuardar = document.getElementById('btnGuardar');
+
+    function mostrarCamposDinamicos() {
+        document.querySelectorAll('.campos-metodo-pago').forEach(div => div.style.display = 'none');
+        const metodo = metodoPagoSelect.value.toLowerCase();
+
+        if (metodo) {
+            const div = document.getElementById('campos-' + metodo);
+            if(div) div.style.display = 'block';
+        }
+
+        calcularPago();
+    }
+
+    function actualizarHabitaciones() {
+        const tipo = roomType.value;
+        const opciones = habitacionesDisponibles[tipo] || [];
+
+        roomNumberSelect.innerHTML = '';
+        opciones.forEach(hab => {
+            const option = document.createElement('option');
+            option.value = hab;
+            option.textContent = "HAB " + hab;
+            roomNumberSelect.appendChild(option);
+        });
+    }
+
+    function calcularTotales() {
+        let noches = 0;
+
+        if (arrivalDate.value && departureDate.value) {
+            const fechaLlegada = new Date(arrivalDate.value + 'T00:00:00');
+            const fechaSalida = new Date(departureDate.value + 'T00:00:00');
+
+            if (fechaSalida > fechaLlegada) {
+                const difTiempo = Math.abs(fechaSalida - fechaLlegada);
+                noches = Math.ceil(difTiempo / (1000 * 60 * 60 * 24));
+            }
+        }
+
+        nightsInput.value = noches > 0 ? noches : 1;
+        noches = nightsInput.value;
+
+        const tipoSeleccionado = roomType.value;
+        const tarifaNoche = tarifas[tipoSeleccionado] || 0;
+
+        totalCalculado = tarifaNoche * noches;
+
+        displayTarifa.textContent = formatMoneda.format(tarifaNoche);
+        displayTotal.textContent = formatMoneda.format(totalCalculado);
+
+        calcularPago();
+    }
+
+    function calcularPago() {
+        const metodo = metodoPagoSelect.value.toLowerCase();
+        let pendiente = totalCalculado;
+        let cambio = 0;
+
+        if (metodo === 'efectivo') {
+            const montoRecibido = parseFloat(montoRecibidoInput.value) || 0;
+
+            if (montoRecibido >= totalCalculado) {
+                cambio = montoRecibido - totalCalculado;
+                pendiente = 0;
+                // Suficiente dinero: Ocultar advertencia, habilitar botón
+                efectivoWarning.style.display = 'none';
+                btnGuardar.disabled = false;
+            } else {
+                cambio = 0;
+                pendiente = totalCalculado - montoRecibido;
+                // Falta dinero: Mostrar advertencia, deshabilitar botón
+                if (montoRecibido > 0 || montoRecibidoInput.value !== "") {
+                    efectivoWarning.style.display = 'block';
+                }
+                btnGuardar.disabled = true;
+            }
+            cambioInput.value = cambio.toFixed(2);
+        } else {
+            // Limpiar y resetear si no es efectivo
+            montoRecibidoInput.value = '';
+            cambioInput.value = '';
+            efectivoWarning.style.display = 'none';
+            btnGuardar.disabled = false;
+        }
+
+        displayPendiente.textContent = formatMoneda.format(pendiente);
+    }
+
+    // Event Listeners
+    arrivalDate.addEventListener('change', calcularTotales);
+    departureDate.addEventListener('change', calcularTotales);
+    roomType.addEventListener('change', () => {
+        actualizarHabitaciones();
+        calcularTotales();
+    });
+
+    metodoPagoSelect.addEventListener('change', mostrarCamposDinamicos);
+    montoRecibidoInput.addEventListener('input', calcularPago);
+
+    window.onload = () => {
+        mostrarCamposDinamicos();
+        actualizarHabitaciones();
+        calcularTotales();
+    };
+</script>
+</body>
+</html>
