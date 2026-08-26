@@ -49,7 +49,6 @@
                 <input type="hidden" th:field="*{folio}">
 
                 <div class="row g-4 mb-4">
-                    <!-- 1. Huésped -->
                     <div class="col-12 col-md-6 col-lg-4">
                         <div class="panel-card">
                             <h3>Huésped</h3>
@@ -214,7 +213,7 @@
                                 <h3>Resumen Financiero</h3>
                                 <div class="summary-box mb-3">
                                     <p class="mb-2 d-flex justify-content-between text-muted">
-                                        <span>Tarifa x Noche:</span> <strong class="text-dark" id="displayTarifa">$0.00</strong>
+                                        <span>Tarifa por Noche:</span> <strong class="text-dark" id="displayTarifa">$0.00</strong>
                                     </p>
                                     <p class="mb-0 d-flex justify-content-between text-muted">
                                         <span>Cargos extra:</span> <strong class="text-dark">$0.00</strong>
@@ -356,13 +355,11 @@
             if (montoRecibido >= totalCalculado) {
                 cambio = montoRecibido - totalCalculado;
                 pendiente = 0;
-                // Suficiente dinero: Ocultar advertencia, habilitar botón
                 efectivoWarning.style.display = 'none';
                 btnGuardar.disabled = false;
             } else {
                 cambio = 0;
                 pendiente = totalCalculado - montoRecibido;
-                // Falta dinero: Mostrar advertencia, deshabilitar botón
                 if (montoRecibido > 0 || montoRecibidoInput.value !== "") {
                     efectivoWarning.style.display = 'block';
                 }
@@ -370,7 +367,6 @@
             }
             cambioInput.value = cambio.toFixed(2);
         } else {
-            // Limpiar y resetear si no es efectivo
             montoRecibidoInput.value = '';
             cambioInput.value = '';
             efectivoWarning.style.display = 'none';

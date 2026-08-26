@@ -84,16 +84,15 @@
                         <tbody>
                         <!-- Iteración de reservas con Thymeleaf -->
                         <tr class="data-row" th:each="res : ${reservations}">
-                            <td class="fw-bold text-primary" th:text="${res.folio}">HP-713</td>
-                            <td th:text="${res.guestName}">Juan Pérez</td>
-                            <td th:text="${res.roomNumber + ' (' + res.roomType + ')'}">101 (Sencilla)</td>
-                            <td th:text="${res.arrivalDate}">2026-08-01</td>
-                            <td th:text="${res.departureDate}">2026-08-05</td>
+                            <td class="fw-bold text-primary" th:text="${res.folio}"></td>
+                            <td th:text="${res.guestName}"></td>
+                            <td th:text="${res.roomNumber + ' (' + res.roomType + ')'}"></td>
+                            <td th:text="${res.arrivalDate}"></td>
+                            <td th:text="${res.departureDate}"></td>
                             <td>
-                                <!-- Insignia dinámica basada en el estatus (Opcional, pero se ve mejor) -->
                                 <span class="badge border"
                                       th:classappend="${res.paymentStatus == 'Pagado' ? 'bg-success-subtle text-success border-success-subtle' : (res.paymentStatus == 'Parcial' ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-danger-subtle text-danger border-danger-subtle')}"
-                                      th:text="${res.paymentStatus}">Pagado</span>
+                                      th:text="${res.paymentStatus}"></span>
                             </td>
                             <td class="text-center">
                                 <div class="btn-group">
@@ -103,7 +102,6 @@
                             </td>
                         </tr>
 
-                        <!-- Mensaje cuando la tabla está vacía o no hay resultados -->
                         <tr id="emptyMessageRow" th:if="${reservations.empty}">
                             <td colspan="7" class="text-center text-muted py-4">
                                 No hay reservaciones registradas en el sistema.
@@ -118,36 +116,29 @@
     </div>
 </div>
 
-<!-- Bootstrap JS Local -->
 <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 
-<!-- Script del Buscador -->
 <script>
     const searchInput = document.getElementById('searchInput');
     const tableRows = document.querySelectorAll('#reservationsTable tbody tr.data-row');
     const emptyMessageRow = document.getElementById('emptyMessageRow');
 
-    // Escuchar cada vez que el usuario teclea en el buscador
     searchInput.addEventListener('keyup', function() {
         const filterText = this.value.toLowerCase();
         let visibleRows = 0;
 
         tableRows.forEach(row => {
-            // Convierte todo el texto de la fila a minúsculas para compararlo
             const rowText = row.textContent.toLowerCase();
 
-            // Si el texto de la fila incluye lo que el usuario escribió, se muestra
             if (rowText.includes(filterText)) {
                 row.style.display = '';
                 visibleRows++;
             } else {
-                row.style.display = 'none'; // Se oculta
+                row.style.display = 'none';
             }
         });
 
-        // Manejo del mensaje de "tabla vacía" en caso de que ninguna fila coincida con la búsqueda
         if (emptyMessageRow) {
-            // Si no hay filas visibles y el usuario sí buscó algo, mostrar un mensaje (solo si no estaba ya vacío por defecto)
             if (visibleRows === 0 && tableRows.length > 0) {
                 emptyMessageRow.style.display = '';
                 emptyMessageRow.querySelector('td').textContent = "No se encontraron coincidencias para '" + this.value + "'";
@@ -157,6 +148,5 @@
         }
     });
 </script>
-
 </body>
 </html>

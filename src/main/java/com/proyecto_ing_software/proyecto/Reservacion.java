@@ -17,7 +17,53 @@ public class Reservacion {
     private String paymentMethod;
     private String notes;
 
-    // Genera los Getters y Setters para todas las variables
+
+
+    public Reservacion(String folio, String guestName, String guestPhone, String guestEmail,
+                       String arrivalDate, String departureDate, int nights, int adults, int children,
+                       String roomType, String roomDetails, String roomNumber, String paymentStatus,
+                       String paymentMethod, String notes) {
+        this.folio = folio;
+        this.guestName = guestName;
+        this.guestPhone = guestPhone;
+        this.guestEmail = guestEmail;
+        this.arrivalDate = arrivalDate;
+        this.departureDate = departureDate;
+        this.nights = nights;
+        this.adults = adults;
+        this.children = children;
+        this.roomType = roomType;
+        this.roomDetails = roomDetails;
+        this.roomNumber = roomNumber;
+        this.paymentStatus = paymentStatus;
+        this.paymentMethod = paymentMethod;
+        this.notes = notes;
+    }
+
+    public Reservacion() {
+    }
+
+    @Override
+    public String toString() {
+        return "Reservacion{" +
+                "folio='" + folio + '\'' +
+                ", guestName='" + guestName + '\'' +
+                ", guestPhone='" + guestPhone + '\'' +
+                ", guestEmail='" + guestEmail + '\'' +
+                ", arrivalDate='" + arrivalDate + '\'' +
+                ", departureDate='" + departureDate + '\'' +
+                ", nights=" + nights +
+                ", adults=" + adults +
+                ", children=" + children +
+                ", roomType='" + roomType + '\'' +
+                ", roomNumber='" + roomNumber + '\'' +
+                ", roomDetails='" + roomDetails + '\'' +
+                ", paymentStatus='" + paymentStatus + '\'' +
+                ", paymentMethod='" + paymentMethod + '\'' +
+                ", notes='" + notes + '\'' +
+                '}';
+    }
+
     public String getFolio() { return folio; }
     public void setFolio(String folio) { this.folio = folio; }
     public String getGuestName() { return guestName; }
