@@ -366,18 +366,11 @@
     function generarPDFyGuardar() {
         const form = document.getElementById('reservationForm');
 
-        // Validar campos obligatorios
         if (!form.checkValidity()) {
             form.reportValidity();
             return;
         }
-
-        // Abre el diálogo de impresión nativo del navegador.
-        // En Destino, el usuario debe seleccionar "Guardar como PDF".
         window.print();
-
-        // Una vez que el usuario cierre el diálogo (guarde o cancele el PDF),
-        // el código continúa aquí y envía los datos a Spring Boot.
         form.submit();
     }
 
