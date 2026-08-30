@@ -130,7 +130,7 @@
                     <div class="col-12 col-md-6 col-lg-4">
                         <div class="panel-card justify-content-between">
                             <div>
-                                <h3>Peticiones & Origen</h3>
+                                <h3>Peticiones</h3>
                                 <div class="field-col">
                                     <label>Notas / Peticiones:</label>
                                     <textarea class="form-control" th:field="*{notes}"></textarea>
@@ -275,6 +275,7 @@
         currency: 'MXN'
     });
 
+    // Elementos del DOM
     const arrivalDate = document.getElementById('arrivalDate');
     const departureDate = document.getElementById('departureDate');
     const nightsInput = document.getElementById('nights');
@@ -289,8 +290,26 @@
     const montoRecibidoInput = document.getElementById('montoRecibido');
     const cambioInput = document.getElementById('cambio');
 
-    const efectivoWarning = document.getElementById('efectivoWarning');
-    const btnGuardar = document.getElementById('btnGuardar');
+    // Capturamos el select del estatus de pago (Thymeleaf le asigna este ID automáticamente)
+    const paymentStatusSelect = document.getElementById('paymentStatus');
+
+    const tzOffset = (new Date()).getTimezoneOffset() * 60000;
+    const today = (new Date(Date.now() - tzOffset)).toISOString().split('T')[0];
+
+    // 2. Bloquear fechas pasadas en Llegada y Salida por defecto
+    arrivalDate.setAttribute('min', today);
+    departureDate.setAttribute('min', today);
+
+    // 3. Cuando cambia la llegada, la salida mínima debe ser ese mismo día (o el día siguiente)
+    arrivalDate.addEventListener('change', function() {
+        departureDate.setAttribute('min', this.value);
+
+        // Si ya había una fecha de salida y quedó "atrás" de la nueva llegada, la empujamos
+        if (departureDate.value && departureDate.value < this.value) {
+            departureDate.value = this.value;
+            calcularTotales(); // Recalculamos para que no queden valores negativos
+        }
+    });
 
     function mostrarCamposDinamicos() {
         document.querySelectorAll('.campos-metodo-pago').forEach(div => div.style.display = 'none');
@@ -349,31 +368,40 @@
         let pendiente = totalCalculado;
         let cambio = 0;
 
+        // Cálculos financieros si es efectivo
         if (metodo === 'efectivo') {
             const montoRecibido = parseFloat(montoRecibidoInput.value) || 0;
 
             if (montoRecibido >= totalCalculado) {
                 cambio = montoRecibido - totalCalculado;
                 pendiente = 0;
-                efectivoWarning.style.display = 'none';
-                btnGuardar.disabled = false;
             } else {
                 cambio = 0;
                 pendiente = totalCalculado - montoRecibido;
-                if (montoRecibido > 0 || montoRecibidoInput.value !== "") {
-                    efectivoWarning.style.display = 'block';
-                }
-                btnGuardar.disabled = true;
             }
             cambioInput.value = cambio.toFixed(2);
         } else {
+            // Si elige tarjeta o transferencia, reseteamos los inputs de efectivo
             montoRecibidoInput.value = '';
             cambioInput.value = '';
-            efectivoWarning.style.display = 'none';
-            btnGuardar.disabled = false;
+
+            // Opcional: Si quieres que Tarjeta/Transferencia cuenten como pagado automático:
+            // if (metodo === 'tarjeta' || metodo === 'transferencia') pendiente = 0;
         }
 
+        // Actualizamos UI de resumen
         displayPendiente.textContent = formatMoneda.format(pendiente);
+
+        // Actualización Automática del Estatus de Pago
+        if (paymentStatusSelect) {
+            if (pendiente === 0 && totalCalculado > 0) {
+                paymentStatusSelect.value = "Pagado";
+            } else if (pendiente > 0 && pendiente < totalCalculado) {
+                paymentStatusSelect.value = "Parcial";
+            } else {
+                paymentStatusSelect.value = "Pendiente";
+            }
+        }
     }
 
     // Event Listeners
