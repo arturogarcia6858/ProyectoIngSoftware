@@ -30,15 +30,11 @@
         /* --- ESTILOS EXCLUSIVOS PARA GENERAR EL PDF NATIVO --- */
         @media print {
             body { background-color: #ffffff !important; }
-            /* Ocultamos todo lo que no queremos que salga en el PDF */
             header, aside, #botonesAccion { display: none !important; }
-            /* Ajustamos el contenedor principal para que ocupe todo el espacio de la hoja */
             .app-body { overflow: visible !important; }
             main { padding: 0 !important; margin: 0 !important; overflow: visible !important; }
             .main-card { border: none !important; box-shadow: none !important; padding: 0 !important; }
-            /* Evitamos que las tarjetas se corten a la mitad entre hojas */
             .panel-card { border: 1px solid #cbd5e1 !important; break-inside: avoid; }
-            /* Quitar el borde gris de los inputs para que parezca un reporte limpio */
             .form-control, .form-select { border: none !important; background-color: transparent !important; padding-left: 0 !important; font-weight: bold; }
         }
     </style>
@@ -137,7 +133,9 @@
                                 </div>
                                 <div class="field-col">
                                     <label>Detalles:</label>
-                                    <textarea class="form-control" th:field="*{roomDetails}"></textarea>
+                                    <div id="roomDetailsLabel" class="form-control bg-light text-muted border-0" style="min-height: 65px; height: auto; font-size: 0.8rem; line-height: 1.4;">
+                                    </div>
+                                    <input type="hidden" th:field="*{roomDetails}" id="roomDetailsInput">
                                 </div>
                             </div>
                         </div>
@@ -162,14 +160,7 @@
                         <div class="col-12 col-md-6 col-lg-4">
                             <div class="panel-card">
                                 <h3>Anticipo / Cobro</h3>
-                                <div class="field-col">
-                                    <label>Estatus:</label>
-                                    <select class="form-select" th:field="*{paymentStatus}" id="paymentStatus">
-                                        <option value="Pendiente">Pendiente</option>
-                                        <option value="Parcial">Parcial</option>
-                                        <option value="Pagado">Pagado</option>
-                                    </select>
-                                </div>
+
                                 <div class="field-col">
                                     <label>Método de Pago:</label>
                                     <select class="form-select" th:field="*{paymentMethod}" id="metodoPagoSelect">
@@ -247,14 +238,23 @@
                                         <span>Pendiente:</span> <span id="displayPendiente">$0.00</span>
                                     </p>
                                 </div>
+                                <div class="field-col">
+                                    <label>Estatus:</label>
+                                    <select class="form-select" th:field="*{paymentStatus}" id="paymentStatus">
+                                        <option value="Pendiente">Pendiente</option>
+                                        <option value="Parcial">Parcial</option>
+                                        <option value="Pagado">Pagado</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
 
                     </div>
-                </div> <div id="botonesAccion" class="border-top pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <a th:href="@{/}" class="btn btn-outline-secondary px-4 fw-medium">✕ Cancelar</a>
-                <button type="button" class="btn btn-primary px-4 fw-semibold shadow-sm" onclick="generarPDFyGuardar()">✔ Confirmar y Guardar</button>
-            </div>
+                </div>
+                <div id="botonesAccion" class="border-top pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <a th:href="@{/}" class="btn btn-outline-secondary px-4 fw-medium">✕ Cancelar</a>
+                    <button type="button" class="btn btn-primary px-4 fw-semibold shadow-sm" onclick="generarPDFyGuardar()">✔ Confirmar y Guardar</button>
+                </div>
             </form>
         </main>
     </div>
@@ -271,6 +271,22 @@
     };
 
     const tarifas = { "Sencilla": 850.00, "Doble": 1300.00, "Suite": 2100.00 };
+
+    // Diccionario individual para cada habitación
+    const descripcionesPorHabitacion = {
+        "101": "1 Cama Matrimonial. Planta baja, fácil acceso. Baño con regadera, Smart TV de 32\" y vista al patio interior.",
+        "102": "1 Cama Matrimonial. Planta baja. Baño con regadera, Smart TV de 32\" y vista a la calle principal.",
+        "103": "1 Cama Matrimonial. Primer piso. Smart TV de 32\", escritorio amplio y vista a la ciudad.",
+        "104": "1 Cama Matrimonial. Primer piso, muy silenciosa. Smart TV de 32\" y vista al jardín lateral.",
+        "105": "1 Cama Matrimonial. Esquina del primer piso. Mayor iluminación natural, Smart TV de 32\" y baño con tina.",
+        "201": "2 Camas Matrimoniales. Segundo piso, balcón privado con vista a la alberca. Smart TV de 40\" y frigobar.",
+        "202": "2 Camas Matrimoniales. Segundo piso. Smart TV de 40\", cafetera y vista parcial a la ciudad.",
+        "203": "2 Camas Matrimoniales. Tercer piso, muy tranquila. Smart TV de 40\", área de lectura y vista al jardín interior.",
+        "204": "2 Camas Matrimoniales. Tercer piso. Balcón espacioso, Smart TV de 40\" y amenidades ejecutivas.",
+        "301": "1 Cama King Size. Cuarto piso (Penthouse). Sala de estar, terraza privada con vista panorámica y tina de hidromasaje.",
+        "302": "1 Cama King Size. Cuarto piso (Suite). Doble balcón, baño de mármol con jacuzzi, Smart TV de 50\" y área de comedor."
+    };
+
     let totalCalculado = 0;
 
     const formatMoneda = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
@@ -281,6 +297,10 @@
     const nightsInput = document.getElementById('nights');
     const roomType = document.getElementById('roomType');
     const roomNumberSelect = document.getElementById('roomNumber');
+
+    // Referencias Detalles
+    const roomDetailsLabel = document.getElementById('roomDetailsLabel');
+    const roomDetailsInput = document.getElementById('roomDetailsInput');
 
     const displayTarifa = document.getElementById('displayTarifa');
     const displayTotal = document.getElementById('displayTotal');
@@ -303,9 +323,11 @@
         calcularPago();
     }
 
+    // Actualiza la lista de habitaciones al cambiar el tipo
     function actualizarHabitaciones() {
         const tipo = roomType.value;
         const opciones = habitacionesDisponibles[tipo] || [];
+
         roomNumberSelect.innerHTML = '';
         opciones.forEach(hab => {
             const option = document.createElement('option');
@@ -313,6 +335,18 @@
             option.textContent = "HAB " + hab;
             roomNumberSelect.appendChild(option);
         });
+
+        // Llamamos a actualizar el detalle para que cargue la info de la primera habitación de la lista
+        actualizarDetalleHabitacion();
+    }
+
+    // Actualiza la etiqueta visual dependiendo del número exacto de habitación
+    function actualizarDetalleHabitacion() {
+        const numHab = roomNumberSelect.value;
+        const descripcion = descripcionesPorHabitacion[numHab] || "Detalles no disponibles para esta habitación.";
+
+        roomDetailsLabel.textContent = descripcion;
+        roomDetailsInput.value = descripcion;
     }
 
     function calcularTotales() {
@@ -393,14 +427,23 @@
     // --- EVENT LISTENERS ---
     arrivalDate.addEventListener('change', calcularTotales);
     departureDate.addEventListener('change', calcularTotales);
-    roomType.addEventListener('change', () => { actualizarHabitaciones(); calcularTotales(); });
+
+    // Al cambiar el tipo de habitación, se actualiza el catálogo y luego recálcula precios
+    roomType.addEventListener('change', () => {
+        actualizarHabitaciones();
+        calcularTotales();
+    });
+
+    // Al cambiar específicamente el número de la habitación, solo se cambia el texto de detalle
+    roomNumberSelect.addEventListener('change', actualizarDetalleHabitacion);
+
     metodoPagoSelect.addEventListener('change', mostrarCamposDinamicos);
     montoRecibidoInput.addEventListener('input', calcularPago);
 
     window.onload = () => {
         configurarFechas();
         mostrarCamposDinamicos();
-        actualizarHabitaciones();
+        actualizarHabitaciones(); // Esta función internamente ya llama a actualizarDetalleHabitacion()
         calcularTotales();
     };
 </script>
