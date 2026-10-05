@@ -1,0 +1,53 @@
+package com.proyecto_ing_software.proyecto.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.proyecto_ing_software.proyecto.models.Habitaciones;
+
+@Repository
+public interface HabitacionesRepository extends JpaRepository<Habitaciones, Integer> {
+
+    List<Habitaciones> findByHotelIdAndEstado(Integer idHotel, String estado);
+    Long countByHotelId(Integer idHotel);
+    Long countByEstado(String estado);
+
+
+    //¿Hay habitaciones disponibles en un hotel en un piso en particular?
+    List<Habitaciones> findByHotelIdAndPisoAndEstado(Integer idHotel, Integer piso, String estado);
+    //¿Qué habitaciones en un hotel NO se encuentran disponibles actualmente?
+    List<Habitaciones>findByHotelIdAndEstadoNot(Integer idHotel, String estado);
+    //¿Existen habitaciones en los pisos superiores al piso N?
+    List<Habitaciones> findByPisoGreaterThanEqualAndEstado(Integer piso, String estado);
+    //¿Qué habitaciones están disponibles en la planta baja?
+    List<Habitaciones> findByPisoAndEstado(Integer piso, String estado);
+    //¿Qué habitaciones de un hotel están disponiibles en un rango de pisos?
+    List<Habitaciones> findByHotelIdAndPisoBetweenAndEstado(Integer idHotel, Integer pisoMin, Integer pisoMax, String estado);
+    //¿Que habitaciones disponibles en un hotel cuestan menos de cierta cantidad?
+    List<Habitaciones> findByHotelIdAndEstadoAndTipoHabitacionPrecioBaseLessThanEqual(Integer idHotel, String estado, Double precio);
+    //¿Existen habitaciones familiares (capacidad >= 4) disponibles en un hotel específico?
+    List<Habitaciones> findByHotelIdAndEstadoAndTipoHabitacionCapacidadGreaterThanEqual(Integer idHotel, String estado, Integer capacidad);
+
+
+    //Quiero ver las opciones disponibles en Cancún para 2 personas con su precio y hotel
+    List<Habitaciones> findByHotelCiudadIgnoreCaseAndTipoHabitacionCapacidadAndEstado(String ciudad, Integer capacidad, String estado);
+    //Muestra las habitaciones Suite en hoteles activos que no superen los $2,000 por noche
+    List<Habitaciones> findByTipoHabitacionNombreContainingIgnoreCaseAndHotelActivoTrueAndTipoHabitacionPrecioBaseLessThanEqual(String tipoNombre, Double precioMax);
+    //¿Qué habitaciones para familias (4+ personas) están disponibles en pisos bajos (piso 1 o 2)?
+    List<Habitaciones> findByTipoHabitacionCapacidadGreaterThanEqualAndPisoLessThanEqualAndEstado(Integer capacidadMin, Integer pisoMax, String estado);
+    //¿Cuáles son las habitaciones de un hotel específico ordenadas de la más barata a la más cara?
+    List<Habitaciones> findByHotelIdOrderByTipoHabitacionPrecioBaseAsc(Integer idHotel);
+    //¿Qué habitaciones están en mantenimiento en hoteles de una ciudad específica?
+    List<Habitaciones> findByHotelCiudadIgnoreCaseAndEstado(String ciudad, String estado);
+    //¿Existe alguna habitación disponible con precio mayor a $3,000 en todo el sistema?
+    Long countByEstadoAndTipoHabitacionPrecioBaseGreaterThan(String estado, Double precio);
+    //¿Cuántas habitaciones disponibles de tipo 'Doble' tiene un hotel en específico?
+    Long countByHotelIdAndTipoHabitacionNombreIgnoreCaseAndEstado(Integer idHotel, String nombreTipo, String estado);
+    //Muestra todas las habitaciones cuyo precio esté entre $1,200 y $2,500 en un hotel específico
+    List<Habitaciones> findByHotelIdAndTipoHabitacionPrecioBaseBetween(Integer idHotel, Double precioMin, Double precioMax);
+    //¿Cuál es la habitación disponible con mayor capacidad en una ciudad determinada?
+    List<Habitaciones> findByHotelCiudadIgnoreCaseAndEstadoOrderByTipoHabitacionCapacidadDesc(String ciudad, String estado);
+
+}
