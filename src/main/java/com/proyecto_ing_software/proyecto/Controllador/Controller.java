@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.proyecto_ing_software.proyecto.Reservacion;
 import com.proyecto_ing_software.proyecto.ReservationService;
 import com.proyecto_ing_software.proyecto.models.Habitaciones;
-import com.proyecto_ing_software.proyecto.models.Hoteles;
 import com.proyecto_ing_software.proyecto.models.Tipos_Habitacion;
 import com.proyecto_ing_software.proyecto.repository.HabitacionesRepository;
 import com.proyecto_ing_software.proyecto.repository.HotelesRepository;
@@ -294,66 +293,44 @@ public class Controller {
         return ResponseEntity.ok(resultado);
     }
 
-    // ¿Qué hoteles en una ciudad específica tienen habitaciones disponibles para 4 personas?
+    // ¿Qué opciones en una ciudad tienen habitaciones disponibles para 4 personas?
     @GetMapping("/hoteles/con-disponibilidad-familiar")
-    public ResponseEntity<List<Hoteles>> obtenerHotelesConDisponibilidadFamiliar(
+    public ResponseEntity<List<Habitaciones>> obtenerConDisponibilidadFamiliar(
             @RequestParam String ciudad,
             @RequestParam(defaultValue = "4") Integer capacidad) {
-        List<Hoteles> resultado = hotelesRepo.findDistinctByCiudadIgnoreCaseAndHabitacionesEstadoAndHabitacionesTipoHabitacionCapacidadGreaterThanEqual(
-                ciudad, "Disponible", capacidad
-        );
+        List<Habitaciones> resultado = habitacionesRepo
+            .findByHotelCiudadIgnoreCaseAndEstadoAndTipoHabitacionCapacidadGreaterThanEqual(ciudad, "Disponible", capacidad);
         return ResponseEntity.ok(resultado);
     }
-    // ¿Qué hoteles activos cuentan con habitaciones tipo 'Suite' a un precio menor o igual a cierta cantidad?
+
+    // ¿Qué opciones con habitaciones tipo Suite en hoteles activos no superan X precio?
     @GetMapping("/hoteles/con-suite-economica")
-    public ResponseEntity<List<Hoteles>> obtenerHotelesConSuiteEconomica(
+    public ResponseEntity<List<Habitaciones>> obtenerConSuiteEconomica(
             @RequestParam(defaultValue = "Suite") String nombreTipo,
             @RequestParam Double precioMax) {
-        List<Hoteles> resultado = hotelesRepo.findDistinctByActivoTrueAndHabitacionesTipoHabitacionNombreContainingIgnoreCaseAndHabitacionesTipoHabitacionPrecioBaseLessThanEqual(
-                nombreTipo, precioMax
-        );
-        return ResponseEntity.ok(resultado);
-    }
-    // ¿Qué hoteles en una ciudad tienen actualmente habitaciones fuera de servicio o en mantenimiento?
-    @GetMapping("/hoteles/con-habitaciones-mantenimiento")
-    public ResponseEntity<List<Hoteles>> obtenerHotelesConHabitacionesMantenimiento(
-            @RequestParam String ciudad) {
-        List<Hoteles> resultado = hotelesRepo.findDistinctByCiudadIgnoreCaseAndHabitacionesEstado(
-                ciudad, "Mantenimiento"
-        );
+        List<Habitaciones> resultado = habitacionesRepo
+            .findByHotelActivoTrueAndTipoHabitacionNombreContainingIgnoreCaseAndTipoHabitacionPrecioBaseLessThanEqual(nombreTipo, precioMax);
         return ResponseEntity.ok(resultado);
     }
 
-    // ¿Qué hoteles tienen habitaciones disponibles en los pisos superiores (ej. piso 3 o superior)?
-    @GetMapping("/hoteles/disponibilidad-pisos-altos")
-    public ResponseEntity<List<Hoteles>> obtenerHotelesConDisponibilidadPisosAltos(
-            @RequestParam(defaultValue = "3") Integer pisoMin) {
-        List<Hoteles> resultado = hotelesRepo.findDistinctByHabitacionesPisoGreaterThanEqualAndHabitacionesEstado(
-                pisoMin, "Disponible"
-        );
-        return ResponseEntity.ok(resultado);
-    }
-
-    // ¿Existe algún hotel activo en una ciudad que tenga habitaciones disponibles dentro de un rango de precio?
+    // ¿Existe algún hotel activo en una ciudad con habitaciones disponibles en un rango de precio?
     @GetMapping("/hoteles/existe-opcion-presupuesto")
-    public ResponseEntity<Boolean> existeHotelPorPresupuesto(
+    public ResponseEntity<Boolean> existeOpcionPresupuesto(
             @RequestParam String ciudad,
             @RequestParam Double precioMin,
             @RequestParam Double precioMax) {
-        Boolean existe = hotelesRepo.existsByActivoTrueAndCiudadIgnoreCaseAndHabitacionesEstadoAndHabitacionesTipoHabitacionPrecioBaseBetween(
-                ciudad, "Disponible", precioMin, precioMax
-        );
+        Boolean existe = habitacionesRepo
+            .existsByHotelActivoTrueAndHotelCiudadIgnoreCaseAndEstadoAndTipoHabitacionPrecioBaseBetween(ciudad, "Disponible", precioMin, precioMax);
         return ResponseEntity.ok(existe);
     }
 
-    // ¿Qué hoteles de un determinado nombre o cadena disponen de habitaciones sencillas (capacidad = 1) disponibles?
+    // ¿Qué habitaciones de una cadena u hotel específico están disponibles para 1 persona?
     @GetMapping("/hoteles/cadena-disponibilidad-individual")
-    public ResponseEntity<List<Hoteles>> obtenerHotelesCadenaDisponibilidadIndividual(
+    public ResponseEntity<List<Habitaciones>> obtenerDisponibilidadIndividualPorCadena(
             @RequestParam String nombreHotel,
             @RequestParam(defaultValue = "1") Integer capacidad) {
-        List<Hoteles> resultado = hotelesRepo.findDistinctByNameContainingIgnoreCaseAndHabitacionesEstadoAndHabitacionesTipoHabitacionCapacidad(
-                nombreHotel, "Disponible", capacidad
-        );
+        List<Habitaciones> resultado = habitacionesRepo
+            .findByHotelNameContainingIgnoreCaseAndEstadoAndTipoHabitacionCapacidad(nombreHotel, "Disponible", capacidad);
         return ResponseEntity.ok(resultado);
     }
 }
