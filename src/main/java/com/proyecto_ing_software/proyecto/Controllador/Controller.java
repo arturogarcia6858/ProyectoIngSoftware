@@ -315,12 +315,12 @@ public class Controller {
 
     // ¿Existe algún hotel activo en una ciudad con habitaciones disponibles en un rango de precio?
     @GetMapping("/hoteles/existe-opcion-presupuesto")
-    public ResponseEntity<Boolean> existeOpcionPresupuesto(
+    public ResponseEntity<List<Habitaciones>> existeOpcionPresupuesto(
             @RequestParam String ciudad,
             @RequestParam Double precioMin,
             @RequestParam Double precioMax) {
-        Boolean existe = habitacionesRepo
-            .existsByHotelActivoTrueAndHotelCiudadIgnoreCaseAndEstadoAndTipoHabitacionPrecioBaseBetween(ciudad, "Disponible", precioMin, precioMax);
+        List<Habitaciones> existe = habitacionesRepo
+            .findByHotelActivoTrueAndHotelCiudadIgnoreCaseAndEstadoAndTipoHabitacionPrecioBaseBetween(ciudad, "Disponible", precioMin, precioMax);
         return ResponseEntity.ok(existe);
     }
 

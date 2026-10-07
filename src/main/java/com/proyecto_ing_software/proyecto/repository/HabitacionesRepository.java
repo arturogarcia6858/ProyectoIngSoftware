@@ -54,8 +54,8 @@ public interface HabitacionesRepository extends JpaRepository<Habitaciones, Inte
     //¿Qué habitaciones tipo Suite en hoteles activos no superan cierto precio?
     // (Nota: el atributo en tu entidad Hoteles es 'name', así que la navegación es hotel.activo)
     List<Habitaciones> findByHotelActivoTrueAndTipoHabitacionNombreContainingIgnoreCaseAndTipoHabitacionPrecioBaseLessThanEqual(String nombreTipo, Double precioMax);
-    //¿Existe opción activa por ciudad y rango de preci
-    Boolean existsByHotelActivoTrueAndHotelCiudadIgnoreCaseAndEstadoAndTipoHabitacionPrecioBaseBetween(String ciudad, String estado, Double precioMin, Double precioMax );
+    //¿Existe opción activa por ciudad y rango de precio
+    List<Habitaciones> findByHotelActivoTrueAndHotelCiudadIgnoreCaseAndEstadoAndTipoHabitacionPrecioBaseBetween(String ciudad, String estado, Double precioMin, Double precioMax );
     //¿Qué habitaciones de una cadena/hotel por nombre tienen disponibilidad individual?
     List<Habitaciones> findByHotelNameContainingIgnoreCaseAndEstadoAndTipoHabitacionCapacidad(String nombreHotel, String estado, Integer capacidad);
 }
