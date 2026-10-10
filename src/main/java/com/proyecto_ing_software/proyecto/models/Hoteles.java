@@ -27,7 +27,7 @@ import lombok.Setter;
 public class Hoteles {
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id_hotel;
+    private Integer id;
 
     @Column (name = "nombre", nullable = false, length = 50)
     private String name;

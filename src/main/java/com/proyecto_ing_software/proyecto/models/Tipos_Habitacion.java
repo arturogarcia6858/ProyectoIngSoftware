@@ -34,7 +34,7 @@ public class Tipos_Habitacion {
     @Column(name = "descripcion", nullable = false, length = 200)
     private String descripcion;
 
-    @Column(name = "precio_base", nullable = false)
-    private Double precio_base;
+    @Column(name = "precioBase", nullable = false)
+    private Double precioBase;
 
 }
