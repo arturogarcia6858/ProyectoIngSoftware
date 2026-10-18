@@ -20,17 +20,17 @@ import com.proyecto_ing_software.proyecto.repository.TiposHabitacionRepository;
 @RestController
 @RequestMapping("/api")
 public class Controller {
-    @Autowired 
+    @Autowired
     private HabitacionesRepository habitacionesRepo;
-    @Autowired 
+    @Autowired
     private TiposHabitacionRepository tiposHabitacionRepo;
 
-    
 
-    @Autowired 
+
+    @Autowired
     private HotelesRepository hotelesRepo;
 
-    
+
 
     //1. ¿Qué habitaciones están disponibles en un hotel en específico?
     @GetMapping("/habitaciones-disponibles/{idHotel}")
@@ -265,7 +265,7 @@ public class Controller {
             @RequestParam String ciudad,
             @RequestParam(defaultValue = "4") Integer capacidad) {
         List<Habitaciones> resultado = habitacionesRepo
-            .findByHotelCiudadIgnoreCaseAndEstadoAndTipoHabitacionCapacidadGreaterThanEqual(ciudad, "Disponible", capacidad);
+                .findByHotelCiudadIgnoreCaseAndEstadoAndTipoHabitacionCapacidadGreaterThanEqual(ciudad, "Disponible", capacidad);
         return ResponseEntity.ok(resultado);
     }
 
@@ -275,7 +275,7 @@ public class Controller {
             @RequestParam(defaultValue = "Suite") String nombreTipo,
             @RequestParam Double precioMax) {
         List<Habitaciones> resultado = habitacionesRepo
-            .findByHotelActivoTrueAndTipoHabitacionNombreContainingIgnoreCaseAndTipoHabitacionPrecioBaseLessThanEqual(nombreTipo, precioMax);
+                .findByHotelActivoTrueAndTipoHabitacionNombreContainingIgnoreCaseAndTipoHabitacionPrecioBaseLessThanEqual(nombreTipo, precioMax);
         return ResponseEntity.ok(resultado);
     }
 
@@ -286,7 +286,7 @@ public class Controller {
             @RequestParam Double precioMin,
             @RequestParam Double precioMax) {
         List<Habitaciones> existe = habitacionesRepo
-            .findByHotelActivoTrueAndHotelCiudadIgnoreCaseAndEstadoAndTipoHabitacionPrecioBaseBetween(ciudad, "Disponible", precioMin, precioMax);
+                .findByHotelActivoTrueAndHotelCiudadIgnoreCaseAndEstadoAndTipoHabitacionPrecioBaseBetween(ciudad, "Disponible", precioMin, precioMax);
         return ResponseEntity.ok(existe);
     }
 
@@ -296,7 +296,9 @@ public class Controller {
             @RequestParam String nombreHotel,
             @RequestParam(defaultValue = "1") Integer capacidad) {
         List<Habitaciones> resultado = habitacionesRepo
-            .findByHotelNameContainingIgnoreCaseAndEstadoAndTipoHabitacionCapacidad(nombreHotel, "Disponible", capacidad);
+                .findByHotelNameContainingIgnoreCaseAndEstadoAndTipoHabitacionCapacidad(nombreHotel, "Disponible", capacidad);
         return ResponseEntity.ok(resultado);
     }
+
+
 }
