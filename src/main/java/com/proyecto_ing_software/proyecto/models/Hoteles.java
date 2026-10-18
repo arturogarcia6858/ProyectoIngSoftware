@@ -20,10 +20,9 @@ import lombok.Setter;
 
 @Getter 
 @Setter 
-@NoArgsConstructor 
+@NoArgsConstructor
 @AllArgsConstructor 
-@Builder 
-
+@Builder
 public class Hoteles {
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)

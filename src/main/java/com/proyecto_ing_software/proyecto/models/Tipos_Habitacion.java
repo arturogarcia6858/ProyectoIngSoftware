@@ -16,10 +16,9 @@ import lombok.Setter;
 
 @Getter 
 @Setter 
-@NoArgsConstructor 
-@AllArgsConstructor 
+@NoArgsConstructor
 @Builder
-
+@AllArgsConstructor
 public class Tipos_Habitacion {
     @Id 
     @GeneratedValue(strategy = GenerationType.IDENTITY)
