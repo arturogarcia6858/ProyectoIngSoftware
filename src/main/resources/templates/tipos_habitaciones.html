@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HOTEL - Tipos de Habitación</title>
-    
+
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
-    
+
     <style>
         :root { --brand-primary: #0f172a; --brand-accent: #2563eb; --brand-surface: #ffffff; --brand-bg: #f1f5f9; }
         html, body { height: 100%; margin: 0; padding: 0; background-color: var(--brand-bg); font-family: system-ui, -apple-system, sans-serif; }
@@ -40,18 +40,28 @@
         <main>
             <div class="main-card">
                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-    <!-- Grupo izquierdo: Título y opcionalmente el botón de regresar -->
-    <div class="d-flex align-items-center gap-3">
-        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="history.back()">
-            ← Regresar
-        </button>
-        <h3 class="fw-bold m-0" style="color: #1e293b;">Tipos de Habitación</h3>
-    </div>
-    
-    <!-- Botón de acción principal a la derecha -->
-    <a th:href="@{/tipos/nuevo}" class="btn btn-primary fw-semibold shadow-sm">+ Nuevo Tipo</a>
-</div>
+                    <!-- Grupo izquierdo: Título y opcionalmente el botón de regresar -->
+                    <div class="d-flex align-items-center gap-3">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="history.back()">
+                            ← Regresar
+                        </button>
+                        <h3 class="fw-bold m-0" style="color: #1e293b;">Tipos de Habitación</h3>
+                    </div>
 
+                    <!-- Botón de acción principal a la derecha -->
+                    <a th:href="@{/tipos/nuevo}" class="btn btn-primary fw-semibold shadow-sm">+ Nuevo Tipo</a>
+                </div>
+                <!-- Alerta de Error (Cuando el tipo está en uso) -->
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3" role="alert" th:if="${error}">
+                    <span th:text="${error}">No se puede eliminar.</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <!-- Alerta de Éxito (Cuando se elimina correctamente) -->
+                <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3" role="alert" th:if="${exito}">
+                    <span th:text="${exito}">Eliminado correctamente.</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
                 <div class="row mb-3">
                     <div class="col-12 col-md-6 col-lg-4">
                         <div class="input-group shadow-sm">
@@ -64,32 +74,32 @@
                 <div class="table-responsive">
                     <table class="table table-hover align-middle border" id="dataTable">
                         <thead class="table-light">
-                            <tr>
-                                <th>ID</th>
-                                <th>Categoría</th>
-                                <th>Capacidad</th>
-                                <th>Precio Base</th>
-                                <th>Descripción</th>
-                                <th class="text-center">Acciones</th>
-                            </tr>
+                        <tr>
+                            <th>ID</th>
+                            <th>Categoría</th>
+                            <th>Capacidad</th>
+                            <th>Precio Base</th>
+                            <th>Descripción</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
                         </thead>
                         <tbody>
-                            <tr class="data-row" th:each="tipo : ${listaTipos}">
-                                <td class="fw-bold text-primary" th:text="${tipo.id_tipo}">1</td>
-                                <td class="fw-semibold" th:text="${tipo.nombre}">Sencilla</td>
-                                <td th:text="${tipo.capacidad + ' personas'}">2 personas</td>
-                                <td class="text-success fw-bold" th:text="${'$' + #numbers.formatDecimal(tipo.precioBase, 1, 'COMMA', 2, 'POINT')}">$850.00</td>
-                                <td class="text-muted small" th:text="${tipo.descripcion}">Cama matrimonial...</td>
-                                <td class="text-center">
-                                    <div class="btn-group">
-                                        <a th:href="@{/tipos/editar/{id}(id=${tipo.id_tipo})}" class="btn btn-sm btn-outline-primary">Editar</a>
-                                        <a th:href="@{/tipos/eliminar/{id}(id=${tipo.id_tipo})}" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar este tipo?');">Borrar</a>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr id="emptyMessageRow" th:if="${listaTipos.empty}">
-                                <td colspan="6" class="text-center text-muted py-4">No hay tipos registrados.</td>
-                            </tr>
+                        <tr class="data-row" th:each="tipo : ${listaTipos}">
+                            <td class="fw-bold text-primary" th:text="${tipo.id_tipo}">1</td>
+                            <td class="fw-semibold" th:text="${tipo.nombre}">Sencilla</td>
+                            <td th:text="${tipo.capacidad + ' personas'}">2 personas</td>
+                            <td class="text-success fw-bold" th:text="${'$' + #numbers.formatDecimal(tipo.precioBase, 1, 'COMMA', 2, 'POINT')}">$850.00</td>
+                            <td class="text-muted small" th:text="${tipo.descripcion}">Cama matrimonial...</td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <a th:href="@{/tipos/editar/{id}(id=${tipo.id_tipo})}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                    <a th:href="@{/tipos/eliminar/{id}(id=${tipo.id_tipo})}" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar este tipo?');">Borrar</a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr id="emptyMessageRow" th:if="${listaTipos.empty}">
+                            <td colspan="6" class="text-center text-muted py-4">No hay tipos registrados.</td>
+                        </tr>
                         </tbody>
                     </table>
                 </div>
