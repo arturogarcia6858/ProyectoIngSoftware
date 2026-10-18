@@ -1,4 +1,5 @@
 package com.proyecto_ing_software.proyecto.models;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -14,16 +15,17 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-@Entity 
-@Table(name = "Habitaciones", 
-    uniqueConstraints = {
-    @UniqueConstraint(columnNames = {"numero", "piso"})}
+@Entity
+@Table(name = "Habitaciones",
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = {"id_hotel", "numero"}) // <-- Combinación única por hotel y número
+        }
 )
 
-@Getter 
-@Setter 
-@NoArgsConstructor 
-@AllArgsConstructor 
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Builder
 
 
@@ -37,7 +39,7 @@ public class Habitaciones {
 
     @Column(name = "piso", nullable = false)
     private Integer piso;
-    
+
     @Column(name = "estado", nullable = false, length = 100)
     private String estado;
 

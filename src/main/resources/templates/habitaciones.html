@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HOTEL - Habitaciones Físicas</title>
-    
+
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
-    
+
     <style>
         :root { --brand-primary: #0f172a; --brand-accent: #2563eb; --brand-surface: #ffffff; --brand-bg: #f1f5f9; }
         html, body { height: 100%; margin: 0; padding: 0; background-color: var(--brand-bg); font-family: system-ui, -apple-system, sans-serif; }
@@ -23,6 +23,7 @@
     </style>
 </head>
 <body>
+<!-- Alerta si ocurre un duplicado u otro error -->
 
 <div class="full-page-container">
     <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
@@ -41,8 +42,8 @@
                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
                     <div class="d-flex align-items-center gap-3">
                         <button type="button" class="btn btn-outline-secondary btn-sm" onclick="history.back()">
-            ← Regresar
-        </button>
+                            ← Regresar
+                        </button>
                         <h3 class="fw-bold m-0" style="color: #1e293b;">Inventario de Habitaciones</h3>
                     </div>
                     <a th:href="@{/habitaciones/nueva}" class="btn btn-primary fw-semibold shadow-sm">+ Nueva Habitación</a>
@@ -60,38 +61,38 @@
                 <div class="table-responsive">
                     <table class="table table-hover align-middle border" id="dataTable">
                         <thead class="table-light">
-                            <tr>
-                                <th>Sucursal (Hotel)</th>
-                                <th>Número</th>
-                                <th>Piso</th>
-                                <th>Tipo</th>
-                                <th>Estado</th>
-                                <th class="text-center">Acciones</th>
-                            </tr>
+                        <tr>
+                            <th>Sucursal (Hotel)</th>
+                            <th>Número</th>
+                            <th>Piso</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
                         </thead>
                         <tbody>
-                            <tr class="data-row" th:each="hab : ${listaHabitaciones}">
-                                <!-- Usamos la navegación del objeto JPA -->
-                                <td th:text="${hab.hotel.name}">Hotel Centro</td>
-                                <td class="fw-bold fs-5 text-primary" th:text="${hab.numero}">101</td>
-                                <td th:text="${hab.piso}">1</td>
-                                <td th:text="${hab.tipoHabitacion.nombre}">Sencilla</td>
-                                <td>
-                                    <!-- Insignia dinámica basada en el estado (Libre/Ocupada/Mantenimiento) -->
-                                    <span class="badge border" 
-                                          th:classappend="${hab.estado == 'Disponible' ? 'bg-success-subtle text-success border-success-subtle' : (hab.estado == 'Ocupada' ? 'bg-danger-subtle text-danger border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border-warning-subtle')}"
-                                          th:text="${hab.estado}">Disponible</span>
-                                </td>
-                                <td class="text-center">
-                                    <div class="btn-group">
-                                        <a th:href="@{/habitaciones/editar/{id}(id=${hab.id_habitacion})}" class="btn btn-sm btn-outline-primary">Editar</a>
-                                        <a th:href="@{/habitaciones/eliminar/{id}(id=${hab.id_habitacion})}" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar esta habitación del inventario?');">Borrar</a>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr id="emptyMessageRow" th:if="${listaHabitaciones.empty}">
-                                <td colspan="6" class="text-center text-muted py-4">No hay habitaciones registradas.</td>
-                            </tr>
+                        <tr class="data-row" th:each="hab : ${listaHabitaciones}">
+                            <!-- Usamos la navegación del objeto JPA -->
+                            <td th:text="${hab.hotel.name}">Hotel Centro</td>
+                            <td class="fw-bold fs-5 text-primary" th:text="${hab.numero}">101</td>
+                            <td th:text="${hab.piso}">1</td>
+                            <td th:text="${hab.tipoHabitacion.nombre}">Sencilla</td>
+                            <td>
+                                <!-- Insignia dinámica basada en el estado (Libre/Ocupada/Mantenimiento) -->
+                                <span class="badge border"
+                                      th:classappend="${hab.estado == 'Disponible' ? 'bg-success-subtle text-success border-success-subtle' : (hab.estado == 'Ocupada' ? 'bg-danger-subtle text-danger border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border-warning-subtle')}"
+                                      th:text="${hab.estado}">Disponible</span>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <a th:href="@{/habitaciones/editar/{id}(id=${hab.id_habitacion})}" class="btn btn-sm btn-outline-primary">Editar</a>
+                                    <a th:href="@{/habitaciones/eliminar/{id}(id=${hab.id_habitacion})}" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar esta habitación del inventario?');">Borrar</a>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr id="emptyMessageRow" th:if="${listaHabitaciones.empty}">
+                            <td colspan="6" class="text-center text-muted py-4">No hay habitaciones registradas.</td>
+                        </tr>
                         </tbody>
                     </table>
                 </div>

@@ -3,6 +3,8 @@ package com.proyecto_ing_software.proyecto.repository;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.proyecto_ing_software.proyecto.models.Habitaciones;
@@ -58,4 +60,21 @@ public interface HabitacionesRepository extends JpaRepository<Habitaciones, Inte
     List<Habitaciones> findByHotelActivoTrueAndHotelCiudadIgnoreCaseAndEstadoAndTipoHabitacionPrecioBaseBetween(String ciudad, String estado, Double precioMin, Double precioMax );
     //¿Qué habitaciones de una cadena/hotel por nombre tienen disponibilidad individual?
     List<Habitaciones> findByHotelNameContainingIgnoreCaseAndEstadoAndTipoHabitacionCapacidad(String nombreHotel, String estado, Integer capacidad);
+
+    @Query("SELECT h FROM Habitaciones h JOIN h.hotel hot JOIN h.tipoHabitacion t WHERE h.estado = 'Disponible' AND hot.activo = true")
+    List<Habitaciones> findHabitacionesDisponibles();
+
+    @Query("SELECT h FROM Habitaciones h JOIN h.hotel hot JOIN h.tipoHabitacion t ORDER BY hot.name ASC, h.numero ASC")
+    List<Habitaciones> findAllHabitacionesConDetalles();
+
+    @Query("SELECT h FROM Habitaciones h JOIN h.tipoHabitacion t WHERE t.precioBase BETWEEN :min AND :max ORDER BY t.precioBase ASC")
+    List<Habitaciones> findByPrecioRango(@Param("min") Double min, @Param("max") Double max);
+
+    List<Habitaciones> findByEstado(String estado);
+
+    @Query("SELECT h FROM Habitaciones h JOIN h.hotel hot WHERE hot.activo = true")
+    List<Habitaciones> findAllActiveHotelsHabitaciones();
+
+    @Query("SELECT COUNT(h) > 0 FROM Habitaciones h WHERE h.tipoHabitacion.id_tipo = :idTipo")
+    boolean existsByTipoHabitacionEspecifico(@Param("idTipo") Integer idTipo);
 }
