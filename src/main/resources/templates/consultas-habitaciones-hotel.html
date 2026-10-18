@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HOTEL - Habitaciones por Hotel y Tipo</title>
+
+  <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+
+  <style>
+    :root { --brand-primary: #0f172a; --brand-accent: #2563eb; --brand-surface: #ffffff; --brand-bg: #f1f5f9; }
+    html, body { height: 100%; margin: 0; padding: 0; background-color: var(--brand-bg); font-family: system-ui, -apple-system, sans-serif; }
+    .full-page-container { display: flex; flex-direction: column; min-height: 100vh; width: 100%; }
+    .hotel-banner { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%); border-bottom: 3px solid var(--brand-accent); }
+    .hotel-brand-title { font-size: 1.35rem; font-weight: 800; text-transform: uppercase; color: #ffffff; line-height: 1.2; }
+    .hotel-brand-subtitle { font-size: 0.8rem; color: #94a3b8; letter-spacing: 0.03em; }
+    .app-body { display: flex; flex: 1; overflow: hidden; }
+    aside { width: 220px; background-color: var(--brand-surface); border-right: 1px solid #e2e8f0; padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .nav-btn { display: block; width: 100%; padding: 0.7rem 1rem; border: 1px solid #cbd5e1; background-color: #f8fafc; color: #1e293b; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; text-align: center; text-decoration: none; border-radius: 8px; transition: all 0.15s ease; }
+    .nav-btn:hover, .nav-btn.active { background-color: var(--brand-accent); color: #ffffff; border-color: var(--brand-accent); }
+    main { flex: 1; padding: 1.5rem; overflow-y: auto; background-color: var(--brand-bg); display: flex; flex-direction: column; }
+    .main-card { background-color: var(--brand-surface); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03); flex: 1; display: flex; flex-direction: column; }
+  </style>
+</head>
+<body>
+
+<div class="full-page-container">
+  <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
+    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="hotel-brand-title">HOTEL</div>
+        <div class="hotel-brand-subtitle">Sistema de Gestión Hotelera</div>
+      </div>
+      <span class="badge bg-light text-dark fw-semibold px-3 py-2 border">👤 Arturo</span>
+    </div>
+  </header>
+
+  <div class="app-body">
+
+    <main>
+      <div class="main-card">
+        <!-- Cabecera simétrica -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="history.back()">
+              ← Regresar
+            </button>
+            <h3 class="fw-bold m-0" style="color: #1e293b;">Consulta: Habitaciones por Hotel y Tipo</h3>
+          </div>
+        </div>
+
+        <!-- Buscador en tiempo real -->
+        <div class="row mb-3">
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="input-group shadow-sm">
+              <span class="input-group-text bg-light border-end-0 text-muted">🔍</span>
+              <input type="text" id="searchInput" class="form-control border-start-0 ps-0 bg-light" placeholder="Buscar por hotel, tipo o estado...">
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabla de Resultados -->
+        <div class="table-responsive">
+          <table class="table table-hover align-middle border" id="dataTable">
+            <thead class="table-light">
+            <tr>
+              <th>Hotel (Sucursal)</th>
+              <th>Habitación</th>
+              <th>Piso</th>
+              <th>Tipo de Habitación</th>
+              <th>Capacidad</th>
+              <th>Precio Base</th>
+              <th>Estado Actual</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr class="data-row" th:each="hab : ${listaHabitacionesHotel}" th:if="${hab.hotel.activo}">
+              <td class="fw-semibold text-dark" th:text="${hab.hotel.name}">Hotel Centro</td>
+              <td class="fw-bold text-primary" th:text="${hab.numero}">101</td>
+              <td th:text="${hab.piso}">1</td>
+              <td th:text="${hab.tipoHabitacion.nombre}">Suite</td>
+              <td th:text="${hab.tipoHabitacion.capacidad + ' personas'}">2 personas</td>
+              <td class="text-success fw-bold" th:text="${'$' + #numbers.formatDecimal(hab.tipoHabitacion.precioBase, 1, 'COMMA', 2, 'POINT')}">$1,300.00</td>
+              <td>
+                <!-- Insignia condicional de estado -->
+                <span class="badge border"
+                      th:classappend="${hab.estado == 'Disponible' ? 'bg-success-subtle text-success border-success-subtle' : (hab.estado == 'Ocupada' ? 'bg-danger-subtle text-danger border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border-warning-subtle')}"
+                      th:text="${hab.estado}">Disponible</span>
+              </td>
+            </tr>
+            <tr id="emptyMessageRow" th:if="${#lists.isEmpty(listaHabitacionesHotel)}">
+              <td colspan="7" class="text-center text-muted py-4">No existen habitaciones registradas en el sistema.</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+<script>
+  document.getElementById('searchInput').addEventListener('keyup', function() {
+    const filter = this.value.toLowerCase();
+    const rows = document.querySelectorAll('.data-row');
+    rows.forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(filter) ? '' : 'none';
+    });
+  });
+</script>
+</body>
+</html>
