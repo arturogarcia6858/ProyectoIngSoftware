@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <!-- ... Mismo <head> y <style> ... -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOTEL - Nueva Habitación</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <style>
+        :root { --brand-primary: #0f172a; --brand-accent: #2563eb; --brand-surface: #ffffff; --brand-bg: #f1f5f9; }
+        html, body { height: 100%; margin: 0; padding: 0; background-color: var(--brand-bg); font-family: system-ui, -apple-system, sans-serif; }
+        .full-page-container { display: flex; flex-direction: column; min-height: 100vh; width: 100%; }
+        .hotel-banner { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%); border-bottom: 3px solid var(--brand-accent); }
+        .hotel-brand-title { font-size: 1.35rem; font-weight: 800; text-transform: uppercase; color: #ffffff; line-height: 1.2; }
+        .hotel-brand-subtitle { font-size: 0.8rem; color: #94a3b8; letter-spacing: 0.03em; }
+        .app-body { display: flex; flex: 1; overflow: hidden; }
+        aside { width: 220px; background-color: var(--brand-surface); border-right: 1px solid #e2e8f0; padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+        .nav-btn { display: block; width: 100%; padding: 0.7rem 1rem; border: 1px solid #cbd5e1; background-color: #f8fafc; color: #1e293b; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; text-align: center; text-decoration: none; border-radius: 8px; transition: all 0.15s ease; }
+        .nav-btn:hover, .nav-btn.active { background-color: var(--brand-accent); color: #ffffff; border-color: var(--brand-accent); }
+        main { flex: 1; padding: 1.5rem; overflow-y: auto; background-color: var(--brand-bg); display: flex; flex-direction: column; align-items: center; }
+        .form-card { background-color: var(--brand-surface); border-radius: 12px; padding: 2rem; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); width: 100%; max-width: 600px; }
+        .form-control, .form-select { border-radius: 6px; border-color: #cbd5e1; background-color: #f8fafc; }
+        .form-control:focus, .form-select:focus { border-color: var(--brand-accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); background-color: #ffffff; }
+    </style>
+</head>
+<body>
+<div class="full-page-container">
+    <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <div><div class="hotel-brand-title">HOTEL</div><div class="hotel-brand-subtitle">Sistema de Gestión Hotelera</div></div>
+            <span class="badge bg-light text-dark fw-semibold px-3 py-2 border">👤 Arturo</span>
+        </div>
+    </header>
+    <div class="app-body">
+        <main>
+            <form th:action="@{/habitaciones/guardar}" th:object="${habitacion}" method="post" class="form-card">
+                <input type="hidden" th:field="*{id_habitacion}">
+                
+                <div class="d-flex align-items-center gap-3">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="history.back()">
+            ← Regresar
+        </button>
+                        <h3 class="fw-bold m-0" style="color: #1e293b;">Habitaciones</h3>
+                    </div>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold text-muted small">Sucursal (Hotel) *</label>
+                        <!-- Thymeleaf poblará los options de este select basándose en la llave foránea -->
+                        <select class="form-select" th:field="*{hotel.id}" required>
+                            <option value="">Selecciona un hotel...</option>
+                            <option th:each="h : ${listaHoteles}" th:value="${h.id}" th:text="${h.name}"></option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold text-muted small">Tipo de Habitación *</label>
+                        <!-- Thymeleaf poblará los options de los tipos de habitación -->
+                        <select class="form-select" th:field="*{tipoHabitacion.id_tipo}" required>
+                            <option value="">Selecciona la categoría...</option>
+                            <option th:each="t : ${listaTipos}" th:value="${t.id_tipo}" th:text="${t.nombre}"></option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold text-muted small">No. Cuarto *</label>
+                        <input type="text" class="form-control" th:field="*{numero}" required maxlength="50" placeholder="Ej. 101">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold text-muted small">Piso *</label>
+                        <input type="number" class="form-control" th:field="*{piso}" required min="0" placeholder="Ej. 1">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold text-muted small">Estado *</label>
+                        <select class="form-select" th:field="*{estado}">
+                            <option value="Disponible">Disponible</option>
+                            <option value="Ocupada">Ocupada</option>
+                            <option value="Mantenimiento">Mantenimiento</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-end gap-2 border-top pt-3">
+                    <a th:href="@{/habitaciones}" class="btn btn-outline-secondary px-4 fw-medium">Cancelar</a>
+                    <button type="submit" class="btn btn-primary px-4 fw-semibold">Guardar Habitación</button>
+                </div>
+            </form>
+        </main>
+    </div>
+</div>
+</body>
+</html>
