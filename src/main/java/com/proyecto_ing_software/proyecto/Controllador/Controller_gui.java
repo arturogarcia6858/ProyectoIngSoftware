@@ -34,7 +34,7 @@ public class Controller_gui {
     @Autowired
     private HabitacionesRepository habitacionesRepo;
 
-    @GetMapping("/")
+    @GetMapping("/index")
     public String index(Model model) {
         model.addAttribute("reservations", reservationService.getAll());
         return "index";

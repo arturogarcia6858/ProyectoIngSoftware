@@ -42,9 +42,9 @@
                 <!-- Cabecera simétrica con botón de regresar y título -->
                 <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
                     <div class="d-flex align-items-center gap-3">
-                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="history.back()">
-                            ← Regresar
-                        </button>
+                        <a th:href="@{/index}" class="btn btn-outline-secondary btn-sm">
+    ← Regresar
+</a>
                         <h3 class="fw-bold m-0" style="color: #1e293b;">Consulta: Habitaciones Disponibles</h3>
                     </div>
                 </div>
