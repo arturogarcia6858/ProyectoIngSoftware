@@ -33,6 +33,8 @@
     <div class="app-body">
         <main>
             <form th:action="@{/hoteles/guardar}" th:object="${hotel}" method="post" class="form-card">
+                <!-- Alerta de Error -->
+
                 <!-- ID oculto para que Spring Boot sepa si es crear o actualizar -->
                 <input type="hidden" th:field="*{id}">
                 
@@ -42,7 +44,20 @@
         </button>
                         <h3 class="fw-bold m-0" style="color: #1e293b;">Hoteles</h3>
                     </div>
-                
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3" role="alert" th:if="${error}">
+    <div>
+        <strong>⚠️ Atención:</strong> <span th:text="${error}">Mensaje de error</span>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+
+<!-- Alerta de Éxito -->
+<div class="alert alert-success alert-dismissible fade show shadow-sm mb-3" role="alert" th:if="${exito}">
+    <div>
+        <strong>✅ Éxito:</strong> <span th:text="${exito}">Guardado correctamente</span>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
                 <div class="row g-3 mb-4">
                     <div class="col-md-6">
                         <label class="form-label fw-semibold text-muted small">Nombre del Hotel *</label>
@@ -56,10 +71,19 @@
                         <label class="form-label fw-semibold text-muted small">Dirección Completa *</label>
                         <input type="text" class="form-control" th:field="*{direccion}" required maxlength="200">
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold text-muted small">Teléfono *</label>
-                        <input type="text" class="form-control" th:field="*{telefono}" required maxlength="20">
-                    </div>
+                    <div class="mb-3">
+    <label class="form-label fw-semibold text-muted small">Teléfono (10 dígitos) *</label>
+    <input type="text" 
+           name="telefono" 
+           class="form-control" 
+           th:value="${hotel.telefono}" 
+           maxlength="10" 
+           pattern="[0-9]{10}" 
+           oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
+           placeholder="Ej. 5512345678" 
+           required>
+    <div class="form-text">Solo números, exactamente 10 dígitos.</div>
+</div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold text-muted small">Correo Electrónico *</label>
                         <input type="email" class="form-control" th:field="*{email}" required maxlength="100">

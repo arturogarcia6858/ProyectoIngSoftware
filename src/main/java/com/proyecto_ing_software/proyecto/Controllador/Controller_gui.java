@@ -66,7 +66,7 @@ public class Controller_gui {
 
     @GetMapping("/hoteles")
     public String hoteles(Model model){
-        model.addAttribute("listaHoteles", hotelesRepo.findByActivo(true));
+        model.addAttribute("listaHoteles", hotelesRepo.findAll());
         return "hoteles";
     }
 
@@ -87,16 +87,68 @@ public class Controller_gui {
         model.addAttribute("hotel", new Hoteles());
         return "nuevo-hotel";
     }
-    @PostMapping("hoteles/guardar")
-    public String guardarHotel(@ModelAttribute Hoteles hotelNuevo){
-        hotelesRepo.save(hotelNuevo);
+
+    @PostMapping("/hoteles/guardar")
+    public String guardarHotel(@ModelAttribute Hoteles hotel, RedirectAttributes redirectAttributes) {
+        
+        // 1. Validar formato de exactamente 10 dígitos numéricos para el teléfono
+        if (hotel.getTelefono() == null || !hotel.getTelefono().matches("^[0-9]{10}$")) {
+            redirectAttributes.addFlashAttribute("error", "Error: El teléfono debe contener estrictamente 10 dígitos numéricos.");
+            return "redirect:/hoteles/nuevo"; 
+        }
+
+        boolean esNuevo = (hotel.getId() == null);
+
+        if (esNuevo) {
+            // Validaciones para creación
+            if (hotelesRepo.existsByName(hotel.getName())) {
+                redirectAttributes.addFlashAttribute("error", "Error: Ya existe otro hotel registrado con este nombre.");
+                return "redirect:/hoteles/nuevo";
+            }
+            if (hotelesRepo.existsByEmail(hotel.getEmail())) {
+                redirectAttributes.addFlashAttribute("error", "Error: Este correo electrónico ya está asociado a otro hotel.");
+                return "redirect:/hoteles/nuevo";
+            }
+            if (hotelesRepo.existsByTelefono(hotel.getTelefono())) {
+                redirectAttributes.addFlashAttribute("error", "Error: Este número de teléfono ya está registrado en otro hotel.");
+                return "redirect:/hoteles/nuevo";
+            }
+        } else {
+            // Validaciones para EDICIÓN (excluyendo el ID actual del hotel que se está editando)
+            if (hotelesRepo.existsByNombreAndIdNot(hotel.getName(), hotel.getId())) {
+                redirectAttributes.addFlashAttribute("error", "Error: El nombre ingresado ya pertenece a otro hotel.");
+                return "redirect:/hoteles/editar/" + hotel.getId();
+            }
+            if (hotelesRepo.existsByEmailAndIdNot(hotel.getEmail(), hotel.getId())) {
+                redirectAttributes.addFlashAttribute("error", "Error: El correo electrónico ya pertenece a otro hotel.");
+                return "redirect:/hoteles/editar/" + hotel.getId();
+            }
+            if (hotelesRepo.existsByTelefonoAndIdNot(hotel.getTelefono(), hotel.getId())) {
+                redirectAttributes.addFlashAttribute("error", "Error: El número de teléfono ya pertenece a otro hotel.");
+                return "redirect:/hoteles/editar/" + hotel.getId();
+            }
+        }
+
+        hotelesRepo.save(hotel);
+        redirectAttributes.addFlashAttribute("exito", "Hotel guardado correctamente.");
         return "redirect:/hoteles";
     }
+
     @GetMapping("/hoteles/eliminar/{idHotel}")
-    public String eliminarHotel(@PathVariable int idHotel){
-        Hoteles hotelEncontrado = hotelesRepo.findById(idHotel).orElse(null);
-        hotelEncontrado.setActivo(false);
-        hotelesRepo.save(hotelEncontrado);
+    public String eliminarHotel(@PathVariable int idHotel, RedirectAttributes redirectAttributes) {
+        
+        // 1. Verificamos si el hotel tiene habitaciones asociadas
+        boolean tieneHabitaciones = habitacionesRepo.existsByHotelIdEspecifico(idHotel);
+
+        if (tieneHabitaciones) {
+            // Regla de negocio: No se puede eliminar si tiene habitaciones asociadas
+            redirectAttributes.addFlashAttribute("error", "No se puede eliminar este hotel porque todavía tiene habitaciones asociadas.");
+        } else {
+            // Si no tiene habitaciones, lo eliminamos físicamente de la base de datos
+            hotelesRepo.deleteById(idHotel);
+            redirectAttributes.addFlashAttribute("exito", "El hotel se ha eliminado correctamente.");
+        }
+
         return "redirect:/hoteles";
     }
     @GetMapping("/hoteles/editar/{idHotel}")
