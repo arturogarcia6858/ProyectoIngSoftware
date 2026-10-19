@@ -81,6 +81,7 @@
                                 <th>Nombre</th>
                                 <th>Ciudad</th>
                                 <th>Teléfono</th>
+                                <th>Correo</th>
                                 <th>Estatus</th>
                                 <th class="text-center">Acciones</th>
                             </tr>
@@ -91,6 +92,7 @@
                                 <td class="fw-semibold" th:text="${hotel.name}">Hotel Centro</td>
                                 <td th:text="${hotel.ciudad}">CDMX</td>
                                 <td th:text="${hotel.telefono}">555-1234</td>
+                                <td th:text="${hotel.email}">aaaaa@bbbbb.com</td>
                                 <td>
                                     <!-- Se cambió el operador ternario por th:if / th:unless para evitar errores con valores nulos -->
                                     <span class="badge border bg-success-subtle text-success border-success-subtle" th:if="${hotel.activo}">Activo</span>
