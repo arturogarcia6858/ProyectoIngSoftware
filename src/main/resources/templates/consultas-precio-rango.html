@@ -32,7 +32,9 @@
         <main>
             <div class="main-card">
                 <div class="d-flex align-items-center gap-3 mb-4">
-                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="history.back()">← Regresar</button>
+                    <a th:href="@{/index}" class="btn btn-outline-secondary btn-sm">
+    ← Regresar
+</a>
                     <h3 class="fw-bold m-0" style="color: #1e293b;">Consulta: Habitaciones por Rango de Precio</h3>
                 </div>
                 <form th:action="@{/consultas/precio-rango}" method="get" class="filter-card">
