@@ -36,8 +36,8 @@ public class Hoteles {
 
     @Column (name = "ciudad", nullable = false, length = 100)
     private String ciudad;
-
-    @Column(name = "telefono", nullable = false, length = 20)
+    
+    @Column(name = "telefono", nullable = false, length = 10)
     private String telefono;
 
     @Column(name = "email", nullable = false, length = 100)

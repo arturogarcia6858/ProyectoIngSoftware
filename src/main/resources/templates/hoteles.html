@@ -25,6 +25,8 @@
 <body>
 
 <div class="full-page-container">
+
+    
     <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
         <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
@@ -47,7 +49,20 @@
                     </div>
                     <a th:href="@{/hoteles/nuevo}" class="btn btn-primary fw-semibold shadow-sm">+ Nuevo Hotel</a>
                 </div>
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3" role="alert" th:if="${error}">
+    <div>
+        <strong>⚠️ Atención:</strong> <span th:text="${error}">Mensaje de error</span>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
 
+<!-- Alerta de Éxito -->
+<div class="alert alert-success alert-dismissible fade show shadow-sm mb-3" role="alert" th:if="${exito}">
+    <div>
+        <strong>✅ Éxito:</strong> <span th:text="${exito}">Guardado correctamente</span>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
                 <!-- Buscador -->
                 <div class="row mb-3">
                     <div class="col-12 col-md-6 col-lg-4">

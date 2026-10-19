@@ -80,7 +80,7 @@
                             <td th:text="${hab.piso}">1</td>
                             <td th:text="${hab.tipoHabitacion.nombre}">Sencilla</td>
                             <td th:text="${hab.tipoHabitacion.capacidad + ' personas'}">2 personas</td>
-                            <td class="text-success fw-bold" th:text="${'$' + #numbers.formatDecimal(hab.tipoHabitacion.precioBase, 1, 'COMMA', 2, 'POINT')}">$850.00</td>
+                            <td class="text-success fw-bold" th:text="${'$' + #numbers.formatDecimal(hab.tipoHabitacion.precioBase, 1, 'COMMA', 2, 'POINT') + ' mxn'}">$850.00</td>
                             <td>
                                 <span class="badge border bg-success-subtle text-success border-success-subtle" th:text="${hab.estado}">Disponible</span>
                             </td>

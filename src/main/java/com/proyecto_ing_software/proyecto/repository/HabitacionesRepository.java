@@ -77,4 +77,7 @@ public interface HabitacionesRepository extends JpaRepository<Habitaciones, Inte
 
     @Query("SELECT COUNT(h) > 0 FROM Habitaciones h WHERE h.tipoHabitacion.id_tipo = :idTipo")
     boolean existsByTipoHabitacionEspecifico(@Param("idTipo") Integer idTipo);
+
+    @Query("SELECT COUNT(h) > 0 FROM Habitaciones h WHERE h.hotel.id = :idHotel")
+    boolean existsByHotelIdEspecifico(@Param("idHotel") Integer idHotel);
 }
