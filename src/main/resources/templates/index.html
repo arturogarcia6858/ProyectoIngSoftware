@@ -1,264 +1,339 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>HOTEL - Panel Principal</title>
 
     <!-- Bootstrap CSS Local -->
-    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
 
     <style>
-        :root {
-            --brand-primary: #0f172a;
-            --brand-accent: #2563eb;
-            --brand-surface: #ffffff;
-            --brand-bg: #f1f5f9;
-        }
+      :root {
+        --brand-primary: #0f172a;
+        --brand-accent: #2563eb;
+        --brand-surface: #ffffff;
+        --brand-bg: #f1f5f9;
+      }
 
-        /* 1. Bloqueamos el scroll global de la ventana del navegador */
-        html, body {
-            height: 100vh;
-            margin: 0;
-            padding: 0;
-            overflow: hidden;
-            background-color: var(--brand-bg);
-            font-family: system-ui, -apple-system, sans-serif;
-        }
+      /* 1. Bloqueamos el scroll global de la ventana del navegador */
+      html,
+      body {
+        height: 100vh;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background-color: var(--brand-bg);
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
 
-        /* 2. El contenedor ocupa exactamente toda la pantalla sin dejar desbordar */
-        .full-page-container {
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            width: 100%;
-            overflow: hidden;
-        }
+      /* 2. El contenedor ocupa exactamente toda la pantalla sin dejar desbordar */
+      .full-page-container {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        width: 100%;
+        overflow: hidden;
+      }
 
-        /* 3. Estilo del banner superior corporativo */
-        .hotel-banner {
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
-            border-bottom: 3px solid var(--brand-accent);
-        }
-        .hotel-brand-title {
-            font-size: 1.35rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            color: #ffffff;
-            line-height: 1.2;
-        }
-        .hotel-brand-subtitle {
-            font-size: 0.8rem;
-            color: #94a3b8;
-            letter-spacing: 0.03em;
-        }
+      /* 3. Estilo del banner superior corporativo */
+      .hotel-banner {
+        background: linear-gradient(
+          135deg,
+          #0f172a 0%,
+          #1e293b 50%,
+          #334155 100%
+        );
+        border-bottom: 3px solid var(--brand-accent);
+      }
+      .hotel-brand-title {
+        font-size: 1.35rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: #ffffff;
+        line-height: 1.2;
+      }
+      .hotel-brand-subtitle {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        letter-spacing: 0.03em;
+      }
 
-        /* 4. El cuerpo que contiene al aside y al main ocupa el espacio restante */
-        .app-body {
-            display: flex;
-            flex: 1;
-            height: calc(100vh - 65px); /* Restamos la altura del banner superior */
-            overflow: hidden;
-        }
+      /* 4. El cuerpo que contiene al aside y al main ocupa el espacio restante */
+      .app-body {
+        display: flex;
+        flex: 1;
+        height: calc(100vh - 65px); /* Restamos la altura del banner superior */
+        overflow: hidden;
+      }
 
-        /* 5. Panel lateral con scroll independiente y altura contenida */
-        aside {
-            width: 220px;
-            min-width: 220px;
-            background-color: var(--brand-surface);
-            border-right: 1px solid #e2e8f0;
-            padding: 1.5rem 1rem;
-            display: flex;
-            flex-direction: column;
-            gap: 0.75rem;
-            overflow-y: auto;     /* Activa el scroll solo en el menú */
-            height: 100%;         /* Llena el alto del .app-body */
-        }
+      /* 5. Panel lateral con scroll independiente y altura contenida */
+      aside {
+        width: 220px;
+        min-width: 220px;
+        background-color: var(--brand-surface);
+        border-right: 1px solid #e2e8f0;
+        padding: 1.5rem 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        overflow-y: auto; /* Activa el scroll solo en el menú */
+        height: 100%; /* Llena el alto del .app-body */
+      }
 
-        .nav-btn {
-            display: block;
-            width: 100%;
-            padding: 0.7rem 1rem;
-            border: 1px solid #cbd5e1;
-            background-color: #f8fafc;
-            color: #1e293b;
-            font-weight: 600;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            text-align: center;
-            text-decoration: none;
-            border-radius: 8px;
-            transition: all 0.15s ease;
-        }
+      .nav-btn {
+        display: block;
+        width: 100%;
+        padding: 0.7rem 1rem;
+        border: 1px solid #cbd5e1;
+        background-color: #f8fafc;
+        color: #1e293b;
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 8px;
+        transition: all 0.15s ease;
+      }
 
-        .nav-btn:hover, .nav-btn.active {
-            background-color: var(--brand-accent);
-            color: #ffffff;
-            border-color: var(--brand-accent);
-        }
+      .nav-btn:hover,
+      .nav-btn.active {
+        background-color: var(--brand-accent);
+        color: #ffffff;
+        border-color: var(--brand-accent);
+      }
 
-        /* 6. El área derecha (contenido principal) con su propio scroll */
-        main {
-            flex: 1;
-            padding: 1.5rem;
-            overflow-y: auto;
-            height: 100%;
-            background-color: var(--brand-bg);
-            display: flex;
-            flex-direction: column;
-        }
+      /* 6. El área derecha (contenido principal) con su propio scroll */
+      main {
+        flex: 1;
+        padding: 1.5rem;
+        overflow-y: auto;
+        height: 100%;
+        background-color: var(--brand-bg);
+        display: flex;
+        flex-direction: column;
+      }
 
-        .main-card {
-            background-color: var(--brand-surface);
-            border-radius: 12px;
-            padding: 1.5rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
-        }
+      .main-card {
+        background-color: var(--brand-surface);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+      }
 
-        /* Personalización de las barras de desplazamiento */
-        aside::-webkit-scrollbar, main::-webkit-scrollbar {
-            width: 6px;
-        }
-        aside::-webkit-scrollbar-thumb, main::-webkit-scrollbar-thumb {
-            background-color: #cbd5e1;
-            border-radius: 4px;
-        }
+      /* Personalización de las barras de desplazamiento */
+      aside::-webkit-scrollbar,
+      main::-webkit-scrollbar {
+        width: 6px;
+      }
+      aside::-webkit-scrollbar-thumb,
+      main::-webkit-scrollbar-thumb {
+        background-color: #cbd5e1;
+        border-radius: 4px;
+      }
     </style>
-</head>
-<body>
-
-<div class="full-page-container">
-
-    <!-- Banner Corporativo Hotelero -->
-    <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
-        <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <div class="d-flex align-items-center gap-3">
-                <div>
-                    <div class="hotel-brand-title">HOTEL</div>
-                    <div class="hotel-brand-subtitle">Sistema de Gestión Hotelera</div>
-                </div>
+  </head>
+  <body>
+    <div class="full-page-container">
+      <!-- Banner Corporativo Hotelero -->
+      <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
+        <div
+          class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3"
+        >
+          <div class="d-flex align-items-center gap-3">
+            <div>
+              <div class="hotel-brand-title">HOTEL</div>
+              <div class="hotel-brand-subtitle">
+                Sistema de Gestión Hotelera
+              </div>
             </div>
-            <div class="d-flex align-items-center gap-3">
-                <span class="badge bg-light text-dark fw-semibold px-3 py-2 border">👤 Arturo</span>
-            </div>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <span class="badge bg-light text-dark fw-semibold px-3 py-2 border"
+              >👤 Arturo</span
+            >
+          </div>
         </div>
-    </header>
+      </header>
 
-    <div class="app-body">
+      <div class="app-body">
         <!-- Barra Lateral -->
         <aside>
-            <a th:href="@{/reservacion}" class="nav-btn">Nueva Reservación</a>
-            <a class="nav-btn">Check - In</a>
-            <a class="nav-btn">Check - Out</a>
-            <a th:href="@{/hoteles}" class="nav-btn">Hoteles</a>
-            <a th:href="@{/habitaciones}" class="nav-btn">Habitaciones</a>
-            <a th:href="@{/tipos-habitacion}" class="nav-btn">Tipos habitaciones</a>
-            <a th:href = "@{/habitaciones/disponibles}" class="nav-btn">Habitaciones disponibles</a>
-            <a th:href = "@{/consultas/habitaciones-por-hotel}" class="nav-btn">Habitaciones disponibles por hotel</a>
-            <a th:href = "@{/consultas/precio-rango}" class="nav-btn">Habitaciones por rango de precio</a>
-            <a th:href = "@{/consultas/hoteles-conteo}" class="nav-btn">Habitaciones por hotel</a>
-            <a th:href = "@{/consultas/mantenimiento}" class="nav-btn">Habitaciones en mantenimiento</a>
+          <a th:href="@{/reservacion}" class="nav-btn">Nueva Reservación</a>
+          <a th:href="@{/hoteles}" class="nav-btn">Hoteles</a>
+          <a th:href="@{/habitaciones}" class="nav-btn">Habitaciones</a>
+          <a th:href="@{/tipos-habitacion}" class="nav-btn"
+            >Tipos habitaciones</a
+          >
+          <a th:href="@{/habitaciones/disponibles}" class="nav-btn"
+            >Habitaciones disponibles</a
+          >
+          <a th:href="@{/consultas/habitaciones-por-hotel}" class="nav-btn"
+            >Habitaciones por hotel y tipo</a
+          >
+          <a th:href="@{/consultas/precio-rango}" class="nav-btn"
+            >Habitaciones por rango de precio</a
+          >
+          <a th:href="@{/consultas/mantenimiento}" class="nav-btn"
+            >Habitaciones en mantenimiento</a
+          >
+          <a
+            th:href="@{/consultas/habitaciones-disponibles-piso}"
+            class="nav-btn"
+            >Habitaciones por piso</a
+          >
+          <a th:href="@{/consultas/hoteles-conteo}" class="nav-btn"
+            >Habitaciones por hotel</a
+          >
         </aside>
 
         <!-- Contenido Central: Lista de Reservaciones -->
         <main>
-            <div class="main-card">
-
-                <!-- Encabezado y Botón Nuevo -->
-                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
-                    <h3 class="fw-bold m-0" style="color: #1e293b;">Reservaciones Activas</h3>
-                </div>
-
-                <!-- Buscador de Reservaciones -->
-                <div class="row mb-3">
-                    <div class="col-12 col-md-6 col-lg-4">
-                        <div class="input-group shadow-sm">
-                            <span class="input-group-text bg-light border-end-0 text-muted">🔍</span>
-                            <input type="text" id="searchInput" class="form-control border-start-0 ps-0 bg-light" placeholder="Buscar por folio, nombre, habitación...">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Tabla de Datos -->
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle border" id="reservationsTable">
-                        <thead class="table-light">
-                        <tr>
-                            <th>Folio</th>
-                            <th>Huésped</th>
-                            <th>Habitación</th>
-                            <th>Llegada</th>
-                            <th>Salida</th>
-                            <th>Estatus Pago</th>
-                            <th class="text-center">Acciones</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <!-- Iteración de reservas con Thymeleaf -->
-                        <tr class="data-row" th:each="res : ${reservations}">
-                            <td class="fw-bold text-primary" th:text="${res.folio}"></td>
-                            <td th:text="${res.guestName}"></td>
-                            <td th:text="${res.roomNumber + ' (' + res.roomType + ')'}"></td>
-                            <td th:text="${res.arrivalDate}"></td>
-                            <td th:text="${res.departureDate}"></td>
-                            <td>
-                                <span class="badge border"
-                                      th:classappend="${res.paymentStatus == 'Pagado' ? 'bg-success-subtle text-success border-success-subtle' : (res.paymentStatus == 'Parcial' ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-danger-subtle text-danger border-danger-subtle')}"
-                                      th:text="${res.paymentStatus}"></span>
-                            </td>
-                            <td class="text-center">
-                                <div class="btn-group">
-                                    <a th:href="@{/reservacion/editar/{id}(id=${res.folio})}" class="btn btn-sm btn-outline-primary">Editar</a>
-                                    <a th:href="@{/reservacion/eliminar/{id}(id=${res.folio})}" class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Estás seguro de eliminar esta reservación?');">Borrar</a>
-                                </div>
-                            </td>
-                        </tr>
-
-                        <tr id="emptyMessageRow" th:if="${reservations.empty}">
-                            <td colspan="7" class="text-center text-muted py-4">
-                                No hay reservaciones registradas en el sistema.
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-
+          <div class="main-card">
+            <!-- Encabezado y Botón Nuevo -->
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
+            >
+              <h3 class="fw-bold m-0" style="color: #1e293b">
+                Reservaciones Activas
+              </h3>
+              <div class="btn-group">
+                <a
+                  th:href="@{/asistente/chat}"
+                  class="btn btn-sm btn-outline-primary px-3 fw-semibold shadow-sm rounded-2 d-inline-flex align-items-center gap-1"
+                >
+                  Asistente IA ✨
+                </a>
+              </div>
             </div>
+
+            <!-- Buscador de Reservaciones -->
+            <div class="row mb-3">
+              <div class="col-12 col-md-6 col-lg-4">
+                <div class="input-group shadow-sm">
+                  <span
+                    class="input-group-text bg-light border-end-0 text-muted"
+                    >🔍</span
+                  >
+                  <input
+                    type="text"
+                    id="searchInput"
+                    class="form-control border-start-0 ps-0 bg-light"
+                    placeholder="Buscar por folio, nombre, habitación..."
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Tabla de Datos -->
+            <div class="table-responsive">
+              <table
+                class="table table-hover align-middle border"
+                id="reservationsTable"
+              >
+                <thead class="table-light">
+                  <tr>
+                    <th>Folio</th>
+                    <th>Huésped</th>
+                    <th>Habitación</th>
+                    <th>Llegada</th>
+                    <th>Salida</th>
+                    <th>Estatus Pago</th>
+                    <th class="text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Iteración de reservas con Thymeleaf -->
+                  <tr class="data-row" th:each="res : ${reservations}">
+                    <td
+                      class="fw-bold text-primary"
+                      th:text="${res.folio}"
+                    ></td>
+                    <td th:text="${res.guestName}"></td>
+                    <td
+                      th:text="${res.roomNumber + ' (' + res.roomType + ')'}"
+                    ></td>
+                    <td th:text="${res.arrivalDate}"></td>
+                    <td th:text="${res.departureDate}"></td>
+                    <td>
+                      <span
+                        class="badge border"
+                        th:classappend="${res.paymentStatus == 'Pagado' ? 'bg-success-subtle text-success border-success-subtle' : (res.paymentStatus == 'Parcial' ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-danger-subtle text-danger border-danger-subtle')}"
+                        th:text="${res.paymentStatus}"
+                      ></span>
+                    </td>
+                    <td class="text-center">
+                      <div class="btn-group">
+                        <a
+                          th:href="@{/reservacion/editar/{id}(id=${res.folio})}"
+                          class="btn btn-sm btn-outline-primary"
+                          >Editar</a
+                        >
+                        <a
+                          th:href="@{/reservacion/eliminar/{id}(id=${res.folio})}"
+                          class="btn btn-sm btn-outline-danger"
+                          onclick="
+                            return confirm(
+                              '¿Estás seguro de eliminar esta reservación?',
+                            );
+                          "
+                          >Borrar</a
+                        >
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr id="emptyMessageRow" th:if="${reservations.empty}">
+                    <td colspan="7" class="text-center text-muted py-4">
+                      No hay reservaciones registradas en el sistema.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </main>
+      </div>
     </div>
-</div>
 
-<script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 
-<script>
-    const searchInput = document.getElementById('searchInput');
-    const tableRows = document.querySelectorAll('#reservationsTable tbody tr.data-row');
-    const emptyMessageRow = document.getElementById('emptyMessageRow');
+    <script>
+      const searchInput = document.getElementById("searchInput");
+      const tableRows = document.querySelectorAll(
+        "#reservationsTable tbody tr.data-row",
+      );
+      const emptyMessageRow = document.getElementById("emptyMessageRow");
 
-    searchInput.addEventListener('keyup', function() {
+      searchInput.addEventListener("keyup", function () {
         const filterText = this.value.toLowerCase();
         let visibleRows = 0;
 
-        tableRows.forEach(row => {
-            const rowText = row.textContent.toLowerCase();
+        tableRows.forEach((row) => {
+          const rowText = row.textContent.toLowerCase();
 
-            if (rowText.includes(filterText)) {
-                row.style.display = '';
-                visibleRows++;
-            } else {
-                row.style.display = 'none';
-            }
+          if (rowText.includes(filterText)) {
+            row.style.display = "";
+            visibleRows++;
+          } else {
+            row.style.display = "none";
+          }
         });
 
         if (emptyMessageRow) {
-            if (visibleRows === 0 && tableRows.length > 0) {
-                emptyMessageRow.style.display = '';
-                emptyMessageRow.querySelector('td').textContent = "No se encontraron coincidencias para '" + this.value + "'";
-            } else if (tableRows.length > 0) {
-                emptyMessageRow.style.display = 'none';
-            }
+          if (visibleRows === 0 && tableRows.length > 0) {
+            emptyMessageRow.style.display = "";
+            emptyMessageRow.querySelector("td").textContent =
+              "No se encontraron coincidencias para '" + this.value + "'";
+          } else if (tableRows.length > 0) {
+            emptyMessageRow.style.display = "none";
+          }
         }
-    });
-</script>
-</body>
+      });
+    </script>
+  </body>
 </html>

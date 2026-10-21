@@ -70,10 +70,14 @@
                         <label class="form-label fw-semibold text-muted small">No. Cuarto *</label>
                         <input type="text" class="form-control" th:field="*{numero}" required maxlength="50" placeholder="Ej. 101">
                     </div>
-                    <div class="col-md-4">
-                        <label class="form-label fw-semibold text-muted small">Piso *</label>
-                        <input type="number" class="form-control" th:field="*{piso}" required min="1" placeholder="Ej. 1">
-                    </div>
+                    <div class="col-md-12">
+    <label class="form-label fw-semibold text-muted small">Piso *</label>
+    <!-- Thymeleaf poblará los options de este select basándose en la llave foránea -->
+    <select class="form-select" th:field="*{piso}" required>
+        <option value="">Selecciona un piso...</option>
+        <option th:each="h : ${listaPisos}" th:value="${h}" th:text="${h}"></option>
+    </select>
+</div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold text-muted small">Estado *</label>
                         <select class="form-select" th:field="*{estado}">

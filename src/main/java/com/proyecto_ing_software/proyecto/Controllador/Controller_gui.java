@@ -1,5 +1,8 @@
 package com.proyecto_ing_software.proyecto.Controllador;
 
+import java.util.Collections;
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -164,6 +167,8 @@ public class Controller_gui {
         model.addAttribute("habitacion", new Habitaciones());
         model.addAttribute("listaHoteles", hotelesRepo.findByActivo(true));
         model.addAttribute("listaTipos", tiposRepo.findAll());
+        List<Integer> pisos = List.of(1, 2, 3, 4, 5);
+        model.addAttribute("listaPisos", pisos);
         return "nueva-habitacion";
     }
     @PostMapping("/habitaciones/guardar")
@@ -250,10 +255,45 @@ public class Controller_gui {
     }
 
     @GetMapping("/consultas/habitaciones-por-hotel")
-    public String consultarHabitacionesPorHotel(Model model) {
-        model.addAttribute("listaHabitacionesHotel", habitacionesRepo.findAllHabitacionesConDetalles());
-        return "consultas-habitaciones-hotel"; // Nombre de la nueva vista HTML
+public String verHabitacionesPorHotelAndTipo(
+        @RequestParam(required = false) Long hotelId, 
+        @RequestParam(required = false) String estado,
+        Model model
+) {
+    System.out.println(">>> HOTEL ID: " + hotelId + " | ESTADO: " + estado);
+
+    var hoteles = hotelesRepo.findAll();
+    model.addAttribute("hoteles", hoteles != null ? hoteles.stream().filter(h -> h.getActivo()).toList() : Collections.emptyList());
+    
+    var habitaciones = habitacionesRepo.findAll();
+    if (habitaciones == null) {
+        habitaciones = Collections.emptyList();
     }
+
+    // 1. Filtro por Hotel
+    if (hotelId != null) {
+        habitaciones = habitaciones.stream()
+                .filter(h -> {
+                    if (h.getHotel() == null || h.getHotel().getId() == null) return false;
+                    String idHotelHabitacion = String.valueOf(h.getHotel().getId());
+                    String idHotelSeleccionado = String.valueOf(hotelId);
+                    return idHotelHabitacion.equals(idHotelSeleccionado);
+                })
+                .toList();
+    }
+
+    // 2. Filtro por Estado (Aplica de forma simultánea a la lista resultante)
+    if (estado != null && !estado.isEmpty()) {
+        habitaciones = habitaciones.stream()
+                .filter(h -> h.getEstado() != null && h.getEstado().equalsIgnoreCase(estado))
+                .toList();
+    }
+
+    System.out.println(">>> TOTAL HABITACIONES TRAS FILTROS: " + habitaciones.size());
+
+    model.addAttribute("habitaciones", habitaciones);
+    return "consultas-habitaciones-hotel";
+}
 
     @GetMapping("/consultas/precio-rango")
     public String consultarPorRangoPrecio(
@@ -281,5 +321,53 @@ public class Controller_gui {
     public String consultarMantenimiento(Model model) {
         model.addAttribute("listaMantenimiento", habitacionesRepo.findByEstado("Mantenimiento"));
         return "consultas-mantenimiento";
+    }
+
+    @GetMapping("/consultas/habitaciones-disponibles-piso")
+    public String verHabitacionesDisponiblesPorPiso(
+            @RequestParam(required = false) Long hotelId,
+            @RequestParam(required = false) Integer piso,
+            Model model
+    ) {
+        System.out.println(">>> CONSULTA PISO - HOTEL ID: " + hotelId + " | PISO: " + piso);
+
+        // 1. Obtener hoteles activos para el dropdown
+        var hoteles = hotelesRepo.findAll();
+        model.addAttribute("hoteles", hoteles != null ? hoteles.stream().filter(h -> h.getActivo()).toList() : Collections.emptyList());
+
+        var habitaciones = habitacionesRepo.findAll();
+        if (habitaciones == null) {
+            habitaciones = Collections.emptyList();
+        }
+
+        // 2. Filtrar SIEMPRE por estado "Disponible"
+        habitaciones = habitaciones.stream()
+                .filter(h -> h.getEstado() != null && h.getEstado().equalsIgnoreCase("Disponible"))
+                .toList();
+
+        // 3. Filtrar por Hotel si fue seleccionado
+        if (hotelId != null) {
+            habitaciones = habitaciones.stream()
+                    .filter(h -> {
+                        if (h.getHotel() == null || h.getHotel().getId() == null) return false;
+                        return String.valueOf(h.getHotel().getId()).equals(String.valueOf(hotelId));
+                    })
+                    .toList();
+        }
+
+        // 4. Filtrar por Piso si fue seleccionado
+        if (piso != null) {
+            habitaciones = habitaciones.stream()
+                    .filter(h -> h.getPiso() != null && h.getPiso().equals(piso))
+                    .toList();
+        }
+
+        model.addAttribute("habitaciones", habitaciones);
+        return "consultas-habitaciones-piso";
+    }
+
+    @GetMapping("/asistente/chat")
+    public String mostrarVistaChat() {
+        return "asistente"; // Nombre del archivo HTML en templates
     }
 }

@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HOTEL - Asistente Virtual Inteligente</title>
+
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+
+    <style>
+      :root {
+        --brand-primary: #0f172a;
+        --brand-accent: #2563eb;
+        --brand-surface: #ffffff;
+        --brand-bg: #f1f5f9;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        background-color: var(--brand-bg);
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      .full-page-container {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        width: 100%;
+      }
+      .hotel-banner {
+        background: linear-gradient(
+          135deg,
+          #0f172a 0%,
+          #1e293b 50%,
+          #334155 100%
+        );
+        border-bottom: 3px solid var(--brand-accent);
+      }
+      .hotel-brand-title {
+        font-size: 1.35rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: #ffffff;
+        line-height: 1.2;
+      }
+      .hotel-brand-subtitle {
+        font-size: 0.8rem;
+        color: #94a3b8;
+        letter-spacing: 0.03em;
+      }
+      .app-body {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+        padding: 1.5rem;
+        justify-content: center;
+      }
+      .main-card {
+        background-color: var(--brand-surface);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+        width: 100%;
+        max-width: 900px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* 1. Caja contenedora totalmente transparente y sin bordes */
+      #chatContainer {
+        flex: 1;
+        overflow-y: auto;
+        max-height: 500px;
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 1rem;
+      }
+
+      /* 2. Burbujas de texto con efecto elevado (sombra flotante) y limpias */
+      .message-bubble {
+        margin-bottom: 1.25rem;
+        padding: 1rem 1.25rem;
+        border-radius: 12px;
+        max-width: 85%;
+        word-break: break-word;
+        background-color: #ffffff;
+        box-shadow:
+          0 10px 25px -5px rgba(0, 0, 0, 0.08),
+          0 8px 10px -6px rgba(0, 0, 0, 0.05); /* Sombra elegante */
+        border: 1px solid rgba(0, 0, 0, 0.03);
+      }
+
+      .user-message {
+        margin-left: auto;
+        border-left: 4px solid var(--brand-accent);
+      }
+
+      .assistant-message {
+        margin-right: auto;
+        border-left: 4px solid #10b981;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="full-page-container">
+      <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
+        <div
+          class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3"
+        >
+          <div>
+            <div class="hotel-brand-title">HOTEL</div>
+            <div class="hotel-brand-subtitle">
+              Sistema de Gestión Hotelera - Asistente IA
+            </div>
+          </div>
+          <span class="badge bg-light text-dark fw-semibold px-3 py-2 border"
+            >👤 Arturo</span
+          >
+        </div>
+      </header>
+
+      <div class="app-body">
+        <div class="main-card">
+          <!-- Encabezado interno -->
+          <div
+            class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3"
+          >
+            <a th:href="@{/index}" class="btn btn-outline-secondary btn-sm"
+              >← Regresar</a
+            >
+
+            <!-- Selector de Modelo (Gemini u Ollama) -->
+            <div class="d-flex align-items-center gap-2">
+              <label
+                for="modelSelect"
+                class="fw-semibold text-secondary small mb-0"
+                >Modelo:</label
+              >
+              <select
+                id="modelSelect"
+                class="form-select form-select-sm w-auto"
+              >
+                <option value="gemini">Gemini</option>
+                <option value="ollama">Ollama (Llama 3.2)</option>
+              </select>
+            </div>
+          </div>
+          <!-- Barra de entrada de texto -->
+          <div class="input-group shadow-sm">
+            <input
+              type="text"
+              id="promptInput"
+              class="form-control"
+              placeholder="Pregúntame algo relacionado a los hoteles, habitaciones y tipos de habitaciones.."
+              autocomplete="off"
+            />
+            <button
+              class="btn btn-primary fw-semibold px-4"
+              type="button"
+              id="sendBtn"
+              onclick="enviarMensajeStream()"
+            >
+              Enviar
+            </button>
+          </div>
+          <br />
+
+          <!-- Contenedor del historial del chat -->
+          <div id="chatContainer" class="mb-3 shadow-sm">
+            <div class="text-center text-muted my-auto py-5">
+              <p class="mb-1 fw-semibold">
+                ¡Bienvenido al Asistente de la cadena hotelera
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+    <script>
+      async function enviarMensajeStream() {
+        const inputField = document.getElementById("promptInput");
+        const modelSelect = document.getElementById("modelSelect");
+        const chatContainer = document.getElementById("chatContainer");
+        const sendBtn = document.getElementById("sendBtn");
+
+        const promptText = inputField.value.trim();
+        const selectedModel = modelSelect.value;
+
+        if (!promptText) return;
+
+        // Limpiar mensaje de bienvenida inicial si existe
+        if (chatContainer.querySelector(".text-center")) {
+          chatContainer.innerHTML = "";
+        }
+
+        // Deshabilitar controles mientras procesa
+        sendBtn.disabled = true;
+        inputField.value = "";
+
+        // 1. Pintar burbuja del usuario
+        const userDiv = document.createElement("div");
+        userDiv.className = "message-bubble user-message shadow-sm";
+        userDiv.innerHTML = `<strong>Tú:</strong><br>${escapeHtml(promptText)}`;
+        chatContainer.appendChild(userDiv);
+
+        // 2. Pintar burbuja vacía del asistente (aquí ocurrirá el efecto de escritura)
+        const assistantDiv = document.createElement("div");
+        assistantDiv.className = "message-bubble assistant-message shadow-sm";
+        assistantDiv.innerHTML = `<strong>Asistente:</strong><br><span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span><em>Espere un momento...</em>`;
+        chatContainer.appendChild(assistantDiv);
+
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+
+        try {
+          // 3. Conexión POST al endpoint de Spring Boot con /stream
+          const response = await fetch("/api/hoteles/chat/stream", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ prompt: promptText, model: selectedModel }),
+          });
+
+          if (!response.ok)
+            throw new Error("Error en la comunicación con el servidor.");
+
+          // Limpiar texto de "Pensando..."
+          assistantDiv.innerHTML = `<strong>Asistente:</strong><br><span class="texto-respuesta"></span>`;
+          const spanTexto = assistantDiv.querySelector(".texto-respuesta");
+
+          // 4. Lector del flujo de datos en tiempo real (ReadableStream)
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let primerChunk = true;
+
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+
+            const chunk = decoder.decode(value, { stream: true });
+
+            if (primerChunk) {
+              spanTexto.innerHTML = ""; // Borra cualquier residuo previo
+              primerChunk = false;
+            }
+
+            // Concatenar fragmento por fragmento (Efecto máquina de escribir)
+            spanTexto.innerHTML += escapeHtml(chunk).replace(/\n/g, "<br>");
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+          }
+        } catch (error) {
+          assistantDiv.innerHTML = `<strong>Asistente:</strong><br><span class="text-danger">Ocurrió un error al procesar tu solicitud.</span>`;
+          console.error(error);
+        } finally {
+          sendBtn.disabled = false;
+          inputField.focus();
+        }
+      }
+
+      // Función de seguridad para evitar inyección HTML en las entradas de usuario
+      function escapeHtml(text) {
+        const map = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;",
+        };
+        return text.replace(/[&<>"']/g, function (m) {
+          return map[m];
+        });
+      }
+
+      // Permitir enviar mensaje presionando la tecla Enter
+      document
+        .getElementById("promptInput")
+        .addEventListener("keypress", function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            enviarMensajeStream();
+          }
+        });
+    </script>
+  </body>
+</html>
