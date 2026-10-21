@@ -20,10 +20,10 @@ public class HotelSearchTool {
 
     private final HotelAssistantService assistantService;
 
-    @Tool(description = "Buscar información de hoteles por su nombre o por la ciudad donde se ubican. " +
-            "Muestra información únicamente de hoteles que estén activos.")
+    @Tool(description = "Buscar información de hoteles por su nombre, ciudad, o listar el catálogo general de hoteles activos. " +
+            "Usar cuando el usuario pregunte por información general de hoteles o pida ver los hoteles disponibles.")
     public List<HotelInfo> searchHotels(
-            @ToolParam(description = "Nombre del hotel o ciudad a buscar.") 
+            @ToolParam(description = "Nombre del hotel, ciudad a buscar, o término general (ej. 'todos') si el usuario pide un listado global.", required = false) 
             String query
     ) {
         log.info("Tool invocada - searchHotels con query: {}", query);
@@ -50,5 +50,24 @@ public class HotelSearchTool {
     ) {
         log.info("Tool invocada - searchHabitacionesByPrecioRange con min: {} y max: {}", precioMin, precioMax);
         return assistantService.buscarHabitacionesPorRangoPrecio(precioMin, precioMax);
+    }
+
+    @Tool(description = "Obtener las características, capacidad, descripción y precios base de los tipos de habitación disponibles en los hoteles. " +
+            "Usar cuando el usuario pregunte por las características de los tipos de habitación.")
+    public List<com.proyecto_ing_software.proyecto.dto.TipoHabitacionInfo> searchTiposHabitacion() {
+        log.info("Tool invocada - searchTiposHabitacion");
+        return assistantService.buscarTiposHabitacion();
+    }
+
+    @Tool(description = "Buscar habitaciones en un piso específico filtrando por el nombre del hotel o la ciudad donde se ubica (ej. 'Ciudad de México', 'Cancún', 'City Plaza'). " +
+            "Devuelve todas las habitaciones de ese piso con su respectivo estado (Disponible, Ocupada, Mantenimiento).")
+    public List<HabitacionesInfo> searchHabitacionesByPisoAndHotel(
+            @ToolParam(description = "Nombre, sucursal o ciudad del hotel mencionado por el usuario.", required = false) 
+            String criterioHotel,
+            @ToolParam(description = "Número de piso indicado (ej. 1, 2, 3).", required = false) 
+            Integer piso
+    ) {
+        log.info("Tool invocada - searchHabitacionesByPisoAndHotel con criterio: {} y piso: {}", criterioHotel, piso);
+        return assistantService.buscarHabitacionesPorPisoYHotel(criterioHotel, piso);
     }
 }

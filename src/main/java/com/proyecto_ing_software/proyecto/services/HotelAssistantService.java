@@ -9,6 +9,7 @@ import com.proyecto_ing_software.proyecto.dto.HabitacionesInfo;
 import com.proyecto_ing_software.proyecto.dto.HotelInfo;
 import com.proyecto_ing_software.proyecto.repository.HabitacionesRepository;
 import com.proyecto_ing_software.proyecto.repository.HotelesRepository;
+import com.proyecto_ing_software.proyecto.repository.TiposHabitacionRepository;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,14 +21,27 @@ public class HotelAssistantService {
 
     private final HotelesRepository hotelesRepository;
     private final HabitacionesRepository habitacionesRepository;
+    private final TiposHabitacionRepository tiposRepo;
 
     @Transactional(readOnly = true)
     public List<HotelInfo> buscarHoteles(String query) {
         log.info("Servicio - Buscando hoteles con criterio: {}", query);
-        // Aquí puedes usar métodos de tu repositorio para buscar por nombre o ciudad
+
         return hotelesRepository.findAll().stream()
-                .filter(h -> h.getName().toLowerCase().contains(query.toLowerCase()) || 
-                             h.getCiudad().toLowerCase().contains(query.toLowerCase()))
+                // Regla de seguridad: Solo hoteles activos
+                .filter(h -> h.getActivo()) 
+                .filter(h -> {
+                    // Si la query es nula, vacía o es una petición general, los devolvemos todos
+                    if (query == null || query.isBlank() || 
+                        query.toLowerCase().contains("todos") || 
+                        query.toLowerCase().contains("disponibles") ||
+                        query.toLowerCase().contains("hoteles")) {
+                        return true;
+                    }
+                    // Si especifica un nombre o ciudad, filtramos
+                    return (h.getName() != null && h.getName().toLowerCase().contains(query.toLowerCase())) || 
+                           (h.getCiudad() != null && h.getCiudad().toLowerCase().contains(query.toLowerCase()));
+                })
                 .map(h -> new HotelInfo(
                         h.getName(),
                         h.getDireccion(),
@@ -87,6 +101,64 @@ public class HotelAssistantService {
                         hab.getTipoHabitacion().getNombre(),
                         hab.getTipoHabitacion().getCapacidad() != null ? hab.getTipoHabitacion().getCapacidad() + " pers." : "N/A",
                         hab.getTipoHabitacion().getPrecioBase()
+                ))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<com.proyecto_ing_software.proyecto.dto.TipoHabitacionInfo> buscarTiposHabitacion() {
+        log.info("Servicio - Consultando características de los tipos de habitación");
+
+        // Suponiendo que tienes un tiposhabitacionRepository inyectado en la clase:
+        return tiposRepo.findAll().stream()
+                .map(tipo -> new com.proyecto_ing_software.proyecto.dto.TipoHabitacionInfo(
+                        tipo.getNombre(),
+                        tipo.getCapacidad() != null ? tipo.getCapacidad() + " pers." : "N/A",
+                        tipo.getDescripcion(),
+                        tipo.getPrecioBase() != null ? "$" + tipo.getPrecioBase() + " mxn" : "N/A"
+                ))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<HabitacionesInfo> buscarHabitacionesPorPisoYHotel(String criterioHotel, Integer piso) {
+        log.info("Servicio - Buscando habitaciones para criterio: '{}' en el piso: {}", criterioHotel, piso);
+
+        return habitacionesRepository.findAll().stream()
+                // Regla de seguridad: Solo hoteles activos
+                .filter(hab -> hab.getHotel() != null && hab.getHotel().getActivo())
+                // Filtrar por piso (si se proporciona)
+                .filter(hab -> piso == null || hab.getPiso().equals(piso))
+                // Filtrar por palabras clave de forma inteligente (ignora artículos y preposiciones)
+                .filter(hab -> {
+                    if (criterioHotel == null || criterioHotel.isBlank() || "todos".equalsIgnoreCase(criterioHotel.trim())) {
+                        return true;
+                    }
+                    
+                    // Limpiamos y separamos la frase en palabras clave (ej: "city", "plaza", "mexico")
+                    String[] palabras = criterioHotel.toLowerCase()
+                            .replaceAll("(?i)\\b(hotel|de|la|el|los|las|en|del|a|por|que|tengas)\\b", "")
+                            .trim()
+                            .split("\\s+");
+
+                    String nombreHotel = hab.getHotel().getName() != null ? hab.getHotel().getName().toLowerCase() : "";
+                    String ciudadHotel = hab.getHotel().getCiudad() != null ? hab.getHotel().getCiudad().toLowerCase() : "";
+                    String textoHotel = nombreHotel + " " + ciudadHotel;
+
+                    // Si al menos una palabra clave importante coincide, se incluye
+                    for (String palabra : palabras) {
+                        if (!palabra.isBlank() && textoHotel.contains(palabra)) {
+                            return true;
+                        }
+                    }
+                    return false;
+                })
+                .map(hab -> new HabitacionesInfo(
+                        hab.getNumero(),
+                        String.valueOf(hab.getPiso()),
+                        hab.getEstado(), // Muestra todos los estados (Disponible, Ocupada, Mantenimiento)
+                        hab.getHotel().getName(),
+                        hab.getTipoHabitacion() != null ? hab.getTipoHabitacion().getNombre() : "General"
                 ))
                 .toList();
     }
