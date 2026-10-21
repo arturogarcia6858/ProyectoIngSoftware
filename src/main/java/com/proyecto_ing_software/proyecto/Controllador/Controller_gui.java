@@ -68,36 +68,37 @@ public class Controller_gui {
     }
 
     @GetMapping("/hoteles")
-    public String hoteles(Model model){
+    public String hoteles(Model model) {
         model.addAttribute("listaHoteles", hotelesRepo.findAll());
         return "hoteles";
     }
 
     @GetMapping("/habitaciones")
-    public String habitaciones(Model model){
+    public String habitaciones(Model model) {
         model.addAttribute("listaHabitaciones", habitacionesRepo.findAllActiveHotelsHabitaciones());
         return "habitaciones";
     }
 
     @GetMapping("/tipos-habitacion")
-    public String tipos_habitaciones(Model model){
+    public String tipos_habitaciones(Model model) {
         model.addAttribute("listaTipos", tiposRepo.findAll());
         return "tipos_habitaciones";
     }
 
     @GetMapping("/hoteles/nuevo")
-    public String nuevo_hotel (Model model){
+    public String nuevo_hotel(Model model) {
         model.addAttribute("hotel", new Hoteles());
         return "nuevo-hotel";
     }
 
     @PostMapping("/hoteles/guardar")
     public String guardarHotel(@ModelAttribute Hoteles hotel, RedirectAttributes redirectAttributes) {
-        
+
         // 1. Validar formato de exactamente 10 dígitos numéricos para el teléfono
         if (hotel.getTelefono() == null || !hotel.getTelefono().matches("^[0-9]{10}$")) {
-            redirectAttributes.addFlashAttribute("error", "Error: El teléfono debe contener estrictamente 10 dígitos numéricos.");
-            return "redirect:/hoteles/nuevo"; 
+            redirectAttributes.addFlashAttribute("error",
+                    "Error: El teléfono debe contener estrictamente 10 dígitos numéricos.");
+            return "redirect:/hoteles/nuevo";
         }
 
         boolean esNuevo = (hotel.getId() == null);
@@ -105,29 +106,35 @@ public class Controller_gui {
         if (esNuevo) {
             // Validaciones para creación
             if (hotelesRepo.existsByName(hotel.getName())) {
-                redirectAttributes.addFlashAttribute("error", "Error: Ya existe otro hotel registrado con este nombre.");
+                redirectAttributes.addFlashAttribute("error",
+                        "Error: Ya existe otro hotel registrado con este nombre.");
                 return "redirect:/hoteles/nuevo";
             }
             if (hotelesRepo.existsByEmail(hotel.getEmail())) {
-                redirectAttributes.addFlashAttribute("error", "Error: Este correo electrónico ya está asociado a otro hotel.");
+                redirectAttributes.addFlashAttribute("error",
+                        "Error: Este correo electrónico ya está asociado a otro hotel.");
                 return "redirect:/hoteles/nuevo";
             }
             if (hotelesRepo.existsByTelefono(hotel.getTelefono())) {
-                redirectAttributes.addFlashAttribute("error", "Error: Este número de teléfono ya está registrado en otro hotel.");
+                redirectAttributes.addFlashAttribute("error",
+                        "Error: Este número de teléfono ya está registrado en otro hotel.");
                 return "redirect:/hoteles/nuevo";
             }
         } else {
-            // Validaciones para EDICIÓN (excluyendo el ID actual del hotel que se está editando)
+            // Validaciones para EDICIÓN (excluyendo el ID actual del hotel que se está
+            // editando)
             if (hotelesRepo.existsByNombreAndIdNot(hotel.getName(), hotel.getId())) {
                 redirectAttributes.addFlashAttribute("error", "Error: El nombre ingresado ya pertenece a otro hotel.");
                 return "redirect:/hoteles/editar/" + hotel.getId();
             }
             if (hotelesRepo.existsByEmailAndIdNot(hotel.getEmail(), hotel.getId())) {
-                redirectAttributes.addFlashAttribute("error", "Error: El correo electrónico ya pertenece a otro hotel.");
+                redirectAttributes.addFlashAttribute("error",
+                        "Error: El correo electrónico ya pertenece a otro hotel.");
                 return "redirect:/hoteles/editar/" + hotel.getId();
             }
             if (hotelesRepo.existsByTelefonoAndIdNot(hotel.getTelefono(), hotel.getId())) {
-                redirectAttributes.addFlashAttribute("error", "Error: El número de teléfono ya pertenece a otro hotel.");
+                redirectAttributes.addFlashAttribute("error",
+                        "Error: El número de teléfono ya pertenece a otro hotel.");
                 return "redirect:/hoteles/editar/" + hotel.getId();
             }
         }
@@ -139,31 +146,27 @@ public class Controller_gui {
 
     @GetMapping("/hoteles/eliminar/{idHotel}")
     public String eliminarHotel(@PathVariable int idHotel, RedirectAttributes redirectAttributes) {
-        
-        // 1. Verificamos si el hotel tiene habitaciones asociadas
         boolean tieneHabitaciones = habitacionesRepo.existsByHotelIdEspecifico(idHotel);
-
         if (tieneHabitaciones) {
-            // Regla de negocio: No se puede eliminar si tiene habitaciones asociadas
-            redirectAttributes.addFlashAttribute("error", "No se puede eliminar este hotel porque todavía tiene habitaciones asociadas.");
+            redirectAttributes.addFlashAttribute("error",
+                    "No se puede eliminar este hotel porque todavía tiene habitaciones asociadas.");
         } else {
-            // Si no tiene habitaciones, lo eliminamos físicamente de la base de datos
             hotelesRepo.deleteById(idHotel);
             redirectAttributes.addFlashAttribute("exito", "El hotel se ha eliminado correctamente.");
         }
-
         return "redirect:/hoteles";
     }
+
     @GetMapping("/hoteles/editar/{idHotel}")
-    public String editarHotel(@PathVariable Integer idHotel, Model model){
-        //Primero encontrarlo
+    public String editarHotel(@PathVariable Integer idHotel, Model model) {
+        // Primero encontrarlo
         Hoteles hotelEncontrado = hotelesRepo.findById(idHotel).orElse(null);
         model.addAttribute("hotel", hotelEncontrado);
         return ("nuevo-hotel");
     }
 
     @GetMapping("/habitaciones/nueva")
-    public String nuevaHabitacion(Model model){
+    public String nuevaHabitacion(Model model) {
         model.addAttribute("habitacion", new Habitaciones());
         model.addAttribute("listaHoteles", hotelesRepo.findByActivo(true));
         model.addAttribute("listaTipos", tiposRepo.findAll());
@@ -171,25 +174,30 @@ public class Controller_gui {
         model.addAttribute("listaPisos", pisos);
         return "nueva-habitacion";
     }
+
     @PostMapping("/habitaciones/guardar")
     public String guardarHabitacion(@ModelAttribute Habitaciones habitacion, RedirectAttributes redirectAttributes) {
         try {
             // 1. Obtenemos el ID del hotel asociado a la habitación
             Integer idHotel = habitacion.getHotel().getId(); // Asegúrate que sea .getId() según tu modelo Hoteles
 
-            // 2. Limpiamos el número por si el usuario ya escribió el prefijo o solo puso los dígitos
+            // 2. Limpiamos el número por si el usuario ya escribió el prefijo o solo puso
+            // los dígitos
             String numeroPuro = habitacion.getNumero().replaceAll("^H\\d+-", "");
 
             // 3. Construimos el formato personalizado: H{idHotel}-{numero}
             String numeroPersonalizado = "H" + idHotel + "-" + numeroPuro;
             habitacion.setNumero(numeroPersonalizado);
 
-            // 4. Guardamos en la base de datos (la base de datos rechazará si choca con el UniqueConstraint)
+            // 4. Guardamos en la base de datos (la base de datos rechazará si choca con el
+            // UniqueConstraint)
             habitacionesRepo.save(habitacion);
 
-            redirectAttributes.addFlashAttribute("exito", "Habitación registrada exitosamente como " + numeroPersonalizado);
+            redirectAttributes.addFlashAttribute("exito",
+                    "Habitación registrada exitosamente como " + numeroPersonalizado);
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error", "Error: Ya existe una habitación con ese número en este hotel.");
+            redirectAttributes.addFlashAttribute("error",
+                    "Error: Ya existe una habitación con ese número en este hotel.");
             return "redirect:/habitaciones/nueva";
         }
 
@@ -197,28 +205,30 @@ public class Controller_gui {
     }
 
     @GetMapping("/habitaciones/editar/{idHotel}")
-    public String editarHabitacion(@PathVariable Integer idHotel, Model model){
+    public String editarHabitacion(@PathVariable Integer idHotel, Model model) {
         Habitaciones habitacion = habitacionesRepo.findById(idHotel).orElse(null);
         model.addAttribute("habitacion", habitacion);
         model.addAttribute("listaHoteles", hotelesRepo.findAll());
         model.addAttribute("listaTipos", tiposRepo.findAll());
+        List<Integer> pisos = List.of(1, 2, 3, 4, 5);
+        model.addAttribute("listaPisos", pisos);
         return "nueva-habitacion";
     }
 
     @GetMapping("/habitaciones/eliminar/{idHotel}")
-    public String eliminarHabitacion(@PathVariable Integer idHotel){
+    public String eliminarHabitacion(@PathVariable Integer idHotel) {
         habitacionesRepo.deleteById(idHotel);
         return "redirect:/habitaciones";
     }
 
     @GetMapping("/tipos/nuevo")
-    public String nuevoTipoHabitacion(Model model){
+    public String nuevoTipoHabitacion(Model model) {
         model.addAttribute("tipo", new Tipos_Habitacion());
         return "nuevo-tipo";
     }
 
     @PostMapping("/tipos/guardar")
-    public String guardarTipo(@ModelAttribute Tipos_Habitacion tipoNuevo){
+    public String guardarTipo(@ModelAttribute Tipos_Habitacion tipoNuevo) {
         tiposRepo.save(tipoNuevo);
         return "redirect:/tipos-habitacion";
     }
@@ -231,7 +241,8 @@ public class Controller_gui {
 
         if (estaEnUso) {
             // Mensaje de advertencia cuando no se puede borrar
-            redirectAttributes.addFlashAttribute("error", "No se puede eliminar este tipo de habitación porque ya está siendo utilizado por una o más habitaciones.");
+            redirectAttributes.addFlashAttribute("error",
+                    "No se puede eliminar este tipo de habitación porque ya está siendo utilizado por una o más habitaciones.");
         } else {
             // Mensaje de confirmación cuando se borra con éxito
             tiposRepo.deleteById(idTipo);
@@ -242,11 +253,12 @@ public class Controller_gui {
     }
 
     @GetMapping("/tipos/editar/{idHotel}")
-    public String editarTipo(@PathVariable Integer idHotel, Model model){
+    public String editarTipo(@PathVariable Integer idHotel, Model model) {
         Tipos_Habitacion tipoNuevo = tiposRepo.findById(idHotel).orElse(null);
         model.addAttribute("tipo", tipoNuevo);
         return "nuevo-tipo";
     }
+
     @GetMapping("/habitaciones/disponibles")
     public String consultarHabitacionesDisponibles(Model model) {
         // Obtenemos los resultados filtrados desde la base de datos
@@ -255,59 +267,70 @@ public class Controller_gui {
     }
 
     @GetMapping("/consultas/habitaciones-por-hotel")
-public String verHabitacionesPorHotelAndTipo(
-        @RequestParam(required = false) Long hotelId, 
-        @RequestParam(required = false) String estado,
-        Model model
-) {
-    System.out.println(">>> HOTEL ID: " + hotelId + " | ESTADO: " + estado);
+    public String verHabitacionesPorHotelAndTipo(
+            @RequestParam(required = false) Long hotelId,
+            @RequestParam(required = false) String estado,
+            Model model) {
+        System.out.println(">>> HOTEL ID: " + hotelId + " | ESTADO: " + estado);
 
-    var hoteles = hotelesRepo.findAll();
-    model.addAttribute("hoteles", hoteles != null ? hoteles.stream().filter(h -> h.getActivo()).toList() : Collections.emptyList());
-    
-    var habitaciones = habitacionesRepo.findAll();
-    if (habitaciones == null) {
-        habitaciones = Collections.emptyList();
+        var hoteles = hotelesRepo.findAll();
+        model.addAttribute("hoteles",
+                hoteles != null ? hoteles.stream().filter(h -> h.getActivo()).toList() : Collections.emptyList());
+
+        var habitaciones = habitacionesRepo.findAll();
+        if (habitaciones == null) {
+            habitaciones = Collections.emptyList();
+        }
+
+        // 1. Filtro por Hotel
+        if (hotelId != null) {
+            habitaciones = habitaciones.stream()
+                    .filter(h -> {
+                        if (h.getHotel() == null || h.getHotel().getId() == null)
+                            return false;
+                        String idHotelHabitacion = String.valueOf(h.getHotel().getId());
+                        String idHotelSeleccionado = String.valueOf(hotelId);
+                        return idHotelHabitacion.equals(idHotelSeleccionado);
+                    })
+                    .toList();
+        }
+
+        // 2. Filtro por Estado (Aplica de forma simultánea a la lista resultante)
+        if (estado != null && !estado.isEmpty()) {
+            habitaciones = habitaciones.stream()
+                    .filter(h -> h.getEstado() != null && h.getEstado().equalsIgnoreCase(estado))
+                    .toList();
+        }
+
+        System.out.println(">>> TOTAL HABITACIONES TRAS FILTROS: " + habitaciones.size());
+
+        model.addAttribute("habitaciones", habitaciones);
+        return "consultas-habitaciones-hotel";
     }
-
-    // 1. Filtro por Hotel
-    if (hotelId != null) {
-        habitaciones = habitaciones.stream()
-                .filter(h -> {
-                    if (h.getHotel() == null || h.getHotel().getId() == null) return false;
-                    String idHotelHabitacion = String.valueOf(h.getHotel().getId());
-                    String idHotelSeleccionado = String.valueOf(hotelId);
-                    return idHotelHabitacion.equals(idHotelSeleccionado);
-                })
-                .toList();
-    }
-
-    // 2. Filtro por Estado (Aplica de forma simultánea a la lista resultante)
-    if (estado != null && !estado.isEmpty()) {
-        habitaciones = habitaciones.stream()
-                .filter(h -> h.getEstado() != null && h.getEstado().equalsIgnoreCase(estado))
-                .toList();
-    }
-
-    System.out.println(">>> TOTAL HABITACIONES TRAS FILTROS: " + habitaciones.size());
-
-    model.addAttribute("habitaciones", habitaciones);
-    return "consultas-habitaciones-hotel";
-}
 
     @GetMapping("/consultas/precio-rango")
     public String consultarPorRangoPrecio(
-            @RequestParam(required = false) Double precioMin,
-            @RequestParam(required = false) Double precioMax,
+            @RequestParam(value = "precioMin", required = false) Double precioMin,
+            @RequestParam(value = "precioMax", required = false) Double precioMax,
             Model model) {
 
-        boolean busquedaRealizada = (precioMin != null && precioMax != null);
-        if (busquedaRealizada) {
-            model.addAttribute("listaHabitaciones", habitacionesRepo.findByPrecioRango(precioMin, precioMax));
+        if (precioMin != null && precioMax != null) {
+            // Validar que el precio mínimo no sea mayor que el máximo
+            if (precioMin > precioMax) {
+                model.addAttribute("error", "El precio mínimo no puede ser mayor que el precio máximo.");
+                model.addAttribute("busquedaRealizada", false);
+                model.addAttribute("precioMin", precioMin);
+                model.addAttribute("precioMax", precioMax);
+                return "consultas/precio-rango"; // Nombre de tu plantilla Thymeleaf
+            }
+
+            List<Habitaciones> habitaciones = habitacionesRepo.findByPrecioRango(precioMin, precioMax);
+            model.addAttribute("listaHabitaciones", habitaciones);
+            model.addAttribute("busquedaRealizada", true);
         }
+
         model.addAttribute("precioMin", precioMin);
         model.addAttribute("precioMax", precioMax);
-        model.addAttribute("busquedaRealizada", busquedaRealizada);
         return "consultas-precio-rango";
     }
 
@@ -327,13 +350,13 @@ public String verHabitacionesPorHotelAndTipo(
     public String verHabitacionesDisponiblesPorPiso(
             @RequestParam(required = false) Long hotelId,
             @RequestParam(required = false) Integer piso,
-            Model model
-    ) {
+            Model model) {
         System.out.println(">>> CONSULTA PISO - HOTEL ID: " + hotelId + " | PISO: " + piso);
 
         // 1. Obtener hoteles activos para el dropdown
         var hoteles = hotelesRepo.findAll();
-        model.addAttribute("hoteles", hoteles != null ? hoteles.stream().filter(h -> h.getActivo()).toList() : Collections.emptyList());
+        model.addAttribute("hoteles",
+                hoteles != null ? hoteles.stream().filter(h -> h.getActivo()).toList() : Collections.emptyList());
 
         var habitaciones = habitacionesRepo.findAll();
         if (habitaciones == null) {
@@ -349,7 +372,8 @@ public String verHabitacionesPorHotelAndTipo(
         if (hotelId != null) {
             habitaciones = habitaciones.stream()
                     .filter(h -> {
-                        if (h.getHotel() == null || h.getHotel().getId() == null) return false;
+                        if (h.getHotel() == null || h.getHotel().getId() == null)
+                            return false;
                         return String.valueOf(h.getHotel().getId()).equals(String.valueOf(hotelId));
                     })
                     .toList();
