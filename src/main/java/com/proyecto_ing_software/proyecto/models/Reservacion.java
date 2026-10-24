@@ -1,6 +1,7 @@
 package com.proyecto_ing_software.proyecto.models;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,13 +35,13 @@ public class Reservacion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idReservacion;
 
-    // Folio generado automáticamente o en el backend
     @Column(unique = true, length = 50)
     private String folio;
 
-    // ==========================================
-    // 1. HUÉSPED
-    // ==========================================
+    // Fecha en que se hizo la reservación
+    @Column(name = "fecha_creacion", nullable = false)
+    private LocalDateTime fechaCreacion = LocalDateTime.now();
+
     @Column(name = "nombre_huesped", nullable = false, length = 150)
     private String nombreHuesped;
 
@@ -50,9 +51,6 @@ public class Reservacion {
     @Column(name = "correo_huesped", length = 100)
     private String correoHuesped;
 
-    // ==========================================
-    // 2. ESTANCIA
-    // ==========================================
     @Column(name = "fecha_llegada", nullable = false)
     private LocalDate fechaLlegada;
 
@@ -68,23 +66,17 @@ public class Reservacion {
     @Column(name = "ninos", nullable = false)
     private Integer ninos;
 
-    // ==========================================
-    // 3. HABITACIÓN (Relación)
-    // ==========================================
-    // Se relaciona directamente con tu tabla de habitaciones existentes
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_hotel", nullable = false)
+    private Hoteles hotel;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_habitacion", nullable = false)
     private Habitaciones habitacion;
 
-    // ==========================================
-    // 4. PETICIONES & ORIGEN
-    // ==========================================
     @Column(name = "notas_peticiones", columnDefinition = "TEXT")
     private String notasPeticiones;
 
-    // ==========================================
-    // 5. RESUMEN FINANCIERO
-    // ==========================================
     @Column(name = "tarifa_noche", nullable = false)
     private Double tarifaNoche;
 
@@ -97,17 +89,12 @@ public class Reservacion {
     @Column(name = "pendiente", nullable = false)
     private Double pendiente;
 
-    // Estatus financiero: "Pendiente", "Parcial", "Pagado"
     @Column(name = "estatus_pago", nullable = false, length = 20)
     private String estatusPago;
 
-    // ==========================================
-    // RELACIÓN CON PAGOS / ANTICIPOS
-    // ==========================================
     @OneToMany(mappedBy = "reservacion", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Pago> pagos = new ArrayList<>();
 
-    // Método de conveniencia para asociar pagos fácilmente
     public void agregarPago(Pago pago) {
         pagos.add(pago);
         pago.setReservacion(this);

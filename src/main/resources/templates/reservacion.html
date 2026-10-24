@@ -148,7 +148,6 @@
         padding: 0.75rem;
       }
 
-      /* --- ESTILOS EXCLUSIVOS PARA GENERAR EL PDF NATIVO --- */
       @media print {
         body {
           background-color: #ffffff !important;
@@ -207,19 +206,18 @@
         </aside>
 
         <main>
-          <div
-            class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
-          >
-            <div class="d-flex align-items-center gap-3"></div>
-          </div>
           <form
             class="main-card"
             id="reservationForm"
             th:action="@{/reservacion/guardar}"
-            th:object="${reservation}"
+            th:object="${reservationForm}"
             method="post"
           >
-            <input type="hidden" th:field="*{folio}" />
+            <!-- Campos ocultos de soporte y cálculos financieros -->
+            <input type="hidden" th:field="*{folio}" id="folioInput" />
+            <input type="hidden" th:field="*{tarifaNoche}" id="hiddenTarifa" />
+            <input type="hidden" th:field="*{total}" id="hiddenTotal" />
+            <input type="hidden" th:field="*{pendiente}" id="hiddenPendiente" />
 
             <div id="zonaImprimible">
               <div
@@ -236,13 +234,15 @@
                   </h3>
                 </div>
               </div>
-              <!-- NUEVO: Selector de Hotel -->
+
+              <!-- Selector de Hotel (Vinculado a idHotel en el DTO) -->
               <div class="row mb-3">
                 <div class="col-12 col-md-4 col-lg-3">
                   <div class="field-col">
                     <label class="fw-semibold mb-1">Hotel:</label>
                     <select
                       class="form-select border-primary"
+                      th:field="*{idHotel}"
                       id="hotelSelect"
                       required
                     >
@@ -256,6 +256,7 @@
                   </div>
                 </div>
               </div>
+
               <div class="row g-4 mb-4">
                 <!-- 1. HUÉSPED -->
                 <div class="col-12 col-md-6 col-lg-4">
@@ -266,7 +267,7 @@
                       <input
                         type="text"
                         class="form-control campo-bloqueable"
-                        th:field="*{guestName}"
+                        th:field="*{nombreHuesped}"
                         id="guestName"
                         required
                       />
@@ -276,7 +277,7 @@
                       <input
                         type="text"
                         class="form-control campo-bloqueable"
-                        th:field="*{guestPhone}"
+                        th:field="*{telefonoHuesped}"
                       />
                     </div>
                     <div class="field-col">
@@ -284,7 +285,7 @@
                       <input
                         type="text"
                         class="form-control campo-bloqueable"
-                        th:field="*{guestEmail}"
+                        th:field="*{correoHuesped}"
                       />
                     </div>
                   </div>
@@ -300,7 +301,8 @@
                         <input
                           type="date"
                           class="form-control campo-bloqueable"
-                          th:field="*{arrivalDate}"
+                          name="fechaLlegada"
+                          th:value="${reservationForm.fechaLlegada != null ? #temporals.format(reservationForm.fechaLlegada, 'yyyy-MM-dd') : ''}"
                           id="arrivalDate"
                           required
                         />
@@ -310,7 +312,8 @@
                         <input
                           type="date"
                           class="form-control campo-bloqueable"
-                          th:field="*{departureDate}"
+                          name="fechaSalida"
+                          th:value="${reservationForm.fechaSalida != null ? #temporals.format(reservationForm.fechaSalida, 'yyyy-MM-dd') : ''}"
                           id="departureDate"
                           required
                         />
@@ -320,10 +323,11 @@
                       <label>Noches:</label>
                       <input
                         type="number"
-                        class="form-control campo-bloqueable"
-                        th:field="*{nights}"
+                        class="form-control bg-light"
+                        th:field="*{noches}"
                         id="nights"
                         min="1"
+                        readonly
                       />
                     </div>
                     <div>
@@ -334,7 +338,7 @@
                           <input
                             type="number"
                             class="form-control campo-bloqueable"
-                            th:field="*{adults}"
+                            th:field="*{adultos}"
                             min="1"
                           />
                         </div>
@@ -343,7 +347,7 @@
                           <input
                             type="number"
                             class="form-control campo-bloqueable"
-                            th:field="*{children}"
+                            th:field="*{ninos}"
                             min="0"
                           />
                         </div>
@@ -352,17 +356,16 @@
                   </div>
                 </div>
 
-                <!-- 3. HABITACIÓN Y SELECCIÓN DE HOTEL -->
+                <!-- 3. HABITACIÓN -->
                 <div class="col-12 col-md-6 col-lg-4">
                   <div class="panel-card">
                     <h3>Habitación</h3>
-
                     <div class="field-col">
                       <label>Tipo:</label>
                       <select
                         class="form-select campo-bloqueable"
-                        th:field="*{roomType}"
                         id="roomType"
+                        th:field="*{idTipoHabitacion}"
                       >
                         <option value="">Seleccione un tipo...</option>
                         <option
@@ -370,6 +373,7 @@
                           th:value="${t.id_tipo}"
                           th:text="${t.nombre}"
                           th:data-descripcion="${t.descripcion}"
+                          th:data-precio="${t.precioBase}"
                         ></option>
                       </select>
                     </div>
@@ -377,8 +381,10 @@
                       <label>No. Habitación:</label>
                       <select
                         class="form-select campo-bloqueable"
-                        th:field="*{roomNumber}"
+                        th:field="*{habitacion}"
                         id="roomNumber"
+                        th:attr="data-current-room=*{habitacion}"
+                        required
                       ></select>
                     </div>
                     <div class="field-col">
@@ -395,11 +401,6 @@
                       >
                         Primero seleccione un hotel.
                       </div>
-                      <input
-                        type="hidden"
-                        th:field="*{roomDetails}"
-                        id="roomDetailsInput"
-                      />
                     </div>
                   </div>
                 </div>
@@ -413,7 +414,7 @@
                         <label>Notas / Peticiones:</label>
                         <textarea
                           class="form-control campo-bloqueable"
-                          th:field="*{notes}"
+                          th:field="*{notasPeticiones}"
                         ></textarea>
                       </div>
                     </div>
@@ -421,9 +422,10 @@
                       <p class="m-0 text-muted">
                         <strong>Folio:</strong>
                         <span
+                          id="displayFolio"
                           class="text-dark font-monospace fw-bold"
-                          th:text="${reservation.folio != null ? reservation.folio : 'Se generará al guardar'}"
-                        ></span>
+                          >AUTO</span
+                        >
                       </p>
                     </div>
                   </div>
@@ -433,12 +435,24 @@
                 <div class="col-12 col-md-6 col-lg-4">
                   <div class="panel-card">
                     <h3>Anticipo / Cobro</h3>
+                    <div class="field-col mb-2">
+                      <label>Monto del Anticipo:</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        class="form-control campo-bloqueable"
+                        th:field="*{monto}"
+                        id="montoAnticipo"
+                        placeholder="0.00"
+                      />
+                    </div>
                     <div class="field-col">
                       <label>Método de Pago:</label>
                       <select
+                        th:field="*{metodoPago}"
                         class="form-select campo-bloqueable"
-                        th:field="*{paymentMethod}"
                         id="metodoPagoSelect"
+                        onchange="mostrarCamposDinamicos()"
                       >
                         <option value="">Seleccione...</option>
                         <option value="Efectivo">Efectivo</option>
@@ -449,6 +463,7 @@
                       </select>
                     </div>
 
+                    <!-- Campos EFECTIVO -->
                     <div
                       id="campos-efectivo"
                       class="campos-metodo-pago mt-2"
@@ -459,17 +474,20 @@
                           <label>Monto Recibido:</label>
                           <input
                             type="number"
+                            step="0.01"
                             class="form-control campo-bloqueable"
+                            th:field="*{montoRecibido}"
                             id="montoRecibido"
                             placeholder="Ej: 500"
-                            step="0.01"
                           />
                         </div>
                         <div class="col-6 field-col">
                           <label>Cambio:</label>
                           <input
                             type="number"
+                            step="0.01"
                             class="form-control bg-light"
+                            th:field="*{cambio}"
                             id="cambio"
                             placeholder="0.00"
                             readonly
@@ -478,6 +496,7 @@
                       </div>
                     </div>
 
+                    <!-- Campos TARJETA -->
                     <div
                       id="campos-tarjeta"
                       class="campos-metodo-pago mt-2"
@@ -489,16 +508,20 @@
                           <input
                             type="text"
                             class="form-control campo-bloqueable"
+                            th:field="*{terminacionTarjeta}"
                             placeholder="Ej: 4125"
                             maxlength="4"
                           />
                         </div>
                         <div class="col-6 field-col">
                           <label>Tipo:</label>
-                          <select class="form-select campo-bloqueable">
-                            <option>Visa</option>
-                            <option>MasterCard</option>
-                            <option>Amex</option>
+                          <select
+                            class="form-select campo-bloqueable"
+                            th:field="*{tipoTarjeta}"
+                          >
+                            <option value="Visa">Visa</option>
+                            <option value="MasterCard">MasterCard</option>
+                            <option value="Amex">Amex</option>
                           </select>
                         </div>
                       </div>
@@ -507,11 +530,13 @@
                         <input
                           type="text"
                           class="form-control campo-bloqueable"
+                          th:field="*{codigoAutorizacion}"
                           placeholder="No. de aprobación"
                         />
                       </div>
                     </div>
 
+                    <!-- Campos TRANSFERENCIA -->
                     <div
                       id="campos-transferencia"
                       class="campos-metodo-pago mt-2"
@@ -522,6 +547,7 @@
                         <input
                           type="text"
                           class="form-control campo-bloqueable"
+                          th:field="*{bancoOrigen}"
                           placeholder="Ej: BBVA, Santander..."
                         />
                       </div>
@@ -530,6 +556,7 @@
                         <input
                           type="text"
                           class="form-control campo-bloqueable"
+                          th:field="*{claveRastreo}"
                           placeholder="Número SPEI"
                         />
                       </div>
@@ -578,14 +605,18 @@
                         class="text-danger fw-bold mb-0 d-flex justify-content-between fs-6"
                       >
                         <span>Pendiente:</span>
-                        <span id="displayPendiente">$0.00</span>
+                        <span
+                          id="displayPendiente"
+                          th:attr="data-current-pending=*{pendiente}"
+                          >$0.00</span
+                        >
                       </p>
                     </div>
                     <div class="field-col">
                       <label>Estatus:</label>
                       <select
                         class="form-select campo-bloqueable"
-                        th:field="*{paymentStatus}"
+                        th:field="*{estatusPago}"
                         id="paymentStatus"
                       >
                         <option value="Pendiente">Pendiente</option>
@@ -598,7 +629,7 @@
               </div>
             </div>
 
-            <!-- BOTONES DE ACCIÓN (BLOQUEABLES) -->
+            <!-- BOTONES DE ACCIÓN -->
             <div
               id="botonesAccion"
               class="border-top pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2"
@@ -626,20 +657,14 @@
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 
     <script>
-      /* --- CONFIGURACIÓN Y ESTADOS --- */
-      const tarifas = { Sencilla: 850.0, Doble: 1300.0, Suite: 2100.0 };
-
       let totalCalculado = 0;
-      let listaHabitacionesPorHotel = []; // Variable global para almacenar las habitaciones del hotel seleccionado
+      let listaHabitacionesPorHotel = [];
 
       const formatMoneda = new Intl.NumberFormat("es-MX", {
         style: "currency",
         currency: "MXN",
       });
 
-      // ==========================================
-      // REFERENCIAS DOM (ÚNICAS Y ARRIBA DE TODO)
-      // ==========================================
       const hotelSelect = document.getElementById("hotelSelect");
       const arrivalDate = document.getElementById("arrivalDate");
       const departureDate = document.getElementById("departureDate");
@@ -647,21 +672,22 @@
       const roomType = document.getElementById("roomType");
       const roomNumberSelect = document.getElementById("roomNumber");
       const roomDetailsLabel = document.getElementById("roomDetailsLabel");
-      const roomDetailsInput = document.getElementById("roomDetailsInput");
       const displayTarifa = document.getElementById("displayTarifa");
       const displayTotal = document.getElementById("displayTotal");
       const displayPendiente = document.getElementById("displayPendiente");
       const metodoPagoSelect = document.getElementById("metodoPagoSelect");
+      const montoAnticipoInput = document.getElementById("montoAnticipo");
       const montoRecibidoInput = document.getElementById("montoRecibido");
       const cambioInput = document.getElementById("cambio");
       const paymentStatusSelect = document.getElementById("paymentStatus");
       const btnGuardar = document.getElementById("btnGuardar");
 
-      // ==========================================
-      // FUNCIONES DE LÓGICA E INTERFAZ
-      // ==========================================
+      const hiddenTarifa = document.getElementById("hiddenTarifa");
+      const hiddenTotal = document.getElementById("hiddenTotal");
+      const hiddenPendiente = document.getElementById("hiddenPendiente");
+      const folioInput = document.getElementById("folioInput");
+      const displayFolio = document.getElementById("displayFolio");
 
-      // Función para bloquear/desbloquear todo el formulario excepto el selector de hotel
       function gestionarEstadoFormulario(bloquear) {
         const campos = document.querySelectorAll(
           ".campos-bloqueable, .campo-bloqueable",
@@ -672,19 +698,74 @@
         if (btnGuardar) btnGuardar.disabled = bloquear;
       }
 
-      // Al cargar la página, bloqueamos todo hasta que elijan un hotel
       document.addEventListener("DOMContentLoaded", function () {
-        gestionarEstadoFormulario(true);
         configurarFechas();
+
+        const hotelIdInicial = hotelSelect.value;
+        const idHabitacionActual =
+          roomNumberSelect.getAttribute("data-current-room") || "";
+
+        if (hotelIdInicial) {
+          // MODO EDICIÓN
+          gestionarEstadoFormulario(false);
+
+          // Consultamos las habitaciones del hotel mediante la API
+          fetch(`/api/hotel/${hotelIdInicial}`)
+            .then((response) => response.json())
+            .then((habitaciones) => {
+              listaHabitacionesPorHotel = habitaciones;
+
+              // Si tenemos la habitación actual, garantizamos que su tipo esté seleccionado
+              if (idHabitacionActual) {
+                const habActual = listaHabitacionesPorHotel.find((h) => {
+                  const idHab = h.idHabitacion || h.id_habitacion || h.id;
+                  return String(idHab) === String(idHabitacionActual);
+                });
+
+                if (habActual) {
+                  const tipoId =
+                    habActual.idTipo ||
+                    habActual.id_tipo ||
+                    (habActual.tipo &&
+                      (habActual.tipo.id_tipo || habActual.tipo.idTipo)) ||
+                    (habActual.tipoHabitacion &&
+                      (habActual.tipoHabitacion.id_tipo ||
+                        habActual.tipoHabitacion.idTipo));
+
+                  if (tipoId) {
+                    roomType.value = tipoId;
+                  }
+                }
+              }
+
+              // Poblamos el select de habitaciones y forzamos la selección de la actual
+              filtrarHabitacionesPorTipo();
+
+              if (idHabitacionActual) {
+                roomNumberSelect.value = idHabitacionActual;
+              }
+
+              actualizarDetallesPorTipo();
+              calcularTotales();
+            })
+            .catch((error) =>
+              console.error("Error al cargar habitaciones:", error),
+            );
+        } else {
+          // MODO NUEVA RESERVACIÓN
+          gestionarEstadoFormulario(true);
+          const folioGenerado =
+            "FOLIO-" + Math.floor(100000 + Math.random() * 900000);
+          folioInput.value = folioGenerado;
+          displayFolio.textContent = folioGenerado;
+        }
       });
 
-      // Evento al cambiar el Hotel seleccionado
       hotelSelect.addEventListener("change", function () {
         const idHotel = this.value;
         roomNumberSelect.innerHTML =
           '<option value="">Seleccione una habitación...</option>';
         roomDetailsLabel.textContent = " ";
-        roomDetailsInput.value = "";
 
         if (!idHotel) {
           gestionarEstadoFormulario(true);
@@ -693,7 +774,6 @@
 
         gestionarEstadoFormulario(false);
 
-        // Petición a tu API para traer las habitaciones del hotel
         fetch(`/api/hotel/${idHotel}`)
           .then((response) => response.json())
           .then((habitaciones) => {
@@ -705,7 +785,6 @@
           );
       });
 
-      // Cuando cambian el Tipo de Habitación, filtramos las opciones y actualizamos los detalles por tipo
       roomType.addEventListener("change", function () {
         filtrarHabitacionesPorTipo();
         actualizarDetallesPorTipo();
@@ -714,18 +793,31 @@
 
       function filtrarHabitacionesPorTipo() {
         const idTipoSeleccionado = roomType.value;
+        const idHabitacionActual =
+          roomNumberSelect.getAttribute("data-current-room") || "";
+
         roomNumberSelect.innerHTML =
           '<option value="">Seleccione una habitación...</option>';
 
         if (!idTipoSeleccionado) {
           roomDetailsLabel.textContent = "Seleccione un tipo de habitación.";
-          roomDetailsInput.value = "";
           return;
         }
 
         const habitacionesFiltradas = listaHabitacionesPorHotel.filter(
           (hab) => {
-            return (
+            const idHab = hab.idHabitacion || hab.id_habitacion || hab.id;
+
+            // 1. Si es la habitación actual de la edición, pasa el filtro de inmediato aunque esté ocupada
+            if (
+              idHabitacionActual &&
+              String(idHab) === String(idHabitacionActual)
+            ) {
+              return true;
+            }
+
+            // 2. Validar que coincida con el tipo seleccionado
+            const coincideTipo =
               hab.idTipo == idTipoSeleccionado ||
               hab.id_tipo == idTipoSeleccionado ||
               (hab.tipo &&
@@ -733,58 +825,54 @@
                   hab.tipo.idTipo == idTipoSeleccionado)) ||
               (hab.tipoHabitacion &&
                 (hab.tipoHabitacion.id_tipo == idTipoSeleccionado ||
-                  hab.tipoHabitacion.idTipo == idTipoSeleccionado))
-            );
+                  hab.tipoHabitacion.idTipo == idTipoSeleccionado));
+
+            // 3. Validar estatus de disponibilidad para las demás habitaciones
+            const esDisponible =
+              hab.estatus === "Disponible" ||
+              hab.estado === "Disponible" ||
+              hab.disponible === true;
+
+            return coincideTipo && esDisponible;
           },
         );
 
         if (habitacionesFiltradas.length === 0) {
           roomNumberSelect.innerHTML =
-            '<option value="">No hay habitaciones de este tipo</option>';
+            '<option value="">No hay habitaciones disponibles de este tipo</option>';
           return;
         }
 
         habitacionesFiltradas.forEach((hab) => {
           const option = document.createElement("option");
-          option.value = hab.idHabitacion || hab.id_habitacion || hab.id;
-          option.textContent = "HAB " + hab.numero;
+          const idHab = hab.idHabitacion || hab.id_habitacion || hab.id;
+          option.value = idHab;
+
+          let textoHab = "HAB " + hab.numero;
+          if (
+            idHabitacionActual &&
+            String(idHab) === String(idHabitacionActual)
+          ) {
+            textoHab += " (Actual)";
+          }
+          option.textContent = textoHab;
+
           roomNumberSelect.appendChild(option);
         });
+
+        // Garantía absoluta de selección si estamos editando
+        if (idHabitacionActual) {
+          roomNumberSelect.value = idHabitacionActual;
+        }
       }
 
-      // Actualiza los detalles basándose en el tipo de habitación seleccionado (desde la opción del select)
       function actualizarDetallesPorTipo() {
         const optionSeleccionada = roomType.options[roomType.selectedIndex];
-
-        // Buscamos si el option tiene un atributo data-descripcion, o extraemos la descripción de la primera habitación filtrada
-        let descripcion = optionSeleccionada.getAttribute("data-descripcion");
-
-        if (!descripcion && listaHabitacionesPorHotel.length > 0) {
-          const idTipoSeleccionado = roomType.value;
-          const habEjemplo = listaHabitacionesPorHotel.find(
-            (h) =>
-              h.idTipo == idTipoSeleccionado ||
-              h.id_tipo == idTipoSeleccionado ||
-              (h.tipo &&
-                (h.tipo.id_tipo == idTipoSeleccionado ||
-                  h.tipo.idTipo == idTipoSeleccionado)) ||
-              (h.tipoHabitacion &&
-                (h.tipoHabitacion.id_tipo == idTipoSeleccionado ||
-                  h.tipoHabitacion.idTipo == idTipoSeleccionado)),
-          );
-
-          if (habEjemplo && habEjemplo.tipoHabitacion) {
-            descripcion = habEjemplo.tipoHabitacion.descripcion;
-          } else if (habEjemplo && habEjemplo.tipo) {
-            descripcion = habEjemplo.tipo.descripcion;
-          }
-        }
-
-        const textoFinal =
-          descripcion ||
-          "Sin detalles disponibles para este tipo de habitación.";
-        roomDetailsLabel.textContent = textoFinal;
-        roomDetailsInput.value = textoFinal;
+        let descripcion = optionSeleccionada
+          ? optionSeleccionada.getAttribute("data-descripcion")
+          : "";
+        roomDetailsLabel.textContent =
+          descripcion || "Sin detalles disponibles.";
       }
 
       function mostrarCamposDinamicos() {
@@ -799,8 +887,12 @@
         calcularPago();
       }
 
+      // Variable para almacenar el total inicial al cargar la vista de edición
+      let totalInicialEdicion = 0;
+      let pendienteInicialEdicion = -1; // Se inicializa en -1 para detectarlo la primera vez
+
       function calcularTotales() {
-        let noches = 0;
+        let noches = 1;
         if (arrivalDate.value && departureDate.value) {
           const fechaLlegada = new Date(arrivalDate.value + "T00:00:00");
           const fechaSalida = new Date(departureDate.value + "T00:00:00");
@@ -811,33 +903,55 @@
         }
         if (nightsInput) nightsInput.value = noches > 0 ? noches : 1;
 
-        // Puedes ajustar el cálculo de tarifas según lo requieras de tu objeto de tarifas
-        totalCalculado =
-          (tarifas[roomType.options[roomType.selectedIndex]?.text] || 0) *
-          (nightsInput ? nightsInput.value : 1);
+        const optionSeleccionada = roomType.options[roomType.selectedIndex];
+        const tarifaNoche = optionSeleccionada
+          ? parseFloat(optionSeleccionada.getAttribute("data-precio")) || 0
+          : 0;
+        const numNoches = nightsInput ? parseInt(nightsInput.value) : 1;
+
+        totalCalculado = tarifaNoche * numNoches;
+
+        // Capturamos el total y pendiente original la primera vez que se calculan en modo edición
+        if (pendienteInicialEdicion === -1) {
+          totalInicialEdicion = totalCalculado;
+          const spanPendiente = document.getElementById("displayPendiente");
+          pendienteInicialEdicion =
+            parseFloat(spanPendiente.getAttribute("data-current-pending")) || 0;
+        }
 
         if (displayTarifa)
-          displayTarifa.textContent = formatMoneda.format(
-            tarifas[roomType.options[roomType.selectedIndex]?.text] || 0,
-          );
+          displayTarifa.textContent = formatMoneda.format(tarifaNoche);
         if (displayTotal)
           displayTotal.textContent = formatMoneda.format(totalCalculado);
+
+        if (hiddenTarifa) hiddenTarifa.value = tarifaNoche;
+        if (hiddenTotal) hiddenTotal.value = totalCalculado;
 
         calcularPago();
       }
 
       function calcularPago() {
         const metodo = metodoPagoSelect.value.toLowerCase();
-        let pendiente = totalCalculado;
-        let cambio = 0;
+        const anticipoInputVal = parseFloat(montoAnticipoInput.value) || 0;
 
-        if (metodo === "efectivo") {
+        // Calculamos la diferencia en el costo total si el usuario modificó las noches
+        const diferenciaTotal = totalCalculado - totalInicialEdicion;
+
+        // El nuevo pendiente es el pendiente original de la BD más/menos la diferencia de costo por cambio de noches
+        let pendiente = pendienteInicialEdicion + diferenciaTotal;
+
+        // Si el usuario ingresa un anticipo nuevo en el formulario de edición, lo restamos
+        if (anticipoInputVal > 0) {
+          pendiente -= anticipoInputVal;
+        }
+
+        if (pendiente < 0) pendiente = 0;
+
+        let cambio = 0;
+        if (metodo === "efectivo" && montoRecibidoInput) {
           const montoRecibido = parseFloat(montoRecibidoInput.value) || 0;
-          if (montoRecibido >= totalCalculado) {
-            cambio = montoRecibido - totalCalculado;
-            pendiente = 0;
-          } else {
-            pendiente = totalCalculado - montoRecibido;
+          if (montoRecibido >= anticipoInputVal) {
+            cambio = montoRecibido - anticipoInputVal;
           }
           if (cambioInput) cambioInput.value = cambio.toFixed(2);
         } else {
@@ -847,12 +961,19 @@
 
         if (displayPendiente)
           displayPendiente.textContent = formatMoneda.format(pendiente);
+        if (hiddenPendiente) hiddenPendiente.value = pendiente;
 
         if (paymentStatusSelect) {
           if (pendiente === 0 && totalCalculado > 0)
             paymentStatusSelect.value = "Pagado";
-          else if (pendiente > 0 && pendiente < totalCalculado)
+          else if (pendiente < totalCalculado && pendiente > 0)
             paymentStatusSelect.value = "Parcial";
+          else if (
+            pendiente === totalCalculado &&
+            anticipoInputVal === 0 &&
+            pendienteInicialEdicion === 0
+          )
+            paymentStatusSelect.value = "Pagado"; // Mantiene pagado si no hubo cambios de dinero reales
           else paymentStatusSelect.value = "Pendiente";
         }
       }
@@ -889,14 +1010,11 @@
         }
       }
 
-      // ==========================================
-      // EVENT LISTENERS GENERALES
-      // ==========================================
       if (arrivalDate) arrivalDate.addEventListener("change", calcularTotales);
       if (departureDate)
         departureDate.addEventListener("change", calcularTotales);
-      if (metodoPagoSelect)
-        metodoPagoSelect.addEventListener("change", mostrarCamposDinamicos);
+      if (montoAnticipoInput)
+        montoAnticipoInput.addEventListener("input", calcularPago);
       if (montoRecibidoInput)
         montoRecibidoInput.addEventListener("input", calcularPago);
     </script>

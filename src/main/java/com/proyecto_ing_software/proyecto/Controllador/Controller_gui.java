@@ -1,5 +1,7 @@
 package com.proyecto_ing_software.proyecto.Controllador;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -13,20 +15,22 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.proyecto_ing_software.proyecto.Reservacion;
-import com.proyecto_ing_software.proyecto.ReservationService;
+import com.proyecto_ing_software.proyecto.dto.ReservacionFormDTO;
 import com.proyecto_ing_software.proyecto.models.Habitaciones;
 import com.proyecto_ing_software.proyecto.models.Hoteles;
+import com.proyecto_ing_software.proyecto.models.Reservacion;
 import com.proyecto_ing_software.proyecto.models.Tipos_Habitacion;
 import com.proyecto_ing_software.proyecto.repository.HabitacionesRepository;
 import com.proyecto_ing_software.proyecto.repository.HotelesRepository;
+import com.proyecto_ing_software.proyecto.repository.PagosRepo;
+import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
 import com.proyecto_ing_software.proyecto.repository.TiposHabitacionRepository;
 
 @Controller
 public class Controller_gui {
 
     @Autowired
-    private ReservationService reservationService;
+    private ReservacionRepository reservacionRepo;
 
     @Autowired
     private HotelesRepository hotelesRepo;
@@ -37,36 +41,164 @@ public class Controller_gui {
     @Autowired
     private HabitacionesRepository habitacionesRepo;
 
+    @Autowired
+    private PagosRepo pagoRepo;
+
     @GetMapping("/index")
     public String index(Model model) {
-        model.addAttribute("reservations", reservationService.getAll());
+        model.addAttribute("reservations", reservacionRepo.findAll());
         return "index";
     }
 
     @GetMapping("/reservacion")
     public String showCreateForm(Model model) {
-        model.addAttribute("reservation", new Reservacion());
+        ReservacionFormDTO reservationForm = new ReservacionFormDTO();
+        model.addAttribute("reservationForm", reservationForm);
         model.addAttribute("hoteles", hotelesRepo.findByActivo(true));
-        model.addAttribute("listaTipos", tiposRepo.findAll());
+
+        List<Tipos_Habitacion> tipos = tiposRepo.findAll();
+        model.addAttribute("listaTipos", tipos != null ? tipos : new ArrayList<>());
+
         return "reservacion";
     }
 
     @GetMapping("/reservacion/editar/{folio}")
     public String showEditForm(@PathVariable String folio, Model model) {
-        model.addAttribute("reservation", reservationService.getByFolio(folio));
+        // 1. Buscar la reservación existente
+        Reservacion reservacion = reservacionRepo.findByFolio(folio);
+        if (reservacion == null) {
+            throw new RuntimeException("Reservación no encontrada con folio: " + folio);
+        }
+
+        // 2. Mapear todos los datos al DTO
+        ReservacionFormDTO form = new ReservacionFormDTO();
+        form.setFolio(reservacion.getFolio());
+        form.setNombreHuesped(reservacion.getNombreHuesped());
+        form.setTelefonoHuesped(reservacion.getTelefonoHuesped());
+        form.setCorreoHuesped(reservacion.getCorreoHuesped());
+
+        // Fechas de estancia
+        form.setFechaLlegada(reservacion.getFechaLlegada());
+        form.setFechaSalida(reservacion.getFechaSalida());
+
+        form.setNoches(reservacion.getNoches());
+        form.setAdultos(reservacion.getAdultos());
+        form.setNinos(reservacion.getNinos());
+
+        // Hotel
+        if (reservacion.getHotel() != null) {
+            form.setIdHotel(reservacion.getHotel().getId());
+        }
+
+        // Habitación y Tipo de Habitación
+        if (reservacion.getHabitacion() != null) {
+            form.setHabitacion(reservacion.getHabitacion().getId_habitacion()); // ID numérico de la habitación
+
+            if (reservacion.getHabitacion().getTipoHabitacion() != null) {
+                form.setIdTipoHabitacion(reservacion.getHabitacion().getTipoHabitacion().getId_tipo());
+            }
+        }
+
+        form.setNotasPeticiones(reservacion.getNotasPeticiones());
+        form.setTarifaNoche(reservacion.getTarifaNoche());
+        form.setTotal(reservacion.getTotal());
+        form.setPendiente(reservacion.getPendiente());
+        form.setEstatusPago(reservacion.getEstatusPago());
+
+        // 3. Enviar al modelo
+        model.addAttribute("reservationForm", form);
+        model.addAttribute("hoteles", hotelesRepo.findByActivo(true));
+
+        List<Tipos_Habitacion> tipos = tiposRepo.findAll();
+        model.addAttribute("listaTipos", tipos != null ? tipos : new ArrayList<>());
+
         return "reservacion";
     }
 
     @PostMapping("/reservacion/guardar")
-    public String saveReservation(@ModelAttribute Reservacion reservation) {
-        reservationService.saveOrUpdate(reservation);
-        return "redirect:/";
+    public String guardarReservacion(@ModelAttribute("reservationForm") ReservacionFormDTO form) {
+        // 1. Buscar si ya existe una reservación con ese folio en la base de datos
+        Reservacion reservacion = reservacionRepo.findByFolio(form.getFolio());
+
+        Habitaciones habitacionAntigua = null;
+
+        if (reservacion == null) {
+            // === CASO: NUEVA RESERVACIÓN ===
+            reservacion = new Reservacion();
+            reservacion.setFolio(form.getFolio());
+            reservacion.setFechaCreacion(LocalDateTime.now());
+        } else {
+            // === CASO: EDICIÓN DE RESERVACIÓN ===
+            // Guardamos la referencia de la habitación que tenía asignada antes
+            habitacionAntigua = reservacion.getHabitacion();
+        }
+
+        // 2. Mapear los datos básicos del formulario a la entidad
+        reservacion.setNombreHuesped(form.getNombreHuesped());
+        reservacion.setTelefonoHuesped(form.getTelefonoHuesped());
+        reservacion.setCorreoHuesped(form.getCorreoHuesped());
+        reservacion.setFechaLlegada(form.getFechaLlegada());
+        reservacion.setFechaSalida(form.getFechaSalida());
+        reservacion.setNoches(form.getNoches());
+        reservacion.setAdultos(form.getAdultos());
+        reservacion.setNinos(form.getNinos());
+        reservacion.setNotasPeticiones(form.getNotasPeticiones());
+
+        reservacion.setTarifaNoche(form.getTarifaNoche());
+        reservacion.setTotal(form.getTotal());
+        reservacion.setPendiente(form.getPendiente());
+        reservacion.setEstatusPago(form.getEstatusPago());
+
+        // 3. Asociar el Hotel
+        if (form.getIdHotel() != null) {
+            Hoteles hotel = hotelesRepo.findById(form.getIdHotel()).orElse(null);
+            reservacion.setHotel(hotel);
+        }
+
+        // 4. Asociar la Nueva Habitación
+        Habitaciones habitacionNueva = null;
+        if (form.getHabitacion() != null) {
+            habitacionNueva = habitacionesRepo.findById(form.getHabitacion()).orElse(null);
+            reservacion.setHabitacion(habitacionNueva);
+        }
+
+        // 5. === GESTIÓN DE ESTATUS DE LAS HABITACIONES ===
+        if (habitacionAntigua != null && habitacionNueva != null) {
+            // Si estamos editando y el usuario cambió de habitación
+            if (!habitacionAntigua.getId_habitacion().equals(habitacionNueva.getId_habitacion())) {
+
+                // A) La habitación vieja vuelve a estar disponible
+                habitacionAntigua.setEstado("Disponible"); // (O .setEstado("Disponible") según tu entidad)
+                habitacionesRepo.save(habitacionAntigua);
+
+                // B) La habitación nueva pasa a estar ocupada
+                habitacionNueva.setEstado("Ocupada"); // (O .setEstado("Ocupada"))
+                habitacionesRepo.save(habitacionNueva);
+            }
+        } else if (reservacion.getFolio() != null && habitacionNueva != null && habitacionAntigua == null) {
+            // Si por alguna razón no tenía habitación antes pero ahora sí (o es creación
+            // nueva)
+            habitacionNueva.setEstado("Ocupada");
+            habitacionesRepo.save(habitacionNueva);
+        }
+
+        // 6. Guardar la reservación actualizada/nueva
+        reservacionRepo.save(reservacion);
+
+        return "redirect:/index";
     }
 
     @GetMapping("/reservacion/eliminar/{folio}")
     public String deleteReservation(@PathVariable String folio) {
-        reservationService.delete(folio);
-        return "redirect:/";
+        // 1. Buscar la reservación por su folio
+        Reservacion reservacion = reservacionRepo.findByFolio(folio);
+
+        // 2. Eliminar la reservación de la base de datos
+        reservacion.getHabitacion().setEstado("Disponible");
+        reservacionRepo.delete(reservacion);
+
+        // 3. Redireccionar al listado principal
+        return "redirect:/index";
     }
 
     @GetMapping("/hoteles")

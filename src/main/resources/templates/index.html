@@ -253,17 +253,17 @@
                       class="fw-bold text-primary"
                       th:text="${res.folio}"
                     ></td>
-                    <td th:text="${res.guestName}"></td>
+                    <td th:text="${res.nombreHuesped}"></td>
                     <td
-                      th:text="${res.roomNumber + ' (' + res.roomType + ')'}"
+                      th:text="${res.habitacion.numero + ' (' + res.habitacion.tipoHabitacion.nombre + ')'}"
                     ></td>
-                    <td th:text="${res.arrivalDate}"></td>
-                    <td th:text="${res.departureDate}"></td>
+                    <td th:text="${res.fechaLlegada}"></td>
+                    <td th:text="${res.fechaSalida}"></td>
                     <td>
                       <span
                         class="badge border"
-                        th:classappend="${res.paymentStatus == 'Pagado' ? 'bg-success-subtle text-success border-success-subtle' : (res.paymentStatus == 'Parcial' ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-danger-subtle text-danger border-danger-subtle')}"
-                        th:text="${res.paymentStatus}"
+                        th:classappend="${res.estatusPago == 'Pagado' ? 'bg-success-subtle text-success border-success-subtle' : (res.estatusPago == 'Parcial' ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-danger-subtle text-danger border-danger-subtle')}"
+                        th:text="${res.estatusPago}"
                       ></span>
                     </td>
                     <td class="text-center">
