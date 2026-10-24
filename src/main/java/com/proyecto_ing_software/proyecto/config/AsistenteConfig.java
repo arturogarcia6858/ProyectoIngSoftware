@@ -5,6 +5,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.google.genai.GoogleGenAiChatModel;
 import org.springframework.ai.ollama.OllamaChatModel;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,11 +21,12 @@ public class AsistenteConfig {
 
     @Value("classpath:prompts/system-prompt.st")
     private Resource systemPromptResource;
-
     private final HotelSearchTool hotelSearchTool;
+    private final ChatMemory chatmemory;
 
-    public AsistenteConfig(HotelSearchTool hotelSearchTool){
+    public AsistenteConfig(HotelSearchTool hotelSearchTool, ChatMemory chatmemory) {
         this.hotelSearchTool = hotelSearchTool;
+        this.chatmemory = chatmemory;
     }
 
     @Bean("geminiClient")
@@ -35,6 +38,7 @@ public class AsistenteConfig {
         return ChatClient.builder(chatModel)
                 .defaultSystem(systemPrompt)
                 .defaultTools(hotelSearchTool)
+                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatmemory).build())
                 .build();
     }
 
@@ -47,6 +51,7 @@ public class AsistenteConfig {
         return ChatClient.builder(chatModel)
                 .defaultSystem(systemPrompt)
                 .defaultTools(hotelSearchTool)
+                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatmemory).build())
                 .build();
     }
 }

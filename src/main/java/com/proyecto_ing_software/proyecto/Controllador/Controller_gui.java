@@ -46,6 +46,8 @@ public class Controller_gui {
     @GetMapping("/reservacion")
     public String showCreateForm(Model model) {
         model.addAttribute("reservation", new Reservacion());
+        model.addAttribute("hoteles", hotelesRepo.findByActivo(true));
+        model.addAttribute("listaTipos", tiposRepo.findAll());
         return "reservacion";
     }
 

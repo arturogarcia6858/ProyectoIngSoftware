@@ -8,6 +8,17 @@
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
 
     <style>
+      .markdown-content p {
+        margin-bottom: 0.5rem;
+      }
+      .markdown-content ul,
+      .markdown-content ol {
+        padding-left: 1.5rem;
+        margin-bottom: 0.5rem;
+      }
+      .markdown-content strong {
+        color: var(--brand-primary);
+      }
       :root {
         --brand-primary: #0f172a;
         --brand-accent: #2563eb;
@@ -91,7 +102,7 @@
         background-color: #ffffff;
         box-shadow:
           0 10px 25px -5px rgba(0, 0, 0, 0.08),
-          0 8px 10px -6px rgba(0, 0, 0, 0.05); /* Sombra elegante */
+          0 8px 10px -6px rgba(0, 0, 0, 0.05);
         border: 1px solid rgba(0, 0, 0, 0.03);
       }
 
@@ -105,6 +116,10 @@
         border-left: 4px solid #10b981;
       }
     </style>
+    <!-- Librería para convertir Markdown a HTML -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Librería de seguridad para limpiar el HTML generado -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
   </head>
   <body>
     <div class="full-page-container">
@@ -146,7 +161,7 @@
                 class="form-select form-select-sm w-auto"
               >
                 <option value="gemini">Gemini</option>
-                <option value="ollama">Ollama (Llama 3.2)</option>
+                <option value="ollama">Ollama</option>
               </select>
             </div>
           </div>
@@ -171,10 +186,10 @@
           <br />
 
           <!-- Contenedor del historial del chat -->
-          <div id="chatContainer" class="mb-3 shadow-sm">
+          <div id="chatContainer">
             <div class="text-center text-muted my-auto py-5">
               <p class="mb-1 fw-semibold">
-                ¡Bienvenido al Asistente de la cadena hotelera
+                ¡Bienvenido al Asistente de la cadena hotelera!
               </p>
             </div>
           </div>
@@ -204,15 +219,16 @@
         sendBtn.disabled = true;
         inputField.value = "";
 
-        // 1. Pintar burbuja del usuario
+        // 1. Pintar burbuja del usuario (aquí sí podemos escapar texto plano por seguridad)
         const userDiv = document.createElement("div");
         userDiv.className = "message-bubble user-message shadow-sm";
         userDiv.innerHTML = `<strong>Tú:</strong><br>${escapeHtml(promptText)}`;
         chatContainer.appendChild(userDiv);
 
-        // 2. Pintar burbuja vacía del asistente (aquí ocurrirá el efecto de escritura)
+        // 2. Pintar burbuja vacía del asistente con la clase .markdown-content para los estilos
         const assistantDiv = document.createElement("div");
-        assistantDiv.className = "message-bubble assistant-message shadow-sm";
+        assistantDiv.className =
+          "message-bubble assistant-message shadow-sm markdown-content";
         assistantDiv.innerHTML = `<strong>Asistente:</strong><br><span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span><em>Espere un momento...</em>`;
         chatContainer.appendChild(assistantDiv);
 
@@ -229,13 +245,15 @@
           if (!response.ok)
             throw new Error("Error en la comunicación con el servidor.");
 
-          // Limpiar texto de "Pensando..."
-          assistantDiv.innerHTML = `<strong>Asistente:</strong><br><span class="texto-respuesta"></span>`;
-          const spanTexto = assistantDiv.querySelector(".texto-respuesta");
+          // Limpiar texto de "Espere un momento..."
+          assistantDiv.innerHTML = `<strong>Asistente:</strong><br><div class="texto-respuesta"></div>`;
+          const divTextoRespuesta =
+            assistantDiv.querySelector(".texto-respuesta");
 
           // 4. Lector del flujo de datos en tiempo real (ReadableStream)
           const reader = response.body.getReader();
           const decoder = new TextDecoder();
+          let accumulatedMarkdown = "";
           let primerChunk = true;
 
           while (true) {
@@ -245,12 +263,17 @@
             const chunk = decoder.decode(value, { stream: true });
 
             if (primerChunk) {
-              spanTexto.innerHTML = ""; // Borra cualquier residuo previo
+              divTextoRespuesta.innerHTML = ""; // Borra cualquier residuo previo
               primerChunk = false;
             }
 
-            // Concatenar fragmento por fragmento (Efecto máquina de escribir)
-            spanTexto.innerHTML += escapeHtml(chunk).replace(/\n/g, "<br>");
+            // Acumulamos el texto crudo del markdown que va llegando
+            accumulatedMarkdown += chunk;
+
+            // Convertimos el markdown completo acumulado a HTML y lo sanitizamos
+            const rawHtml = marked.parse(accumulatedMarkdown);
+            divTextoRespuesta.innerHTML = DOMPurify.sanitize(rawHtml);
+
             chatContainer.scrollTop = chatContainer.scrollHeight;
           }
         } catch (error) {

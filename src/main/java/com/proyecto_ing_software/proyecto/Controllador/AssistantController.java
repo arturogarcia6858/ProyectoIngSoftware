@@ -1,5 +1,6 @@
 package com.proyecto_ing_software.proyecto.Controllador;
 
+import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,19 +17,21 @@ import reactor.core.publisher.Flux;
 @RequestMapping("/api/hoteles")
 public class AssistantController {
     private final ClientResolver clientResolver;
-    public AssistantController(ClientResolver clientResolver){
+
+    public AssistantController(ClientResolver clientResolver) {
         this.clientResolver = clientResolver;
     }
 
     public record ChatRequest(
             @NotBlank String prompt,
-            @NotBlank String model
-    ) {}
+            @NotBlank String model) {
+    }
 
     @PostMapping("/chat")
     public ResponseEntity<String> chatConAsistente(@RequestBody ChatRequest request) {
         String respuesta = clientResolver.resolve(request.model())
                 .prompt(request.prompt())
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, String.valueOf(1L)))
                 .call()
                 .content();
 
@@ -41,6 +44,7 @@ public class AssistantController {
         // Cambiamos .call().content() por .stream().content()
         return clientResolver.resolve(request.model())
                 .prompt(request.prompt())
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, String.valueOf(1L)))
                 .stream()
                 .content();
     }
