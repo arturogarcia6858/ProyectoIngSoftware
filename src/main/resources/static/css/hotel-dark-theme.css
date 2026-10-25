@@ -575,3 +575,135 @@ main .text-muted {
     cursor: not-allowed;
     transform: none;
 }
+
+/* ==========================================================================
+   DISEÑO MODERNO PARA LA BARRA LATERAL (SIDEBAR DE CHATS)
+   ========================================================================== */
+
+.chat-sidebar {
+    background-color: rgba(11, 15, 25, 0.95);
+    border-right: 1px solid var(--border-color);
+    width: 280px;
+    /* Ancho ideal tipo panel lateral */
+    flex-shrink: 0;
+    height: 100%;
+}
+
+/* Botón de Nuevo Chat (Estilo Gradiente Moderno) */
+.btn-nuevo-chat {
+    background: var(--accent-gradient);
+    border: none;
+    color: #ffffff;
+    border-radius: 12px;
+    padding: 0.7rem 1rem;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-shadow: 0 4px 12px var(--accent-glow);
+    transition: all 0.25s ease;
+    cursor: pointer;
+}
+
+.btn-nuevo-chat:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.45);
+    color: #ffffff;
+}
+
+.btn-nuevo-chat:active {
+    transform: translateY(0);
+}
+
+/* Título de la sección de conversaciones */
+.sidebar-section-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* Estilo individual para los elementos de chat que se agreguen dinámicamente */
+.chat-item {
+    padding: 0.65rem 0.85rem;
+    border-radius: 10px;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+    cursor: pointer;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chat-item:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+}
+
+/* Estado activo (cuando el usuario está en esa conversación) */
+.chat-item.active {
+    background-color: rgba(59, 130, 246, 0.15);
+    border-color: rgba(59, 130, 246, 0.3);
+    color: #ffffff;
+    font-weight: 500;
+}
+
+/* ==========================================================================
+   FORZAR ESTILO MODERNO EN BOTONES DE CONVERSACIÓN (CHAT LIST)
+   ========================================================================== */
+
+/* Aplica el estilo a cualquier botón o enlace que se genere dentro de #chatList */
+#chatList button,
+#chatList a,
+#chatList div,
+.chat-item {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-secondary) !important;
+    border-radius: 10px !important;
+    padding: 0.6rem 0.85rem !important;
+    font-size: 0.85rem !important;
+    font-weight: 500 !important;
+    text-align: left !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    transition: all 0.2s ease !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    margin-bottom: 0.2rem !important;
+}
+
+/* Efecto al pasar el cursor (Hover) */
+#chatList button:hover,
+#chatList a:hover,
+#chatList div:hover,
+.chat-item:hover {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
+    transform: translateX(2px);
+}
+
+/* Estado activo para la conversación seleccionada */
+#chatList button.active,
+#chatList a.active,
+#chatList div.active,
+.chat-item.active {
+    background-color: rgba(59, 130, 246, 0.18) !important;
+    border-color: rgba(59, 130, 246, 0.4) !important;
+    color: #60a5fa !important;
+    font-weight: 600 !important;
+}

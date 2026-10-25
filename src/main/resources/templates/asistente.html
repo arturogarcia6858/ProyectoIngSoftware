@@ -33,19 +33,22 @@
 
       <div class="app-body">
         <!-- Panel Lateral (Sidebar de Historial de Chats) -->
-        <aside>
+        <aside class="chat-sidebar d-flex flex-column p-3">
+          <!-- Botón de Nuevo Chat Moderno -->
           <button
-            class="btn btn-primary btn-sm w-100 fw-semibold py-2"
+            class="btn-nuevo-chat w-100 fw-semibold mb-3"
             onclick="crearNuevoChat()"
           >
-            ＋ Nuevo Chat
+            <span class="fs-5 me-1">＋</span> Nuevo Chat
           </button>
-          <div class="text-muted small fw-bold px-1 mt-2">
-            TUS CONVERSACIONES
-          </div>
+
+          <!-- Título de la sección -->
+          <div class="sidebar-section-title px-2 mb-2">TUS CONVERSACIONES</div>
+
+          <!-- Lista de chats -->
           <div
             id="chatList"
-            class="flex-grow-1 overflow-auto d-flex flex-column gap-1"
+            class="flex-grow-1 overflow-auto d-flex flex-column gap-1 pe-1"
           >
             <!-- Los chats se agregarán dinámicamente aquí -->
           </div>
@@ -75,7 +78,7 @@
                 >
                   <!-- Coincide con los valores de tus beans: geminiClient / ollamaClient -->
                   <option value="geminiClient">Gemini</option>
-                  <option value="ollamaClient">Ollama</option>
+                  <option value="ollama">Ollama</option>
                 </select>
               </div>
             </div>
@@ -309,19 +312,106 @@
       }
 
       // Cambiar de chat existente en el historial
-      function seleccionarChat(chatId) {
+      // Cambiar de chat existente en el historial y cargar sus mensajes
+      async function seleccionarChat(chatId) {
         currentChatId = chatId;
+
+        // Marcar visualmente el botón activo en el sidebar
         document
           .querySelectorAll(".chat-history-item")
           .forEach((el) => el.classList.remove("active"));
         const btn = document.getElementById(`chat-btn-${chatId}`);
         if (btn) btn.classList.add("active");
 
-        document.getElementById("chatContainer").innerHTML = `
-        <div class="text-center text-muted my-auto py-5">
-            <p class="mb-1 fw-semibold">Conversación seleccionada</p>
-        </div>
-    `;
+        const chatContainer = document.getElementById("chatContainer");
+        chatContainer.innerHTML = `<div class="text-center text-muted my-auto py-5"><small>Cargando mensajes...</small></div>`;
+
+        try {
+          // Petición al backend para traer el historial de este chat específico
+          const response = await fetch(`/api/hoteles/chat/messages/${chatId}`);
+          if (!response.ok) throw new Error("Error al cargar mensajes");
+
+          const mensajes = await response.json();
+          chatContainer.innerHTML = ""; // Limpiar contenedor
+
+          if (mensajes.length === 0) {
+            chatContainer.innerHTML = `<div class="text-center text-muted my-auto py-5"><small>No hay mensajes en este chat.</small></div>`;
+            return;
+          }
+
+          // Recorrer y pintar cada mensaje según su tipo (USER o ASSISTANT)
+          mensajes.forEach((msg) => {
+            const esUsuario = msg.type === "USER";
+
+            if (esUsuario) {
+              chatContainer.innerHTML += `
+                    <div class="mb-3 text-end">
+                        <div class="d-inline-block bg-primary text-white p-2 rounded-3 text-start shadow-sm" style="max-width: 75%;">
+                            <b>Tú:</b> ${escapeHtml(msg.content)}
+                        </div>
+                    </div>`;
+            } else if (msg.type === "ASSISTANT") {
+              // Procesamos el contenido con marked y lo sanitizamos con DOMPurify
+              const rawHtml = marked.parse(msg.content || "");
+              const sanitizedHtml = DOMPurify.sanitize(rawHtml);
+
+              chatContainer.innerHTML += `
+                    <div class="mb-3 text-start">
+                        <div class="d-inline-block assistant-message shadow-sm markdown-content" style="max-width: 85%; padding: 1rem 1.25rem; border-radius: 12px;">
+                            <b>Asistente:</b><br><div class="texto-respuesta mt-1">${sanitizedHtml}</div>
+                        </div>
+                    </div>`;
+            }
+          });
+
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+        } catch (error) {
+          console.error("Error al obtener los mensajes:", error);
+          chatContainer.innerHTML = `<div class="text-center text-danger my-auto py-5"><small>Error al cargar el historial de la conversación.</small></div>`;
+        }
+      }
+      // Cargar los chats automáticamente al abrir la vista
+      document.addEventListener("DOMContentLoaded", async () => {
+        await cargarHistorialDeChats();
+      });
+
+      async function cargarHistorialDeChats() {
+        try {
+          const response = await fetch("/api/hoteles/chat/conversations");
+          if (!response.ok) return;
+
+          const conversationIds = await response.json();
+          const chatList = document.getElementById("chatList");
+          if (!chatList) return;
+
+          chatList.innerHTML = ""; // Limpiar la lista antes de pintar
+
+          if (conversationIds.length === 0) {
+            crearNuevoChat(); // Si no hay historial, crea uno nuevo por defecto
+            return;
+          }
+
+          // Recorrer cada ID de chat encontrado en la base de datos de Spring AI
+          conversationIds.forEach((chatId) => {
+            const chatItem = document.createElement("button");
+            chatItem.id = `chat-btn-${chatId}`;
+            chatItem.className = "chat-history-item"; // Asegúrate de tener esta clase en tus estilos
+
+            // Mostramos un título abreviado usando los primeros caracteres del UUID/ID
+            chatItem.innerText = `💬 Chat (${chatId.substring(0, 8)}...)`;
+            chatItem.className = "class-item";
+            chatItem.onclick = () => seleccionarChat(chatId);
+
+            chatList.appendChild(chatItem);
+          });
+
+          // Opcional: Seleccionar automáticamente el chat más reciente al cargar
+          if (conversationIds.length > 0) {
+            seleccionarChat(conversationIds[0]);
+          }
+        } catch (error) {
+          console.error("Error al cargar el historial de chats:", error);
+        }
       }
     </script>
   </body>
