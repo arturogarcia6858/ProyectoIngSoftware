@@ -1,0 +1,577 @@
+/* ==========================================================================
+   SISTEMA DE DISEÑO GLOBAL - MODO OSCURO (HOTEL APP)
+   ========================================================================== */
+
+:root {
+    --bg-main: #0b0f19;
+    --bg-card: rgba(23, 31, 51, 0.85);
+    --bg-input: #111827;
+    --bg-table-hover: rgba(59, 130, 246, 0.08);
+    --border-color: rgba(255, 255, 255, 0.12);
+    --border-focus: #3b82f6;
+    --text-primary: #ffffff;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --accent-primary: #3b82f6;
+    --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+    --accent-glow: rgba(59, 130, 246, 0.3);
+}
+
+/* --------------------------------------------------------------------------
+   1. ESTILOS GENERALES Y SCROLLBAR
+   -------------------------------------------------------------------------- */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-main);
+}
+::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+}
+
+.full-page-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   2. HEADER / BANNER Y NAVEGACIÓN
+   -------------------------------------------------------------------------- */
+.hotel-banner {
+    background: rgba(15, 23, 42, 0.9);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.hotel-brand-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: #ffffff;
+}
+
+.hotel-brand-subtitle {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.user-badge {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+.user-badge:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateY(-1px);
+}
+
+/* Sidebar / Botones de navegación lateral (si los usas) */
+aside {
+    background-color: rgba(15, 23, 42, 0.7);
+    border-right: 1px solid var(--border-color);
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.nav-btn {
+    display: block;
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--border-color);
+    background-color: rgba(255, 255, 255, 0.03);
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+.nav-btn:hover, .nav-btn.active {
+    background: var(--accent-gradient);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px var(--accent-glow);
+}
+
+/* --------------------------------------------------------------------------
+   3. CONTENEDORES, TARJETAS Y TÍTULOS
+   -------------------------------------------------------------------------- */
+.app-body {
+    display: flex;
+    flex: 1;
+}
+
+main {
+    flex: 1;
+    padding: 2.5rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto;
+}
+
+.form-card, .content-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+    width: 100%;
+    max-width: 1100px; /* Adaptable para tablas o formularios grandes */
+    animation: fadeInSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeInSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.99);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+h1, h2, h3, h4, h5, h6, .page-title {
+    color: var(--text-primary) !important;
+    font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   4. FORMULARIOS (CAJAS DE TEXTO Y LISTAS DESPLEGABLES)
+   -------------------------------------------------------------------------- */
+.form-label {
+    color: var(--text-secondary) !important;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    margin-bottom: 0.4rem;
+}
+
+.form-control, .form-select {
+    background-color: var(--bg-input) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-primary) !important;
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    font-size: 0.9rem;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: #162032 !important;
+    border-color: var(--border-focus) !important;
+    color: var(--text-primary) !important;
+    box-shadow: 0 0 0 4px var(--accent-glow) !important;
+    transform: translateY(-1px);
+}
+
+.form-control::placeholder {
+    color: var(--text-muted) !important;
+}
+
+.form-select option {
+    background-color: #111827;
+    color: var(--text-primary);
+}
+
+.form-text {
+    color: var(--text-muted) !important;
+    font-size: 0.78rem;
+    margin-top: 0.35rem;
+}
+
+/* ==========================================================================
+   ESTILOS PARA TABLAS EN MODO OSCURO
+   ========================================================================== */
+
+/* Contenedor responsivo de la tabla */
+.table-responsive {
+    background-color: #111827 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* Estilo general de la tabla */
+.table {
+    color: #ffffff !important;
+    background-color: #111827 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    margin-bottom: 0;
+}
+
+/* Cabecera de la tabla */
+.table>thead {
+    background-color: rgba(15, 23, 42, 0.95) !important;
+    color: #cbd5e1 !important;
+}
+
+.table>thead th {
+    background-color: transparent !important;
+    color: #cbd5e1 !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 1rem;
+}
+
+/* Celdas y filas del cuerpo */
+.table>tbody,
+.table>tbody tr,
+.table>tbody td {
+    background-color: #111827 !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+/* Efecto al pasar el cursor sobre las filas */
+.table-hover>tbody>tr:hover {
+    background-color: rgba(59, 130, 246, 0.1) !important;
+    color: #ffffff !important;
+}
+
+/* --------------------------------------------------------------------------
+   6. BOTONES
+   -------------------------------------------------------------------------- */
+.btn-modern-primary, .btn-primary {
+    background: var(--accent-gradient) !important;
+    border: none !important;
+    color: #ffffff !important;
+    border-radius: 10px;
+    padding: 0.65rem 1.5rem;
+    font-weight: 600;
+    box-shadow: 0 4px 12px var(--accent-glow);
+    transition: all 0.3s ease;
+}
+
+.btn-modern-primary:hover, .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(59, 130, 246, 0.45);
+}
+
+.btn-modern-secondary, .btn-outline-secondary {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-secondary) !important;
+    border-radius: 10px;
+    padding: 0.65rem 1.25rem;
+    transition: all 0.25s ease;
+}
+
+.btn-modern-secondary:hover, .btn-outline-secondary:hover {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: var(--text-primary) !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+    transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   7. ALERTAS Y DIVISORES
+   -------------------------------------------------------------------------- */
+.alert {
+    border-radius: 10px;
+    border: 1px solid transparent;
+    backdrop-filter: blur(8px);
+}
+
+.alert-danger {
+    background: rgba(239, 68, 68, 0.15);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #fecaca;
+}
+
+.alert-success {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: rgba(34, 197, 94, 0.3);
+    color: #bbf7d0;
+}
+
+.btn-close-white {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.border-divider {
+    border-top: 1px solid var(--border-color);
+}
+/* ==========================================================================
+   CORRECCIÓN DE TEXTOS SILENCIADOS / GRISES EN MODO OSCURO
+   ========================================================================== */
+.panel-card .text-muted,
+.form-card .text-muted,
+main .text-muted {
+    color: #e2e8f0 !important;
+    /* Los vuelve blancos/claros para máxima legibilidad */
+}
+
+/* Forzar también que los textos en negrita dentro de los resúmenes se vean blancos si usan clases oscuras de Bootstrap */
+.panel-card .text-dark {
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   CORRECCIÓN PARA EL ICONO / CAJA DE BÚSQUEDA (INPUT GROUP)
+   ========================================================================== */
+.input-group .input-group-text.bg-light {
+    background-color: var(--bg-input) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+/* Asegurar que el input contiguo mantenga la misma sintonía oscura */
+.input-group .form-control.bg-light {
+    background-color: var(--bg-input) !important;
+    border-color: var(--border-color) !important;
+    color: var(--text-primary) !important;
+}
+
+/* ==========================================================================
+   ESTILOS ESPECÍFICOS PARA LA VISTA DE ASISTENTE DE IA (CHAT)
+   ========================================================================== */
+
+/* Contenedor principal de la interfaz de chat */
+.main-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+    width: 100%;
+    max-width: 1200px;
+    /* Ancho completo original */
+    margin: 1.5rem auto;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+/* Área donde se despliega el historial del chat */
+#chatContainer {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    flex: 1;
+    min-height: 450px;
+    max-height: 65vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Estilo para las burbujas de chat del usuario y del asistente */
+.message-bubble {
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    max-width: 80%;
+    word-break: break-word;
+    color: var(--text-primary);
+    line-height: 1.5;
+}
+
+.user-message {
+    background-color: rgba(59, 130, 246, 0.15);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    align-self: flex-end;
+}
+
+.assistant-message {
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-color);
+    align-self: flex-start;
+}
+
+/* Corrección de textos de bienvenida o ayuda dentro del chat */
+#chatContainer .text-muted {
+    color: var(--text-muted) !important;
+}
+
+/* ==========================================================================
+   ETIQUETAS DE ESTATUS DE PAGO LLAMATIVAS Y BRILLANTES
+   ========================================================================== */
+.table .badge {
+    font-size: 0.85rem !important;
+    font-weight: 700 !important;
+    padding: 0.5rem 0.85rem !important;
+    letter-spacing: 0.03em;
+    border-radius: 6px;
+}
+
+/* Estilo llamativo para PAGADO */
+.table .badge.bg-success-subtle {
+    background-color: rgba(34, 197, 94, 0.25) !important;
+    color: #4ade80 !important;
+    border-color: rgba(34, 197, 94, 0.4) !important;
+    box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);
+}
+
+/* Estilo llamativo para PARCIAL */
+.table .badge.bg-warning-subtle {
+    background-color: rgba(234, 179, 8, 0.25) !important;
+    color: #fde047 !important;
+    border-color: rgba(234, 179, 8, 0.4) !important;
+    box-shadow: 0 0 10px rgba(234, 179, 8, 0.2);
+}
+
+/* Estilo llamativo para PENDIENTE */
+.table .badge.bg-danger-subtle {
+    background-color: rgba(239, 68, 68, 0.25) !important;
+    color: #fca5a5 !important;
+    border-color: rgba(239, 68, 68, 0.4) !important;
+    box-shadow: 0 0 10px rgba(239, 68, 68, 0.2);
+}
+
+/* ==========================================================================
+   BOTONES DE ACCIÓN MODERNOS (TABLAS)
+   ========================================================================== */
+.table .btn-group {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* Botón Editar dentro de la tabla */
+.table .btn-outline-primary {
+    background-color: rgba(59, 130, 246, 0.1) !important;
+    border-color: rgba(59, 130, 246, 0.3) !important;
+    color: #60a5fa !important;
+    font-weight: 600;
+    font-size: 0.78rem;
+    padding: 0.4rem 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.table .btn-outline-primary:hover {
+    background-color: #3b82f6 !important;
+    border-color: #3b82f6 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+/* Botón Borrar dentro de la tabla */
+.table .btn-outline-danger {
+    background-color: rgba(239, 68, 68, 0.1) !important;
+    border-color: rgba(239, 68, 68, 0.3) !important;
+    color: #f87171 !important;
+    font-weight: 600;
+    font-size: 0.78rem;
+    padding: 0.4rem 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.table .btn-outline-danger:hover {
+    background-color: #ef4444 !important;
+    border-color: #ef4444 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+.chat-input-wrapper {
+    display: flex;
+    align-items: center;
+    /* Alineado al centro para que luzca compacta */
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 0.25rem 0.35rem 0.25rem 0.85rem;
+    /* Padding más estrecho verticalmente */
+    transition: all 0.25s ease;
+    width: 1000px;
+    margin: auto;
+}
+
+.chat-input-wrapper:focus-within {
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 4px var(--accent-glow) !important;
+    background-color: #162032;
+}
+
+.chat-input-field {
+    flex: 1;
+    background: transparent !important;
+    border: none !important;
+    color: var(--text-primary) !important;
+    font-size: 0.9rem;
+    padding: 0.2rem 0;
+    /* Altura de texto más compacta */
+    outline: none !important;
+    box-shadow: none !important;
+    resize: none;
+    max-height: 100px;
+    line-height: 3.0;
+    max-width: 1000px;
+}
+
+.chat-input-field::placeholder {
+    color: var(--text-muted);
+}
+
+/* Botón de envío acorde a la nueva altura compacta */
+.chat-send-btn {
+    background: var(--accent-gradient);
+    border: none;
+    color: #ffffff;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 12px var(--accent-glow);
+    flex-shrink: 0;
+    margin-left: 0.5rem;
+}
+
+.chat-send-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.45);
+}
+
+.chat-send-btn:active {
+    transform: scale(0.95);
+}
+
+.chat-send-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}

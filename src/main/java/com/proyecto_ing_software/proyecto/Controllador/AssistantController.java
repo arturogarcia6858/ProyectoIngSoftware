@@ -24,7 +24,8 @@ public class AssistantController {
 
     public record ChatRequest(
             @NotBlank String prompt,
-            @NotBlank String model) {
+            @NotBlank String model,
+            @NotBlank String chatId) {
     }
 
     @PostMapping("/chat")
@@ -41,10 +42,13 @@ public class AssistantController {
     @PostMapping(value = "/chat/stream", produces = MediaType.TEXT_PLAIN_VALUE)
     public Flux<String> streamConAsistente(@RequestBody ChatRequest request) {
 
-        // Cambiamos .call().content() por .stream().content()
+        // Si el usuario abre un chat nuevo y aún no tiene ID, puedes manejar un
+        // respaldo o UUID por defecto en el cliente
+        String conversationId = request.chatId() != null ? request.chatId() : "default-chat";
+
         return clientResolver.resolve(request.model())
                 .prompt(request.prompt())
-                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, String.valueOf(1L)))
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId)) // <--- Usamos el ID dinámico
                 .stream()
                 .content();
     }
