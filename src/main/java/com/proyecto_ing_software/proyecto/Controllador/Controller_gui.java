@@ -48,6 +48,11 @@ public class Controller_gui {
     @Autowired
     private PagosRepo pagoRepo;
 
+    @GetMapping("/")
+    public String inicio() {
+        return "redirect:/index";
+    }
+
     @GetMapping("/index")
     public String index(Model model) {
         model.addAttribute("reservations", reservacionRepo.findAll());

@@ -12,7 +12,7 @@ public class MemoryConfig {
     ChatMemory chatMemory(ChatMemoryRepository repository) {
         return MessageWindowChatMemory.builder()
                 .chatMemoryRepository(repository)
-                .maxMessages(10)
+                .maxMessages(30)
                 .build();
     }
 }

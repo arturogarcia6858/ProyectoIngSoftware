@@ -6,116 +6,8 @@
     <title>HOTEL - Asistente Virtual Inteligente</title>
 
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
 
-    <style>
-      .markdown-content p {
-        margin-bottom: 0.5rem;
-      }
-      .markdown-content ul,
-      .markdown-content ol {
-        padding-left: 1.5rem;
-        margin-bottom: 0.5rem;
-      }
-      .markdown-content strong {
-        color: var(--brand-primary);
-      }
-      :root {
-        --brand-primary: #0f172a;
-        --brand-accent: #2563eb;
-        --brand-surface: #ffffff;
-        --brand-bg: #f1f5f9;
-      }
-      html,
-      body {
-        height: 100%;
-        margin: 0;
-        padding: 0;
-        background-color: var(--brand-bg);
-        font-family:
-          system-ui,
-          -apple-system,
-          sans-serif;
-      }
-      .full-page-container {
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        width: 100%;
-      }
-      .hotel-banner {
-        background: linear-gradient(
-          135deg,
-          #0f172a 0%,
-          #1e293b 50%,
-          #334155 100%
-        );
-        border-bottom: 3px solid var(--brand-accent);
-      }
-      .hotel-brand-title {
-        font-size: 1.35rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        color: #ffffff;
-        line-height: 1.2;
-      }
-      .hotel-brand-subtitle {
-        font-size: 0.8rem;
-        color: #94a3b8;
-        letter-spacing: 0.03em;
-      }
-      .app-body {
-        display: flex;
-        flex: 1;
-        overflow: hidden;
-        padding: 1.5rem;
-        justify-content: center;
-      }
-      .main-card {
-        background-color: var(--brand-surface);
-        border-radius: 12px;
-        padding: 1.5rem;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
-        width: 100%;
-        max-width: 900px;
-        display: flex;
-        flex-direction: column;
-      }
-
-      /* 1. Caja contenedora totalmente transparente y sin bordes */
-      #chatContainer {
-        flex: 1;
-        overflow-y: auto;
-        max-height: 500px;
-        background-color: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 1rem;
-      }
-
-      /* 2. Burbujas de texto con efecto elevado (sombra flotante) y limpias */
-      .message-bubble {
-        margin-bottom: 1.25rem;
-        padding: 1rem 1.25rem;
-        border-radius: 12px;
-        max-width: 85%;
-        word-break: break-word;
-        background-color: #ffffff;
-        box-shadow:
-          0 10px 25px -5px rgba(0, 0, 0, 0.08),
-          0 8px 10px -6px rgba(0, 0, 0, 0.05);
-        border: 1px solid rgba(0, 0, 0, 0.03);
-      }
-
-      .user-message {
-        margin-left: auto;
-        border-left: 4px solid var(--brand-accent);
-      }
-
-      .assistant-message {
-        margin-right: auto;
-        border-left: 4px solid #10b981;
-      }
-    </style>
     <!-- Librería para convertir Markdown a HTML -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <!-- Librería de seguridad para limpiar el HTML generado -->
@@ -140,60 +32,101 @@
       </header>
 
       <div class="app-body">
-        <div class="main-card">
-          <!-- Encabezado interno -->
-          <div
-            class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3"
+        <!-- Panel Lateral (Sidebar de Historial de Chats) -->
+        <aside class="chat-sidebar d-flex flex-column p-3">
+          <!-- Botón de Nuevo Chat Moderno -->
+          <button
+            class="btn-nuevo-chat w-100 fw-semibold mb-3"
+            onclick="crearNuevoChat()"
           >
-            <a th:href="@{/index}" class="btn btn-outline-secondary btn-sm"
-              >← Regresar</a
-            >
+            <span class="fs-5 me-1">＋</span> Nuevo Chat
+          </button>
 
-            <!-- Selector de Modelo (Gemini u Ollama) -->
-            <div class="d-flex align-items-center gap-2">
-              <label
-                for="modelSelect"
-                class="fw-semibold text-secondary small mb-0"
-                >Modelo:</label
+          <!-- Título de la sección -->
+          <div class="sidebar-section-title px-2 mb-2">TUS CONVERSACIONES</div>
+
+          <!-- Lista de chats -->
+          <div
+            id="chatList"
+            class="flex-grow-1 overflow-auto d-flex flex-column gap-1 pe-1"
+          >
+            <!-- Los chats se agregarán dinámicamente aquí -->
+          </div>
+        </aside>
+
+        <!-- Área Principal -->
+        <main>
+          <div class="main-card">
+            <!-- Encabezado interno -->
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3"
+            >
+              <a th:href="@{/index}" class="btn btn-outline-secondary btn-sm"
+                >← Regresar</a
               >
-              <select
-                id="modelSelect"
-                class="form-select form-select-sm w-auto"
+
+              <!-- Selector de Modelo (Gemini u Ollama) -->
+              <div class="d-flex align-items-center gap-2">
+                <label
+                  for="modelSelect"
+                  class="fw-semibold text-secondary small mb-0"
+                  >Modelo:</label
+                >
+                <select
+                  id="modelSelect"
+                  class="form-select form-select-sm w-auto"
+                >
+                  <!-- Coincide con los valores de tus beans: geminiClient / ollamaClient -->
+                  <option value="geminiClient">Gemini</option>
+                  <option value="ollama">Ollama</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Contenedor del historial del chat -->
+            <div id="chatContainer">
+              <div class="text-center text-muted my-auto py-5">
+                <p class="mb-1 fw-semibold">
+                  ¡Bienvenido al Asistente de la cadena hotelera!
+                </p>
+                <small
+                  >Escribe abajo para iniciar una consulta o reservación.</small
+                >
+              </div>
+            </div>
+
+            <!-- Barra de entrada de texto moderna y adaptable -->
+            <div class="chat-input-wrapper shadow-sm">
+              <textarea
+                id="promptInput"
+                class="chat-input-field"
+                placeholder="Pregúntame algo relacionado a los hoteles, habitaciones..."
+                rows="1"
+                autocomplete="off"
+              ></textarea>
+              <button
+                class="chat-send-btn"
+                type="button"
+                id="sendBtn"
+                onclick="enviarMensajeStream()"
+                title="Enviar mensaje"
               >
-                <option value="gemini">Gemini</option>
-                <option value="ollama">Ollama</option>
-              </select>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  fill="currentColor"
+                  viewBox="0 0 16 16"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M8 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L7.5 2.707V14.5a.5.5 0 0 0 .5.5z"
+                  />
+                </svg>
+              </button>
             </div>
           </div>
-          <!-- Barra de entrada de texto -->
-          <div class="input-group shadow-sm">
-            <input
-              type="text"
-              id="promptInput"
-              class="form-control"
-              placeholder="Pregúntame algo relacionado a los hoteles, habitaciones y tipos de habitaciones.."
-              autocomplete="off"
-            />
-            <button
-              class="btn btn-primary fw-semibold px-4"
-              type="button"
-              id="sendBtn"
-              onclick="enviarMensajeStream()"
-            >
-              Enviar
-            </button>
-          </div>
-          <br />
-
-          <!-- Contenedor del historial del chat -->
-          <div id="chatContainer">
-            <div class="text-center text-muted my-auto py-5">
-              <p class="mb-1 fw-semibold">
-                ¡Bienvenido al Asistente de la cadena hotelera!
-              </p>
-            </div>
-          </div>
-        </div>
+        </main>
       </div>
     </div>
 
@@ -239,7 +172,11 @@
           const response = await fetch("/api/hoteles/chat/stream", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ prompt: promptText, model: selectedModel }),
+            body: JSON.stringify({
+              prompt: promptText,
+              model: selectedModel,
+              chatId: currentChatId,
+            }),
           });
 
           if (!response.ok)
@@ -308,6 +245,174 @@
             enviarMensajeStream();
           }
         });
+      const promptInput = document.getElementById("promptInput");
+
+      // Auto-ajustar altura al escribir
+      promptInput.addEventListener("input", function () {
+        this.style.height = "auto";
+        this.style.height = this.scrollHeight - 10 + "px";
+      });
+
+      // Enviar con Enter (y permitir Shift + Enter para saltos de línea)
+      promptInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          enviarMensajeStream();
+          this.style.height = "auto"; // Restablecer altura al enviar
+        }
+      });
+      // Variable global para almacenar el ID del chat activo actual
+      let currentChatId = generarUUID();
+
+      // Inicializar la interfaz cargando el primer chat en la barra lateral al cargar la página
+      document.addEventListener("DOMContentLoaded", () => {
+        agregarChatALaLista(currentChatId, "Nueva Conversación");
+      });
+
+      // Generador de UUID v4 compatible con JS
+      function generarUUID() {
+        return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
+          /[xy]/g,
+          function (c) {
+            var r = (Math.random() * 16) | 0,
+              v = c == "x" ? r : (r & 0x3) | 0x8;
+            return v.toString(16);
+          },
+        );
+      }
+
+      // Crear un nuevo chat y limpiar la pantalla
+      function crearNuevoChat() {
+        currentChatId = generarUUID();
+        document.getElementById("chatContainer").innerHTML = `
+        <div class="text-center text-muted my-auto py-5">
+            <p class="mb-1 fw-semibold">¡Nuevo chat iniciado!</p>
+            <small>¿En qué te puedo ayudar hoy?</small>
+        </div>
+    `;
+        agregarChatALaLista(currentChatId, "Nueva Conversación");
+      }
+
+      // Registrar el botón del chat en el aside lateral
+      function agregarChatALaLista(chatId, titulo) {
+        const chatList = document.getElementById("chatList");
+
+        // Quitar la clase active de los demás botones
+        document
+          .querySelectorAll(".chat-history-item")
+          .forEach((el) => el.classList.remove("active"));
+
+        const chatItem = document.createElement("button");
+        chatItem.id = `chat-btn-${chatId}`;
+        chatItem.className = "chat-history-item active";
+        chatItem.innerText = `💬 ${titulo}`;
+        chatItem.onclick = () => seleccionarChat(chatId);
+
+        chatList.prepend(chatItem);
+      }
+
+      // Cambiar de chat existente en el historial
+      // Cambiar de chat existente en el historial y cargar sus mensajes
+      async function seleccionarChat(chatId) {
+        currentChatId = chatId;
+
+        // Marcar visualmente el botón activo en el sidebar
+        document
+          .querySelectorAll(".chat-history-item")
+          .forEach((el) => el.classList.remove("active"));
+        const btn = document.getElementById(`chat-btn-${chatId}`);
+        if (btn) btn.classList.add("active");
+
+        const chatContainer = document.getElementById("chatContainer");
+        chatContainer.innerHTML = `<div class="text-center text-muted my-auto py-5"><small>Cargando mensajes...</small></div>`;
+
+        try {
+          // Petición al backend para traer el historial de este chat específico
+          const response = await fetch(`/api/hoteles/chat/messages/${chatId}`);
+          if (!response.ok) throw new Error("Error al cargar mensajes");
+
+          const mensajes = await response.json();
+          chatContainer.innerHTML = ""; // Limpiar contenedor
+
+          if (mensajes.length === 0) {
+            chatContainer.innerHTML = `<div class="text-center text-muted my-auto py-5"><small>No hay mensajes en este chat.</small></div>`;
+            return;
+          }
+
+          // Recorrer y pintar cada mensaje según su tipo (USER o ASSISTANT)
+          mensajes.forEach((msg) => {
+            const esUsuario = msg.type === "USER";
+
+            if (esUsuario) {
+              chatContainer.innerHTML += `
+                    <div class="mb-3 text-end">
+                        <div class="d-inline-block bg-primary text-white p-2 rounded-3 text-start shadow-sm" style="max-width: 75%;">
+                            <b>Tú:</b> ${escapeHtml(msg.content)}
+                        </div>
+                    </div>`;
+            } else if (msg.type === "ASSISTANT") {
+              // Procesamos el contenido con marked y lo sanitizamos con DOMPurify
+              const rawHtml = marked.parse(msg.content || "");
+              const sanitizedHtml = DOMPurify.sanitize(rawHtml);
+
+              chatContainer.innerHTML += `
+                    <div class="mb-3 text-start">
+                        <div class="d-inline-block assistant-message shadow-sm markdown-content" style="max-width: 85%; padding: 1rem 1.25rem; border-radius: 12px;">
+                            <b>Asistente:</b><br><div class="texto-respuesta mt-1">${sanitizedHtml}</div>
+                        </div>
+                    </div>`;
+            }
+          });
+
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+        } catch (error) {
+          console.error("Error al obtener los mensajes:", error);
+          chatContainer.innerHTML = `<div class="text-center text-danger my-auto py-5"><small>Error al cargar el historial de la conversación.</small></div>`;
+        }
+      }
+      // Cargar los chats automáticamente al abrir la vista
+      document.addEventListener("DOMContentLoaded", async () => {
+        await cargarHistorialDeChats();
+      });
+
+      async function cargarHistorialDeChats() {
+        try {
+          const response = await fetch("/api/hoteles/chat/conversations");
+          if (!response.ok) return;
+
+          const conversationIds = await response.json();
+          const chatList = document.getElementById("chatList");
+          if (!chatList) return;
+
+          chatList.innerHTML = ""; // Limpiar la lista antes de pintar
+
+          if (conversationIds.length === 0) {
+            crearNuevoChat(); // Si no hay historial, crea uno nuevo por defecto
+            return;
+          }
+
+          // Recorrer cada ID de chat encontrado en la base de datos de Spring AI
+          conversationIds.forEach((chatId) => {
+            const chatItem = document.createElement("button");
+            chatItem.id = `chat-btn-${chatId}`;
+            chatItem.className = "chat-history-item"; // Asegúrate de tener esta clase en tus estilos
+
+            // Mostramos un título abreviado usando los primeros caracteres del UUID/ID
+            chatItem.innerText = `💬 Chat (${chatId.substring(0, 8)}...)`;
+            chatItem.className = "class-item";
+            chatItem.onclick = () => seleccionarChat(chatId);
+
+            chatList.appendChild(chatItem);
+          });
+
+          // Opcional: Seleccionar automáticamente el chat más reciente al cargar
+          if (conversationIds.length > 0) {
+            seleccionarChat(conversationIds[0]);
+          }
+        } catch (error) {
+          console.error("Error al cargar el historial de chats:", error);
+        }
+      }
     </script>
   </body>
 </html>
