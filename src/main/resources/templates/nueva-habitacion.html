@@ -9,19 +9,6 @@
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
   <body>
-    <div
-      class="alert alert-danger alert-dismissible fade show shadow-sm mb-3"
-      role="alert"
-      th:if="${error}"
-    >
-      <span th:text="${error}">Mensaje de error</span>
-      <button
-        type="button"
-        class="btn-close"
-        data-bs-dismiss="alert"
-        aria-label="Close"
-      ></button>
-    </div>
     <div class="full-page-container">
       <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
         <div
@@ -54,6 +41,19 @@
                 ← Regresar
               </a>
               <h3 class="fw-bold m-0" style="color: #1e293b">Habitaciones</h3>
+            </div>
+            <div
+              class="alert alert-danger alert-dismissible fade show shadow-sm mb-3"
+              role="alert"
+              th:if="${error}"
+            >
+              <span th:text="${error}">Mensaje de error</span>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close"
+              ></button>
             </div>
 
             <div class="row g-3 mb-4">
