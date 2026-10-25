@@ -39,6 +39,7 @@ public class Reservacion {
     private String folio;
 
     // Fecha en que se hizo la reservación
+    @Builder.Default
     @Column(name = "fecha_creacion", nullable = false)
     private LocalDateTime fechaCreacion = LocalDateTime.now();
 
