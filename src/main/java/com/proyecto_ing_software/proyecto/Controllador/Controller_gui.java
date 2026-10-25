@@ -18,6 +18,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.proyecto_ing_software.proyecto.dto.ReservacionFormDTO;
 import com.proyecto_ing_software.proyecto.models.Habitaciones;
 import com.proyecto_ing_software.proyecto.models.Hoteles;
+import com.proyecto_ing_software.proyecto.models.Pago;
+import com.proyecto_ing_software.proyecto.models.PagoEfectivo;
+import com.proyecto_ing_software.proyecto.models.PagoTarjeta;
+import com.proyecto_ing_software.proyecto.models.PagoTransferencia;
 import com.proyecto_ing_software.proyecto.models.Reservacion;
 import com.proyecto_ing_software.proyecto.models.Tipos_Habitacion;
 import com.proyecto_ing_software.proyecto.repository.HabitacionesRepository;
@@ -117,23 +121,22 @@ public class Controller_gui {
 
     @PostMapping("/reservacion/guardar")
     public String guardarReservacion(@ModelAttribute("reservationForm") ReservacionFormDTO form) {
-        // 1. Buscar si ya existe una reservación con ese folio en la base de datos
+        // 1. Buscar si ya existe una reservación con ese folio
         Reservacion reservacion = reservacionRepo.findByFolio(form.getFolio());
 
         Habitaciones habitacionAntigua = null;
 
         if (reservacion == null) {
-            // === CASO: NUEVA RESERVACIÓN ===
+            // NUEVA RESERVACIÓN
             reservacion = new Reservacion();
             reservacion.setFolio(form.getFolio());
             reservacion.setFechaCreacion(LocalDateTime.now());
         } else {
-            // === CASO: EDICIÓN DE RESERVACIÓN ===
-            // Guardamos la referencia de la habitación que tenía asignada antes
+            // EDICIÓN DE RESERVACIÓN
             habitacionAntigua = reservacion.getHabitacion();
         }
 
-        // 2. Mapear los datos básicos del formulario a la entidad
+        // 2. Mapear datos básicos de la reservación
         reservacion.setNombreHuesped(form.getNombreHuesped());
         reservacion.setTelefonoHuesped(form.getTelefonoHuesped());
         reservacion.setCorreoHuesped(form.getCorreoHuesped());
@@ -149,41 +152,67 @@ public class Controller_gui {
         reservacion.setPendiente(form.getPendiente());
         reservacion.setEstatusPago(form.getEstatusPago());
 
-        // 3. Asociar el Hotel
+        // 3. Asociar Hotel y Habitación
         if (form.getIdHotel() != null) {
             Hoteles hotel = hotelesRepo.findById(form.getIdHotel()).orElse(null);
             reservacion.setHotel(hotel);
         }
 
-        // 4. Asociar la Nueva Habitación
         Habitaciones habitacionNueva = null;
         if (form.getHabitacion() != null) {
             habitacionNueva = habitacionesRepo.findById(form.getHabitacion()).orElse(null);
             reservacion.setHabitacion(habitacionNueva);
         }
 
-        // 5. === GESTIÓN DE ESTATUS DE LAS HABITACIONES ===
+        // 4. Gestión de estatus de habitaciones (Liberar anterior, Ocupar nueva)
         if (habitacionAntigua != null && habitacionNueva != null) {
-            // Si estamos editando y el usuario cambió de habitación
             if (!habitacionAntigua.getId_habitacion().equals(habitacionNueva.getId_habitacion())) {
-
-                // A) La habitación vieja vuelve a estar disponible
-                habitacionAntigua.setEstado("Disponible"); // (O .setEstado("Disponible") según tu entidad)
+                habitacionAntigua.setEstado("Disponible");
                 habitacionesRepo.save(habitacionAntigua);
 
-                // B) La habitación nueva pasa a estar ocupada
-                habitacionNueva.setEstado("Ocupada"); // (O .setEstado("Ocupada"))
+                habitacionNueva.setEstado("Ocupada");
                 habitacionesRepo.save(habitacionNueva);
             }
         } else if (reservacion.getFolio() != null && habitacionNueva != null && habitacionAntigua == null) {
-            // Si por alguna razón no tenía habitación antes pero ahora sí (o es creación
-            // nueva)
             habitacionNueva.setEstado("Ocupada");
             habitacionesRepo.save(habitacionNueva);
         }
 
-        // 6. Guardar la reservación actualizada/nueva
+        // 5. Guardar la reservación primero para tenerla persistida
         reservacionRepo.save(reservacion);
+
+        // 6. === PROCESAMIENTO DE PAGOS POLIMÓRFICOS ===
+        if (form.getMetodoPago() != null && !form.getMetodoPago().isEmpty() && form.getMonto() != null
+                && form.getMonto() > 0) {
+            String metodo = form.getMetodoPago().toLowerCase();
+            Pago pago = null; // Asumiendo tu clase base polimórfica (ajusta el nombre si es distinto)
+
+            if (metodo.contains("efectivo")) {
+                PagoEfectivo efectivo = new PagoEfectivo();
+                efectivo.setMonto(form.getMonto());
+                efectivo.setMontoRecibido(form.getMontoRecibido());
+                efectivo.setCambio(form.getCambio());
+                pago = efectivo;
+            } else if (metodo.contains("tarjeta")) {
+                PagoTarjeta tarjeta = new PagoTarjeta();
+                tarjeta.setMonto(form.getMonto());
+                tarjeta.setTerminacionTarjeta(form.getTerminacionTarjeta());
+                tarjeta.setTipoTarjeta(form.getTipoTarjeta());
+                tarjeta.setCodigoAutorizacion(form.getCodigoAutorizacion());
+                pago = tarjeta;
+            } else if (metodo.contains("transferencia")) {
+                PagoTransferencia transferencia = new PagoTransferencia();
+                transferencia.setMonto(form.getMonto());
+                transferencia.setBancoOrigen(form.getBancoOrigen());
+                transferencia.setClaveRastreo(form.getClaveRastreo());
+                pago = transferencia;
+            }
+
+            if (pago != null) {
+                pago.setReservacion(reservacion); // Asegura la relación con la reservación
+                pagoRepo.save(pago); // Guarda usando tu repositorio de pagos correspondiente
+            }
+        }
 
         return "redirect:/index";
     }
