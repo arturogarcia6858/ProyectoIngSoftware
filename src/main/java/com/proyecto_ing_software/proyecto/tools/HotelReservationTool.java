@@ -83,12 +83,20 @@ public class HotelReservationTool {
                         + " se encuentra en Mantenimiento y no puede ser reservada.";
             }
 
-            // 3. Parsear y validar fechas solicitadas
+            // 3. Calcular y validar fechas
             LocalDate llegada = LocalDate.parse(request.fechaLlegada());
             LocalDate salida = LocalDate.parse(request.fechaSalida());
+            LocalDate hoy = LocalDate.now();
 
+            // REGLA 1: La fecha de llegada no puede ser en el pasado
+            if (llegada.isBefore(hoy)) {
+                return "Error: La fecha de llegada (" + llegada + ") no puede ser anterior a la fecha actual (" + hoy
+                        + ").";
+            }
+
+            // REGLA 2: La fecha de salida debe ser posterior a la de llegada
             if (!salida.isAfter(llegada)) {
-                return "Error: La fecha de salida debe ser posterior a la fecha de llegada.";
+                return "Error: La fecha de salida debe ser estrictamente posterior a la fecha de llegada.";
             }
 
             // VALIDACIÓN INTELIGENTE DE CRUCE DE FECHAS
@@ -238,6 +246,7 @@ public class HotelReservationTool {
             }
 
             // Fechas y costos
+            // 4. Actualizar fechas y recalcular costos
             LocalDate llegada = (request.fechaLlegada() != null && !request.fechaLlegada().isBlank())
                     ? LocalDate.parse(request.fechaLlegada())
                     : reservacion.getFechaLlegada();
@@ -245,6 +254,14 @@ public class HotelReservationTool {
             LocalDate salida = (request.fechaSalida() != null && !request.fechaSalida().isBlank())
                     ? LocalDate.parse(request.fechaSalida())
                     : reservacion.getFechaSalida();
+
+            LocalDate hoy = LocalDate.now();
+
+            // Si el usuario intentó modificar la fecha de llegada a una en el pasado:
+            if (request.fechaLlegada() != null && !request.fechaLlegada().isBlank() && llegada.isBefore(hoy)) {
+                return "Error: No se puede cambiar la fecha de llegada a una fecha pasada (" + llegada
+                        + "). La fecha mínima permitida es hoy (" + hoy + ").";
+            }
 
             if (!salida.isAfter(llegada)) {
                 return "Error: La fecha de salida debe ser estrictamente posterior a la fecha de llegada.";
