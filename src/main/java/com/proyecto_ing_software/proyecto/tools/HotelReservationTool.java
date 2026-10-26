@@ -2,6 +2,7 @@ package com.proyecto_ing_software.proyecto.tools;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.ai.tool.annotation.Tool;
@@ -9,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import com.proyecto_ing_software.proyecto.dto.ActualizarReservacionRequest;
 import com.proyecto_ing_software.proyecto.dto.CrearReservacionRequest;
+import com.proyecto_ing_software.proyecto.dto.DisponibilidadFechasRequest;
 import com.proyecto_ing_software.proyecto.dto.EliminarReservacionRequest;
 import com.proyecto_ing_software.proyecto.models.Habitaciones;
 import com.proyecto_ing_software.proyecto.models.Hoteles;
@@ -34,7 +36,8 @@ public class HotelReservationTool {
         this.habitacionesRepository = habitacionesRepository;
     }
 
-    @Tool(description = "Crea una nueva reservación de hotel en el sistema cuando el usuario proporciona todos los datos necesarios (nombre, teléfono, correo, hotel, habitación, fechas de llegada y salida, adultos y niños). Verifica disponibilidad y calcula costos automáticamente.")
+    @Transactional
+    @Tool(description = "Crea una nueva reservación de hotel en el sistema cuando el usuario proporciona todos los datos necesarios (nombre, teléfono, correo, hotel, habitación, fechas de llegada y salida, adultos y niños). Verifica disponibilidad por fechas, evita cruces y calcula costos automáticamente.")
     public String crearReservacion(CrearReservacionRequest request) {
         try {
             // 0. VALIDACIÓN ESTRICTA DE CAMPOS OBLIGATORIOS
@@ -74,14 +77,13 @@ public class HotelReservationTool {
                         + hotel.getName() + ".";
             }
 
-            // VALIDACIÓN ESTRICTA DE ESTADO (Únicamente DISPONIBLE)
-            if (!"Disponible".equalsIgnoreCase(habitacion.getEstado())) {
+            // Validar que no esté en Mantenimiento de forma permanente
+            if ("Mantenimiento".equalsIgnoreCase(habitacion.getEstado())) {
                 return "Error: La habitación " + request.numeroHabitacion()
-                        + " no se encuentra disponible (Su estatus actual es: " + habitacion.getEstado() + "). " +
-                        "Recuerde que solo se pueden reservar habitaciones con estatus DISPONIBLE (las que están ocupadas o en mantenimiento no se permiten).";
+                        + " se encuentra en Mantenimiento y no puede ser reservada.";
             }
 
-            // 3. Calcular fechas, noches y costos
+            // 3. Parsear y validar fechas solicitadas
             LocalDate llegada = LocalDate.parse(request.fechaLlegada());
             LocalDate salida = LocalDate.parse(request.fechaSalida());
 
@@ -89,6 +91,23 @@ public class HotelReservationTool {
                 return "Error: La fecha de salida debe ser posterior a la fecha de llegada.";
             }
 
+            // VALIDACIÓN INTELIGENTE DE CRUCE DE FECHAS
+            // Evaluamos si ya existe una reservación activa para esta habitación que se
+            // traslape con el periodo solicitado
+            List<Reservacion> reservacionesActivas = reservacionRepository.findAll();
+            boolean tieneCruceFechas = reservacionesActivas.stream()
+                    .filter(res -> res.getHabitacion() != null
+                            && res.getHabitacion().getId_habitacion().equals(habitacion.getId_habitacion()))
+                    .anyMatch(res -> llegada.isBefore(res.getFechaSalida()) && salida.isAfter(res.getFechaLlegada()));
+
+            if (tieneCruceFechas) {
+                return "Error: La habitación " + request.numeroHabitacion() +
+                        " ya cuenta con una reservación activa que se cruza con las fechas seleccionadas (" + llegada
+                        + " al " + salida + "). " +
+                        "Recuerde que solo se puede reservar si la habitación está libre o si la estancia anterior concluye antes de su llegada.";
+            }
+
+            // 4. Calcular noches y costos
             int noches = (int) ChronoUnit.DAYS.between(llegada, salida);
             double tarifaNoche = habitacion.getTipoHabitacion().getPrecioBase();
             double total = noches * tarifaNoche;
@@ -96,7 +115,7 @@ public class HotelReservationTool {
             // Generar folio único
             String folio = "RES-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
 
-            // 4. Construir y guardar la reservación
+            // 5. Construir y guardar la reservación
             Reservacion reservacion = Reservacion.builder()
                     .folio(folio)
                     .nombreHuesped(request.nombreHuesped())
@@ -119,7 +138,7 @@ public class HotelReservationTool {
 
             reservacionRepository.saveAndFlush(reservacion);
 
-            // Cambiar estado de la habitación a Ocupada
+            // Actualizar el estado físico de la habitación a Ocupada
             habitacion.setEstado("Ocupada");
             habitacionesRepository.save(habitacion);
 
@@ -295,6 +314,93 @@ public class HotelReservationTool {
             System.out.println("EXCEPCIÓN CAPTURADA EN ELIMINAR:");
             e.printStackTrace();
             return "Error al procesar la eliminación de la reservación en el sistema: " + e.getMessage();
+        }
+    }
+
+    @Transactional
+    @Tool(description = "Consulta la disponibilidad real de habitaciones evaluando un rango de fechas (llegada y salida) para evitar cruces. Incluye tanto las habitaciones libres como las que se liberan antes de la fecha de llegada solicitada.")
+    public String consultarDisponibilidadPorFechas(DisponibilidadFechasRequest request) {
+        try {
+            if (request.fechaLlegada() == null || request.fechaLlegada().isBlank() ||
+                    request.fechaSalida() == null || request.fechaSalida().isBlank()) {
+                return "Error: Para consultar disponibilidad por fechas es obligatorio proporcionar la fecha de llegada y de salida.";
+            }
+
+            LocalDate nuevaLlegada = LocalDate.parse(request.fechaLlegada());
+            LocalDate nuevaSalida = LocalDate.parse(request.fechaSalida());
+
+            if (!nuevaSalida.isAfter(nuevaLlegada)) {
+                return "Error: La fecha de salida debe ser posterior a la fecha de llegada.";
+            }
+
+            // 1. Obtener todas las habitaciones activas (filtrando por hotel si se
+            // especificó)
+            List<Habitaciones> habitacionesList = habitacionesRepository.findAll().stream()
+                    .filter(h -> h.getHotel() != null && h.getHotel().getActivo())
+                    .filter(h -> {
+                        if (request.nombreHotel() == null || request.nombreHotel().isBlank())
+                            return true;
+                        return h.getHotel().getName().toLowerCase().contains(request.nombreHotel().toLowerCase());
+                    })
+                    .toList();
+
+            // 2. Obtener todas las reservaciones actuales del sistema para evaluar cruces
+            List<Reservacion> reservacionesActivas = reservacionRepository.findAll();
+
+            StringBuilder resultado = new StringBuilder(
+                    "Habitaciones disponibles del " + nuevaLlegada + " al " + nuevaSalida + ":\n");
+            int contador = 0;
+
+            for (Habitaciones hab : habitacionesList) {
+                // Si la habitación está en Mantenimiento, la descartamos de inmediato
+                if ("Mantenimiento".equalsIgnoreCase(hab.getEstado())) {
+                    continue;
+                }
+
+                // 3. Verificar si la habitación tiene algún cruce de fechas con reservaciones
+                // existentes
+                boolean tieneCruce = false;
+
+                for (Reservacion res : reservacionesActivas) {
+                    // Comprobar si la reservación pertenece a esta misma habitación
+                    if (res.getHabitacion() != null
+                            && res.getHabitacion().getId_habitacion().equals(hab.getId_habitacion())) {
+                        LocalDate resLlegada = res.getFechaLlegada();
+                        LocalDate resSalida = res.getFechaSalida();
+
+                        // Condición matemática de cruce de fechas:
+                        // Hay cruce si la nueva llegada es anterior a la salida existente Y la nueva
+                        // salida es posterior a la llegada existente.
+                        // (nuevaLlegada < resSalida) AND (nuevaSalida > resLlegada)
+                        if (nuevaLlegada.isBefore(resSalida) && nuevaSalida.isAfter(resLlegada)) {
+                            tieneCruce = true;
+                            break;
+                        }
+                    }
+                }
+
+                // 4. Si NO hay cruce, significa que está libre o que se libera a tiempo para
+                // esta fecha
+                if (!tieneCruce) {
+                    contador++;
+                    resultado.append(
+                            String.format("- Hotel: %s | Habitación: %s | Tipo: %s | Precio por noche: $%.2f mxn\n",
+                                    hab.getHotel().getName(),
+                                    hab.getNumero(),
+                                    hab.getTipoHabitacion() != null ? hab.getTipoHabitacion().getNombre() : "General",
+                                    hab.getTipoHabitacion() != null ? hab.getTipoHabitacion().getPrecioBase() : 0.0));
+                }
+            }
+
+            if (contador == 0) {
+                return "Lo siento, no hay habitaciones disponibles para las fechas del " + nuevaLlegada + " al "
+                        + nuevaSalida + ". Todas se encuentran ocupadas o en mantenimiento en ese periodo.";
+            }
+
+            return resultado.toString();
+
+        } catch (Exception e) {
+            return "Error al calcular la disponibilidad por fechas: " + e.getMessage();
         }
     }
 }
