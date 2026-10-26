@@ -260,13 +260,14 @@ public class Controller_gui {
     }
 
     @PostMapping("/hoteles/guardar")
-    public String guardarHotel(@ModelAttribute Hoteles hotel, RedirectAttributes redirectAttributes) {
+    public String guardarHotel(@ModelAttribute Hoteles hotel, RedirectAttributes redirectAttributes, Model model) {
+        System.out.println("hotel: " + hotel.getName());
 
         // 1. Validar formato de exactamente 10 dígitos numéricos para el teléfono
         if (hotel.getTelefono() == null || !hotel.getTelefono().matches("^[0-9]{10}$")) {
-            redirectAttributes.addFlashAttribute("error",
-                    "Error: El teléfono debe contener estrictamente 10 dígitos numéricos.");
-            return "redirect:/hoteles/nuevo";
+            model.addAttribute("error", "Error: El teléfono debe contener estrictamente 10 dígitos numéricos.");
+            model.addAttribute("hotel", hotel);
+            return "nuevo-hotel"; // Retorno directo para mantener el modelo
         }
 
         boolean esNuevo = (hotel.getId() == null);
@@ -274,53 +275,54 @@ public class Controller_gui {
         if (esNuevo) {
             // Validaciones para creación
             if (hotelesRepo.existsByName(hotel.getName())) {
-                redirectAttributes.addFlashAttribute("error",
-                        "Error: Ya existe otro hotel registrado con este nombre.");
-                return "redirect:/hoteles/nuevo";
+                model.addAttribute("error", "Error: Ya existe otro hotel registrado con este nombre.");
+                model.addAttribute("hotel", hotel);
+                return "nuevo-hotel";
             }
             if (hotelesRepo.existsByEmail(hotel.getEmail())) {
-                redirectAttributes.addFlashAttribute("error",
-                        "Error: Este correo electrónico ya está asociado a otro hotel.");
-                return "redirect:/hoteles/nuevo";
+                model.addAttribute("error", "Error: Este correo electrónico ya está asociado a otro hotel.");
+                model.addAttribute("hotel", hotel);
+                return "nuevo-hotel";
             }
             if (hotelesRepo.existsByTelefono(hotel.getTelefono())) {
-                redirectAttributes.addFlashAttribute("error",
-                        "Error: Este número de teléfono ya está registrado en otro hotel.");
-                return "redirect:/hoteles/nuevo";
+                model.addAttribute("error", "Error: Este número de teléfono ya está registrado en otro hotel.");
+                model.addAttribute("hotel", hotel);
+                return "nuevo-hotel";
             }
         } else {
-            // Validaciones para EDICIÓN (excluyendo el ID actual del hotel que se está
-            // editando)
+            // Validaciones para EDICIÓN
             if (hotelesRepo.existsByNombreAndIdNot(hotel.getName(), hotel.getId())) {
-                redirectAttributes.addFlashAttribute("error", "Error: El nombre ingresado ya pertenece a otro hotel.");
-                return "redirect:/hoteles/editar/" + hotel.getId();
+                model.addAttribute("error", "Error: El nombre ingresado ya pertenece a otro hotel.");
+                model.addAttribute("hotel", hotel);
+                return "nuevo-hotel"; // Retornamos la vista directamente (o tu vista de edición si es distinta)
             }
             if (hotelesRepo.existsByEmailAndIdNot(hotel.getEmail(), hotel.getId())) {
-                redirectAttributes.addFlashAttribute("error",
-                        "Error: El correo electrónico ya pertenece a otro hotel.");
-                return "redirect:/hoteles/editar/" + hotel.getId();
+                model.addAttribute("error", "Error: El correo electrónico ya pertenece a otro hotel.");
+                model.addAttribute("hotel", hotel);
+                return "nuevo-hotel";
             }
             if (hotelesRepo.existsByTelefonoAndIdNot(hotel.getTelefono(), hotel.getId())) {
-                redirectAttributes.addFlashAttribute("error",
-                        "Error: El número de teléfono ya pertenece a otro hotel.");
-                return "redirect:/hoteles/editar/" + hotel.getId();
+                model.addAttribute("error", "Error: El número de teléfono ya pertenece a otro hotel.");
+                model.addAttribute("hotel", hotel);
+                return "nuevo-hotel";
             }
         }
 
+        // Éxito: aquí sí usamos redirectAttributes porque redireccionamos a otra URL
         hotelesRepo.save(hotel);
         redirectAttributes.addFlashAttribute("exito", "Hotel guardado correctamente.");
         return "redirect:/hoteles";
     }
 
     @GetMapping("/hoteles/eliminar/{idHotel}")
-    public String eliminarHotel(@PathVariable int idHotel, RedirectAttributes redirectAttributes) {
+    public String eliminarHotel(@PathVariable int idHotel, RedirectAttributes redirectAttributes, Model model) {
         boolean tieneHabitaciones = habitacionesRepo.existsByHotelIdEspecifico(idHotel);
         if (tieneHabitaciones) {
-            redirectAttributes.addFlashAttribute("error",
+            model.addAttribute("error",
                     "No se puede eliminar este hotel porque todavía tiene habitaciones asociadas.");
         } else {
             hotelesRepo.deleteById(idHotel);
-            redirectAttributes.addFlashAttribute("exito", "El hotel se ha eliminado correctamente.");
+            model.addAttribute("exito", "El hotel se ha eliminado correctamente.");
         }
         return "redirect:/hoteles";
     }
@@ -344,7 +346,7 @@ public class Controller_gui {
     }
 
     @PostMapping("/habitaciones/guardar")
-    public String guardarHabitacion(@ModelAttribute Habitaciones habitacion, RedirectAttributes redirectAttributes) {
+    public String guardarHabitacion(@ModelAttribute Habitaciones habitacion, Model model) {
         try {
             // 1. Obtenemos el ID del hotel asociado a la habitación
             Integer idHotel = habitacion.getHotel().getId(); // Asegúrate que sea .getId() según tu modelo Hoteles
@@ -361,14 +363,18 @@ public class Controller_gui {
             // UniqueConstraint)
             habitacionesRepo.save(habitacion);
 
-            redirectAttributes.addFlashAttribute("exito",
-                    "Habitación registrada exitosamente como " + numeroPersonalizado);
         } catch (Exception e) {
-            redirectAttributes.addFlashAttribute("error",
+            model.addAttribute("error",
                     "Error: Ya existe una habitación con ese número en este hotel.");
-            return "redirect:/habitaciones/nueva";
+            model.addAttribute("habitacion", habitacion);
+            model.addAttribute("listaHoteles", hotelesRepo.findByActivo(true));
+            model.addAttribute("listaTipos", tiposRepo.findAll());
+            List<Integer> pisos = List.of(1, 2, 3, 4, 5);
+            model.addAttribute("listaPisos", pisos);
+            return "nueva-habitacion";
         }
-
+        model.addAttribute("exito",
+                "Habitación registrada exitosamente");
         return "redirect:/habitaciones";
     }
 
@@ -409,12 +415,14 @@ public class Controller_gui {
 
         if (estaEnUso) {
             // Mensaje de advertencia cuando no se puede borrar
-            redirectAttributes.addFlashAttribute("error",
-                    "No se puede eliminar este tipo de habitación porque ya está siendo utilizado por una o más habitaciones.");
+            redirectAttributes
+                    .addFlashAttribute("error",
+                            "No se puede eliminar este tipo de habitación porque ya está siendo utilizado por una o más habitaciones.");
         } else {
             // Mensaje de confirmación cuando se borra con éxito
             tiposRepo.deleteById(idTipo);
-            redirectAttributes.addFlashAttribute("exito", "El tipo de habitación se ha eliminado correctamente.");
+            redirectAttributes
+                    .addFlashAttribute("exito", "El tipo de habitación se ha eliminado correctamente.");
         }
 
         return "redirect:/tipos-habitacion";
