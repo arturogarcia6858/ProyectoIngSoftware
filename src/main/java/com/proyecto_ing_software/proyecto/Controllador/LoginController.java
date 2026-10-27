@@ -10,4 +10,9 @@ public class LoginController {
     public String mostrarLogin() {
         return "login"; // Hace referencia a la plantilla login.html en src/main/resources/templates/
     }
+
+    @GetMapping("/error")
+    public String errorLogin() {
+        return "error";
+    }
 }
