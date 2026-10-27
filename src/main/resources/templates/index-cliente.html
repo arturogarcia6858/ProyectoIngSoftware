@@ -2,23 +2,163 @@
 <html xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
-    <title>Panel de Cliente</title>
+    <title>Panel de Cliente - Reservaciones Activas</title>
+    <!-- Bootstrap CSS -->
     <link
       href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
       rel="stylesheet"
     />
+    <!-- Tu tema oscuro personalizado -->
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
-  <body class="bg-light p-5">
-    <div class="container">
-      <h1 class="text-primary">Bienvenido, estimado Huésped</h1>
-      <p class="lead">
-        Este es tu panel principal para consultar tus reservaciones.
-      </p>
+  <body class="bg-dark text-white">
+    <!-- Carga del Header Global (incluye el banner fijo, nombre dinámico y modal de logout) -->
+    <div th:replace="fragments/header :: mi-header"></div>
 
-      <!-- Botón de cerrar sesión -->
-      <form th:action="@{/logout}" method="post">
-        <button type="submit" class="btn btn-danger mt-3">Cerrar Sesión</button>
-      </form>
+    <!-- Contenedor Principal (Con posición relativa para anclar el botón del asistente arriba a la derecha) -->
+    <div
+      class="container-fluid px-4 py-4 position-relative"
+      style="margin-top: 80px"
+    >
+      <!-- Botón del Asistente IA posicionado limpiamente en la esquina superior derecha -->
+      <div style="position: absolute; top: 15px; right: 30px; z-index: 10">
+        <div class="btn-group">
+          <a
+            th:href="@{/cliente/asistente/chat}"
+            class="btn-ai-fullbot"
+            title="Asistente IA Luchito"
+            aria-label="Abrir asistente IA Luchito"
+            data-bs-toggle="tooltip"
+            data-bs-placement="bottom"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 740 740"
+              class="robot-icon"
+              role="img"
+              aria-hidden="true"
+            >
+              <!-- Antenas -->
+              <g class="robot-antennas">
+                <rect x="69" y="207" width="23" height="98" rx="11.5" />
+                <rect x="648" y="207" width="23" height="98" rx="11.5" />
+              </g>
+
+              <!-- Orejeras -->
+              <path
+                class="robot-ears"
+                d="M121 283 C84 294 63 327 63 370 C63 413 84 446 121 457 C108 429 103 400 103 370 C103 340 109 309 121 283Z"
+              />
+              <path
+                class="robot-ears"
+                d="M619 283 C656 294 677 327 677 370 C677 413 656 446 619 457 C632 429 637 400 637 370 C637 340 631 309 619 283Z"
+              />
+
+              <!-- Cabeza y burbuja de conversación -->
+              <path
+                class="robot-head"
+                d="M370 151 C225 151 115 249 115 370 C115 436 145 493 194 529 C193 550 185 569 175 582 C199 579 219 570 237 557 C276 578 322 590 370 590 C516 590 625 492 625 370 C625 249 516 151 370 151Z"
+              />
+
+              <!-- Pantalla facial -->
+              <path
+                class="robot-face"
+                d="M248 247 H492 C535 247 571 302 571 370 C571 438 535 493 492 493 H248 C205 493 169 438 169 370 C169 302 205 247 248 247Z"
+              />
+
+              <!-- Ojo izquierdo sonriente -->
+              <path
+                class="robot-eye"
+                d="M235 356 C243 337 258 326 276 326 C294 326 308 338 316 356 C319 364 312 370 304 367 C285 360 266 360 246 367 C238 370 231 365 235 356Z"
+              />
+
+              <!-- Ojo derecho sonriente -->
+              <path
+                class="robot-eye"
+                d="M424 356 C432 337 447 326 465 326 C483 326 497 338 505 356 C508 364 501 370 493 367 C474 360 455 360 435 367 C427 370 420 365 424 356Z"
+              />
+
+              <!-- Sonrisa -->
+              <path class="robot-smile" d="M348 397 C361 414 380 414 393 397" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Tarjeta Principal con Estilo Unificado (Glassmorphism) -->
+      <div class="main-card pe-md-5">
+        <h3 class="section-title mb-4">Reservaciones Activas</h3>
+
+        <!-- Barra de búsqueda -->
+        <div class="row mb-4">
+          <div class="col-12 col-md-6 col-lg-4">
+            <div class="input-group shadow-sm">
+              <span class="input-group-text border-end-0 text-muted">🔍</span>
+              <input
+                type="text"
+                class="form-control border-start-0 ps-0"
+                placeholder="Buscar por folio, habitación..."
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle border" id="dataTable">
+            <thead>
+              <tr>
+                <th>FOLIO</th>
+                <th>HUÉSPED</th>
+                <th>HABITACIÓN</th>
+                <th>LLEGADA</th>
+                <th>SALIDA</th>
+                <th>ESTATUS PAGO</th>
+                <th class="text-center">ACCIONES</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Mensaje si no hay reservaciones activas -->
+              <tr th:if="${#lists.isEmpty(reservaciones)}">
+                <td colspan="7" class="text-center text-muted py-4">
+                  No tienes reservaciones activas en este momento.
+                </td>
+              </tr>
+
+              <!-- Bucle para recorrer únicamente las reservaciones del cliente logueado -->
+              <tr class="data-row" th:each="res : ${reservaciones}">
+                <td class="fw-bold text-info" th:text="${res.folio}">
+                  RES-000
+                </td>
+                <td class="fw-semibold text-white" th:text="${usuario.nombre}">
+                  Nombre Cliente
+                </td>
+                <td th:text="${res.habitacion.numero}">Habitación</td>
+                <td th:text="${res.fechaLlegada}">2026-10-26</td>
+                <td th:text="${res.fechaSalida}">2026-10-28</td>
+                <td>
+                  <span
+                    class="badge border bg-warning-subtle text-warning border-warning-subtle"
+                    th:text="${res.estatusPago}"
+                    >Pendiente</span
+                  >
+                </td>
+                <td class="text-center">
+                  <div class="btn-group">
+                    <a
+                      th:href="@{/cliente/reservacion/editar/{id}(id=${Reservacion})}"
+                      class="btn btn-sm btn-outline-primary"
+                      >Editar</a
+                    >
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
   </body>
 </html>

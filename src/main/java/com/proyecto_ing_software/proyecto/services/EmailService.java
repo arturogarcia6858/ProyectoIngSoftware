@@ -12,7 +12,7 @@ public class EmailService {
     private JavaMailSender mailSender;
 
     public void enviarCorreoVerificacion(String paraEmail, String token) {
-        String urlVerificacion = "http://localhost:8080/api/auth/verificar?token=" + token;
+        String urlVerificacion = "http://localhost:8081/api/auth/verificar?token=" + token;
 
         SimpleMailMessage mensaje = new SimpleMailMessage();
         mensaje.setTo(paraEmail);

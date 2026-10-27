@@ -1,0 +1,194 @@
+<div th:fragment="mi-header">
+  <header class="hotel-banner px-4 py-3 shadow-sm mb-4">
+    <div
+      class="container-fluid d-flex justify-content-between align-items-center"
+    >
+      <!-- Marca HOTEL Estilizada -->
+      <div class="hotel-brand-wrapper">
+        <div class="hotel-brand-title">HOTEL</div>
+        <div class="hotel-brand-subtitle">Sistema de Gestión Hotelera</div>
+      </div>
+
+      <!-- Contenedor derecho: Nombre destacado y Botón de Logout SVG -->
+      <div class="d-flex align-items-center gap-3">
+        <span class="user-badge px-3 py-1 fs-6 fw-bold text-light">
+          👤 <span th:text="${usuario.nombre}">Usuario</span>
+        </span>
+
+        <button
+          type="button"
+          class="btn-logout-custom"
+          data-bs-toggle="modal"
+          data-bs-target="#logoutModal"
+        >
+          <!-- Icono SVG de Cerrar Sesión -->
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          Cerrar Sesión
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Modal de Confirmación de Cierre de Sesión (Modo Moderno / Alto Contraste) -->
+  <div
+    class="modal fade"
+    id="logoutModal"
+    tabindex="-1"
+    aria-labelledby="logoutModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content custom-dark-modal">
+        <div class="modal-header border-0 pb-0">
+          <h5 class="modal-title fw-bold text-white" id="logoutModalLabel">
+            Confirmar cierre de sesión
+          </h5>
+          <button
+            type="button"
+            class="btn-close"
+            data-bs-dismiss="modal"
+            aria-label="Close"
+          ></button>
+        </div>
+        <div class="modal-body text-light py-4 fs-6">
+          ¿Estás seguro de que deseas salir del sistema actual?
+        </div>
+        <div class="modal-footer border-0 pt-0">
+          <button
+            type="button"
+            class="btn btn-outline-light btn-sm px-3 fw-semibold"
+            data-bs-dismiss="modal"
+          >
+            Cancelar
+          </button>
+
+          <form th:action="@{/logout}" method="post" class="d-inline">
+            <button
+              type="submit"
+              class="btn btn-danger btn-sm px-3 fw-semibold shadow-sm"
+            >
+              Sí, salir
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estilos CSS Modernos y de Alto Contraste -->
+  <style>
+    /* Banner Superior con Modo Oscuro y Glassmorphism */
+    .hotel-banner {
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1030; /* Por encima de las tablas y tarjetas */
+      background: rgba(
+        15,
+        23,
+        42,
+        0.95
+      ) !important; /* Fondo translúcido con efecto glassmorphism */
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Marca HOTEL Estilizada */
+    .hotel-brand-wrapper {
+      display: flex;
+      flex-direction: column;
+    }
+    .hotel-brand-title {
+      font-size: 1.4rem;
+      letter-spacing: 2.5px;
+      background: linear-gradient(135deg, #60a5fa 0%, #a855f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+    .hotel-brand-subtitle {
+      font-size: 0.75rem;
+      color: #94a3b8 !important;
+      letter-spacing: 0.5px;
+    }
+
+    /* Insignia del Usuario */
+    .user-badge {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #f8fafc !important;
+    }
+
+    /* Botón de Cerrar Sesión con SVG */
+    .btn-logout-custom {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      border-radius: 10px;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+    .btn-logout-custom:hover {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #ef4444;
+      color: #ffffff;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+      transform: translateY(-1px);
+    }
+
+    /* Modal Ultra Moderno con Alto Contraste */
+    .custom-dark-modal {
+      background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 100%) !important;
+      border: 1px solid rgba(96, 165, 250, 0.3) !important;
+      border-radius: 16px !important;
+      box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.7),
+        0 0 20px rgba(96, 165, 250, 0.15) !important;
+      color: #ffffff !important;
+    }
+
+    .custom-dark-modal .modal-body {
+      color: #e2e8f0 !important; /* Texto brillante y legible */
+      font-size: 1rem;
+    }
+
+    .custom-dark-modal .btn-close {
+      filter: invert(1) grayscale(100%) brightness(200%);
+      opacity: 0.8;
+    }
+    .custom-dark-modal .btn-close:hover {
+      opacity: 1;
+    }
+    .app-body,
+    .container,
+    .main-card {
+      margin-top: 90px; /* Espacio de respiro para compensar la altura del banner fijo */
+    }
+  </style>
+</div>

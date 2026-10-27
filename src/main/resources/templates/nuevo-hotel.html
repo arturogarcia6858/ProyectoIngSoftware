@@ -10,17 +10,7 @@
   <body>
     <div class="full-page-container">
       <!-- Header/Banner Superior -->
-      <header class="hotel-banner px-4 py-3 shadow-sm">
-        <div
-          class="container-fluid d-flex justify-content-between align-items-center"
-        >
-          <div>
-            <div class="hotel-brand-title">HOTEL</div>
-            <div class="hotel-brand-subtitle">Sistema de Gestión Hotelera</div>
-          </div>
-          <span class="user-badge px-3 py-2 fw-semibold">👤 Arturo</span>
-        </div>
-      </header>
+      <div th:replace="fragments/header :: mi-header"></div>
 
       <div class="app-body">
         <main>

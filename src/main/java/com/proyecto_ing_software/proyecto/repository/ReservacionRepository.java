@@ -12,4 +12,6 @@ public interface ReservacionRepository extends JpaRepository<Reservacion, Intege
     Reservacion findByFolio(String folio);
 
     List<Reservacion> findByUsuario_IdUsuario(Long idUsuario);
+
+    List<Reservacion> findByUsuarioEmail(String email);
 }
