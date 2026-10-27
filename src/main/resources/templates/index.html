@@ -34,30 +34,42 @@
       <div class="app-body">
         <!-- Barra Lateral -->
         <aside>
-          <a th:href="@{/reservacion}" class="nav-btn">Nueva Reservación</a>
-          <a th:href="@{/hoteles}" class="nav-btn">Hoteles</a>
-          <a th:href="@{/habitaciones}" class="nav-btn">Habitaciones</a>
-          <a th:href="@{/tipos-habitacion}" class="nav-btn"
+          <a th:href="@{/administracion/reservacion}" class="nav-btn"
+            >Nueva Reservación</a
+          >
+          <a th:href="@{/administracion/hoteles}" class="nav-btn">Hoteles</a>
+          <a th:href="@{/administracion/habitaciones}" class="nav-btn"
+            >Habitaciones</a
+          >
+          <a th:href="@{/administracion/tipos-habitacion}" class="nav-btn"
             >Tipos habitaciones</a
           >
-          <a th:href="@{/habitaciones/disponibles}" class="nav-btn"
+          <a
+            th:href="@{/administracion/habitaciones/disponibles}"
+            class="nav-btn"
             >Habitaciones disponibles</a
           >
-          <a th:href="@{/consultas/habitaciones-por-hotel}" class="nav-btn"
+          <a
+            th:href="@{/administracion/consultas/habitaciones-por-hotel}"
+            class="nav-btn"
             >Habitaciones por hotel y tipo</a
           >
-          <a th:href="@{/consultas/precio-rango}" class="nav-btn"
+          <a th:href="@{/administracion/consultas/precio-rango}" class="nav-btn"
             >Habitaciones por rango de precio</a
           >
-          <a th:href="@{/consultas/mantenimiento}" class="nav-btn"
+          <a
+            th:href="@{/administracion/consultas/mantenimiento}"
+            class="nav-btn"
             >Habitaciones en mantenimiento</a
           >
           <a
-            th:href="@{/consultas/habitaciones-disponibles-piso}"
+            th:href="@{/administracion/consultas/habitaciones-disponibles-piso}"
             class="nav-btn"
             >Habitaciones por piso</a
           >
-          <a th:href="@{/consultas/hoteles-conteo}" class="nav-btn"
+          <a
+            th:href="@{/administracion/consultas/hoteles-conteo}"
+            class="nav-btn"
             >Habitaciones por hotel</a
           >
         </aside>
@@ -74,7 +86,7 @@
               </h3>
               <div class="btn-group">
                 <a
-                  th:href="@{/asistente/chat}"
+                  th:href="@{/administracion/asistente/chat}"
                   class="btn-ai-fullbot"
                   title="Asistente IA Luchito"
                   aria-label="Abrir asistente IA Luchito"

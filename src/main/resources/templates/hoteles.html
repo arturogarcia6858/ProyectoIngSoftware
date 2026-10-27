@@ -31,7 +31,10 @@
               class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
             >
               <div class="d-flex align-items-center gap-3">
-                <a th:href="@{/index}" class="btn btn-outline-secondary btn-sm">
+                <a
+                  th:href="@{/administracion/index}"
+                  class="btn btn-outline-secondary btn-sm"
+                >
                   ← Regresar
                 </a>
                 <h3 class="fw-bold m-0" style="color: #1e293b">
@@ -39,7 +42,7 @@
                 </h3>
               </div>
               <a
-                th:href="@{/hoteles/nuevo}"
+                th:href="@{/administracion/hoteles/nuevo}"
                 class="btn btn-primary fw-semibold shadow-sm"
                 >+ Nuevo Hotel</a
               >

@@ -61,7 +61,9 @@
             <div
               class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3"
             >
-              <a th:href="@{/index}" class="btn btn-outline-secondary btn-sm"
+              <a
+                th:href="@{/administracion/index}"
+                class="btn btn-outline-secondary btn-sm"
                 >← Regresar</a
               >
 
@@ -77,8 +79,8 @@
                   class="form-select form-select-sm w-auto"
                 >
                   <!-- Coincide con los valores de tus beans: geminiClient / ollamaClient -->
-                  <option value="geminiClient">Gemini</option>
                   <option value="ollama">Ollama</option>
+                  <option value="geminiClient">Gemini</option>
                 </select>
               </div>
             </div>
