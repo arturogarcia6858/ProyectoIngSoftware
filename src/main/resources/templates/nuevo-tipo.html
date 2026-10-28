@@ -1,43 +1,52 @@
 <!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
   <head>
-    <!-- ... Mismo <head> y <style> que el archivo anterior ... -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HOTEL - Nuevo Tipo Habitación</title>
+    <title>Categoría de Habitación - Grand Aurora Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
   <body>
     <div class="full-page-container">
-      <div th:replace="fragments/header :: mi-header"></div>
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
       <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar}"></div>
+
         <main>
           <form
-            th:action="@{/tipos/guardar}"
+            th:action="@{/administracion/tipos/guardar}"
             th:object="${tipo}"
             method="post"
             class="form-card"
           >
             <input type="hidden" th:field="*{id_tipo}" />
 
-            <div class="d-flex align-items-center gap-3">
+            <div
+              class="d-flex align-items-center gap-3 mb-4 pb-3 border-divider"
+            >
               <a
                 th:href="@{/administracion/tipos-habitacion}"
                 class="btn btn-outline-secondary btn-sm"
+                >← Regresar</a
               >
-                ← Regresar
-              </a>
-              <h3 class="fw-bold m-0" style="color: #1e293b">
-                Tipo de habitación
-              </h3>
+              <div>
+                <span class="text-info small fw-bold text-uppercase"
+                  >Configuración Tarifaria</span
+                >
+                <h3
+                  class="fw-bold m-0 text-white"
+                  th:text="${tipo.id_tipo != null ? 'Editar Categoría' : 'Nueva Categoría de Habitación'}"
+                >
+                  Categoría
+                </h3>
+              </div>
             </div>
 
             <div class="row g-3 mb-4">
               <div class="col-md-6">
-                <label class="form-label fw-semibold text-muted small"
-                  >Nombre de Categoría *</label
-                >
+                <label class="form-label">Nombre de Categoría *</label>
                 <input
                   type="text"
                   class="form-control"
@@ -48,22 +57,18 @@
                 />
               </div>
               <div class="col-md-3">
-                <label class="form-label fw-semibold text-muted small"
-                  >Capacidad *</label
-                >
+                <label class="form-label">Capacidad (Personas) *</label>
                 <input
                   type="number"
                   class="form-control"
                   th:field="*{capacidad}"
                   required
                   min="1"
-                  placeholder="Personas"
+                  placeholder="Ej. 2"
                 />
               </div>
               <div class="col-md-3">
-                <label class="form-label fw-semibold text-muted small"
-                  >Precio Base (mxn) *</label
-                >
+                <label class="form-label">Precio Base (MXN) *</label>
                 <input
                   type="number"
                   class="form-control"
@@ -74,8 +79,8 @@
                 />
               </div>
               <div class="col-12">
-                <label class="form-label fw-semibold text-muted small"
-                  >Descripción *</label
+                <label class="form-label"
+                  >Descripción y Amenidades Incluidas *</label
                 >
                 <textarea
                   class="form-control"
@@ -83,24 +88,25 @@
                   required
                   maxlength="200"
                   rows="3"
-                  placeholder="Describe brevemente qué incluye..."
+                  placeholder="Describe brevemente qué incluye esta categoría..."
                 ></textarea>
               </div>
             </div>
 
-            <div class="d-flex justify-content-end gap-2 border-top pt-3">
+            <div class="d-flex justify-content-end gap-2 border-divider pt-3">
               <a
-                th:href="@{/tipos-habitacion}"
-                class="btn btn-outline-secondary px-4 fw-medium"
+                th:href="@{/administracion/tipos-habitacion}"
+                class="btn btn-outline-secondary px-4"
                 >Cancelar</a
               >
               <button type="submit" class="btn btn-primary px-4 fw-semibold">
-                Guardar Tipo
+                Guardar Categoría
               </button>
             </div>
           </form>
         </main>
       </div>
     </div>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
   </body>
 </html>

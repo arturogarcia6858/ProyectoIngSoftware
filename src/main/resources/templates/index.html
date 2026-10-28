@@ -3,197 +3,118 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HOTEL - Panel Principal</title>
-
+    <title>Panel de Recepción - Grand Aurora Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
   <body>
     <div class="full-page-container">
-      <!-- Banner Corporativo Hotelero -->
-      <div th:replace="fragments/header :: mi-header"></div>
+      <div th:replace="~{fragments/header :: mi-header}"></div>
 
       <div class="app-body">
-        <!-- Barra Lateral -->
-        <aside>
-          <a th:href="@{/administracion/reservacion}" class="nav-btn"
-            >Nueva Reservación</a
-          >
-          <a th:href="@{/administracion/hoteles}" class="nav-btn">Hoteles</a>
-          <a th:href="@{/administracion/habitaciones}" class="nav-btn"
-            >Habitaciones</a
-          >
-          <a th:href="@{/administracion/tipos-habitacion}" class="nav-btn"
-            >Tipos habitaciones</a
-          >
-          <a
-            th:href="@{/administracion/habitaciones/disponibles}"
-            class="nav-btn"
-            >Habitaciones disponibles</a
-          >
-          <a
-            th:href="@{/administracion/consultas/habitaciones-por-hotel}"
-            class="nav-btn"
-            >Habitaciones por hotel y tipo</a
-          >
-          <a th:href="@{/administracion/consultas/precio-rango}" class="nav-btn"
-            >Habitaciones por rango de precio</a
-          >
-          <a
-            th:href="@{/administracion/consultas/mantenimiento}"
-            class="nav-btn"
-            >Habitaciones en mantenimiento</a
-          >
-          <a
-            th:href="@{/administracion/consultas/habitaciones-disponibles-piso}"
-            class="nav-btn"
-            >Habitaciones por piso</a
-          >
-          <a
-            th:href="@{/administracion/consultas/hoteles-conteo}"
-            class="nav-btn"
-            >Habitaciones por hotel</a
-          >
-        </aside>
+        <div th:replace="~{fragments/header :: mi-sidebar}"></div>
 
-        <!-- Contenido Central: Lista de Reservaciones -->
         <main>
           <div class="main-card">
-            <!-- Encabezado y Botón Nuevo -->
             <div
               class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
             >
-              <h3 class="fw-bold m-0" style="color: #1e293b">
-                Reservaciones Activas
-              </h3>
-              <div class="btn-group">
+              <div>
+                <span class="text-info small fw-bold text-uppercase"
+                  >Centro de Control Operativo</span
+                >
+                <h3 class="fw-bold m-0 text-white">Reservaciones Activas</h3>
+              </div>
+
+              <div class="d-flex align-items-center gap-3">
+                <a
+                  th:href="@{/administracion/reservacion}"
+                  class="btn btn-primary fw-semibold"
+                >
+                  + Nueva Reservación
+                </a>
                 <a
                   th:href="@{/administracion/asistente/chat}"
                   class="btn-ai-fullbot"
                   title="Asistente IA Luchito"
-                  aria-label="Abrir asistente IA Luchito"
-                  data-bs-toggle="tooltip"
-                  data-bs-placement="bottom"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     viewBox="0 0 740 740"
                     class="robot-icon"
-                    role="img"
-                    aria-hidden="true"
                   >
-                    <!-- Antenas -->
                     <g class="robot-antennas">
                       <rect x="69" y="207" width="23" height="98" rx="11.5" />
                       <rect x="648" y="207" width="23" height="98" rx="11.5" />
                     </g>
-
-                    <!-- Orejeras -->
                     <path
                       class="robot-ears"
-                      d="M121 283
-           C84 294 63 327 63 370
-           C63 413 84 446 121 457
-           C108 429 103 400 103 370
-           C103 340 109 309 121 283Z"
+                      d="M121 283 C84 294 63 327 63 370 C63 413 84 446 121 457 C108 429 103 400 103 370 C103 340 109 309 121 283Z"
                     />
-
                     <path
                       class="robot-ears"
-                      d="M619 283
-           C656 294 677 327 677 370
-           C677 413 656 446 619 457
-           C632 429 637 400 637 370
-           C637 340 631 309 619 283Z"
+                      d="M619 283 C656 294 677 327 677 370 C677 413 656 446 619 457 C632 429 637 400 637 370 C637 340 631 309 619 283Z"
                     />
-
-                    <!-- Cabeza y burbuja de conversación -->
                     <path
                       class="robot-head"
-                      d="M370 151
-           C225 151 115 249 115 370
-           C115 436 145 493 194 529
-           C193 550 185 569 175 582
-           C199 579 219 570 237 557
-           C276 578 322 590 370 590
-           C516 590 625 492 625 370
-           C625 249 516 151 370 151Z"
+                      d="M370 151 C225 151 115 249 115 370 C115 436 145 493 194 529 C193 550 185 569 175 582 C199 579 219 570 237 557 C276 578 322 590 370 590 C516 590 625 492 625 370 C625 249 516 151 370 151Z"
                     />
-
-                    <!-- Pantalla facial -->
                     <path
                       class="robot-face"
-                      d="M248 247
-           H492
-           C535 247 571 302 571 370
-           C571 438 535 493 492 493
-           H248
-           C205 493 169 438 169 370
-           C169 302 205 247 248 247Z"
+                      d="M248 247 H492 C535 247 571 302 571 370 C571 438 535 493 492 493 H248 C205 493 169 438 169 370 C169 302 205 247 248 247Z"
                     />
-
-                    <!-- Ojo izquierdo sonriente -->
                     <path
                       class="robot-eye"
-                      d="M235 356
-           C243 337 258 326 276 326
-           C294 326 308 338 316 356
-           C319 364 312 370 304 367
-           C285 360 266 360 246 367
-           C238 370 231 365 235 356Z"
+                      d="M235 356 C243 337 258 326 276 326 C294 326 308 338 316 356 C319 364 312 370 304 367 C285 360 266 360 246 367 C238 370 231 365 235 356Z"
                     />
-
-                    <!-- Ojo derecho sonriente -->
                     <path
                       class="robot-eye"
-                      d="M424 356
-           C432 337 447 326 465 326
-           C483 326 497 338 505 356
-           C508 364 501 370 493 367
-           C474 360 455 360 435 367
-           C427 370 420 365 424 356Z"
+                      d="M424 356 C432 337 447 326 465 326 C483 326 497 338 505 356 C508 364 501 370 493 367 C474 360 455 360 435 367 C427 370 420 365 424 356Z"
                     />
-
-                    <!-- Sonrisa -->
                     <path
                       class="robot-smile"
-                      d="M348 397
-           C361 414 380 414 393 397"
+                      d="M348 397 C361 414 380 414 393 397"
                     />
                   </svg>
                 </a>
               </div>
             </div>
 
-            <!-- Buscador de Reservaciones -->
+            <!-- Buscador Oscuro sin recuadro blanco -->
             <div class="row mb-3">
               <div class="col-12 col-md-6 col-lg-4">
-                <div class="input-group shadow-sm">
-                  <span
-                    class="input-group-text bg-light border-end-0 text-muted"
-                    >🔍</span
+                <div class="search-box-dark">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
                   >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
                   <input
                     type="text"
                     id="searchInput"
-                    class="form-control border-start-0 ps-0 bg-light"
-                    placeholder="Buscar por folio, nombre, habitación..."
+                    placeholder="Buscar por folio, huésped, habitación..."
                   />
                 </div>
               </div>
             </div>
 
-            <!-- Tabla de Datos -->
             <div class="table-responsive">
               <table
-                class="table table-hover align-middle border"
+                class="table table-hover align-middle"
                 id="reservationsTable"
               >
-                <thead class="table-light">
+                <thead>
                   <tr>
                     <th>Folio</th>
                     <th>Huésped</th>
-                    <th>Habitación</th>
+                    <th>Hotel / Habitación</th>
                     <th>Llegada</th>
                     <th>Salida</th>
                     <th>Estatus Pago</th>
@@ -201,48 +122,90 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <!-- Iteración de reservas con Thymeleaf -->
                   <tr class="data-row" th:each="res : ${reservations}">
-                    <td
-                      class="fw-bold text-primary"
-                      th:text="${res.folio}"
-                    ></td>
-                    <td th:text="${res.nombreHuesped}"></td>
-                    <td
-                      th:text="${res.habitacion.numero + ' (' + res.habitacion.tipoHabitacion.nombre + ')'}"
-                    ></td>
+                    <td class="fw-bold text-info" th:text="${res.folio}"></td>
+                    <td class="fw-semibold" th:text="${res.nombreHuesped}"></td>
+                    <td>
+                      <span
+                        class="fw-bold"
+                        th:text="${res.habitacion != null ? res.habitacion.numero : 'S/N'}"
+                      ></span>
+                      <small
+                        class="text-light d-block"
+                        th:text="${(res.hotel != null ? res.hotel.name + ' · ' : '') + (res.habitacion != null and res.habitacion.tipoHabitacion != null ? res.habitacion.tipoHabitacion.nombre : '')}"
+                      ></small>
+                    </td>
                     <td th:text="${res.fechaLlegada}"></td>
                     <td th:text="${res.fechaSalida}"></td>
                     <td>
                       <span
                         class="badge border"
-                        th:classappend="${res.estatusPago == 'Pagado' ? 'bg-success-subtle text-success border-success-subtle' : (res.estatusPago == 'Parcial' ? 'bg-warning-subtle text-warning-emphasis border-warning-subtle' : 'bg-danger-subtle text-danger border-danger-subtle')}"
+                        th:classappend="${res.estatusPago == 'Pagado' ? 'bg-success-subtle' : (res.estatusPago == 'Parcial' ? 'bg-warning-subtle' : 'bg-danger-subtle')}"
                         th:text="${res.estatusPago}"
                       ></span>
                     </td>
                     <td class="text-center">
-                      <div class="btn-group">
+                      <div class="action-icons-group">
                         <a
-                          th:href="@{/reservacion/editar/{id}(id=${res.folio})}"
-                          class="btn btn-sm btn-outline-primary"
-                          >Editar</a
+                          th:href="@{/administracion/reservacion/editar/{id}(id=${res.folio})}"
+                          class="btn-icon-action btn-icon-edit"
+                          title="Editar reservación"
                         >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <path d="M12 20h9" />
+                            <path
+                              d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
+                            />
+                          </svg>
+                        </a>
                         <a
-                          th:href="@{/reservacion/eliminar/{id}(id=${res.folio})}"
-                          class="btn btn-sm btn-outline-danger"
+                          th:href="@{/administracion/reservacion/eliminar/{id}(id=${res.folio})}"
+                          class="btn-icon-action btn-icon-delete"
+                          title="Eliminar reservación"
                           onclick="
                             return confirm(
                               '¿Estás seguro de eliminar esta reservación?',
                             );
                           "
-                          >Borrar</a
                         >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <polyline points="3 6 5 6 21 6" />
+                            <path
+                              d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                            />
+                            <line x1="10" y1="11" x2="10" y2="17" />
+                            <line x1="14" y1="11" x2="14" y2="17" />
+                          </svg>
+                        </a>
                       </div>
                     </td>
                   </tr>
 
-                  <tr id="emptyMessageRow" th:if="${reservations.empty}">
-                    <td colspan="7" class="text-center text-muted py-4">
+                  <tr
+                    id="emptyMessageRow"
+                    th:if="${#lists.isEmpty(reservations)}"
+                  >
+                    <td colspan="7" class="text-center text-light py-5">
                       No hay reservaciones registradas en el sistema.
                     </td>
                   </tr>
@@ -255,39 +218,23 @@
     </div>
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
-
     <script>
-      const searchInput = document.getElementById("searchInput");
-      const tableRows = document.querySelectorAll(
-        "#reservationsTable tbody tr.data-row",
-      );
-      const emptyMessageRow = document.getElementById("emptyMessageRow");
-
-      searchInput.addEventListener("keyup", function () {
-        const filterText = this.value.toLowerCase();
-        let visibleRows = 0;
-
-        tableRows.forEach((row) => {
-          const rowText = row.textContent.toLowerCase();
-
-          if (rowText.includes(filterText)) {
-            row.style.display = "";
-            visibleRows++;
-          } else {
-            row.style.display = "none";
-          }
+      (function () {
+        const searchInput = document.getElementById("searchInput");
+        if (!searchInput) return;
+        searchInput.addEventListener("keyup", function () {
+          const filterText = this.value.toLowerCase();
+          document
+            .querySelectorAll("#reservationsTable tbody tr.data-row")
+            .forEach((row) => {
+              row.style.display = row.textContent
+                .toLowerCase()
+                .includes(filterText)
+                ? ""
+                : "none";
+            });
         });
-
-        if (emptyMessageRow) {
-          if (visibleRows === 0 && tableRows.length > 0) {
-            emptyMessageRow.style.display = "";
-            emptyMessageRow.querySelector("td").textContent =
-              "No se encontraron coincidencias para '" + this.value + "'";
-          } else if (tableRows.length > 0) {
-            emptyMessageRow.style.display = "none";
-          }
-        }
-      });
+      })();
     </script>
   </body>
 </html>

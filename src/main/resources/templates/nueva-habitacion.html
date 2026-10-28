@@ -1,56 +1,65 @@
 <!doctype html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
   <head>
-    <!-- ... Mismo <head> y <style> ... -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HOTEL - Nueva Habitación</title>
+    <title>Gestión de Habitación - Grand Aurora Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
   <body>
     <div class="full-page-container">
-      <div th:replace="fragments/header :: mi-header"></div>
+      <div th:replace="~{fragments/header :: mi-header}"></div>
 
       <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar}"></div>
+
         <main>
           <form
-            th:action="@{/habitaciones/guardar}"
+            th:action="@{/administracion/habitaciones/guardar}"
             th:object="${habitacion}"
             method="post"
             class="form-card"
           >
             <input type="hidden" th:field="*{id_habitacion}" />
 
-            <div class="d-flex align-items-center gap-3">
+            <div
+              class="d-flex align-items-center gap-3 mb-4 pb-3 border-divider"
+            >
               <a
                 th:href="@{/administracion/habitaciones}"
                 class="btn btn-outline-secondary btn-sm"
+                >← Regresar</a
               >
-                ← Regresar
-              </a>
-              <h3 class="fw-bold m-0" style="color: #1e293b">Habitaciones</h3>
+              <div>
+                <span class="text-info small fw-bold text-uppercase"
+                  >Configuración de Inventario</span
+                >
+                <h3
+                  class="fw-bold m-0 text-white"
+                  th:text="${habitacion.id_habitacion != null ? 'Editar Habitación' : 'Nueva Habitación'}"
+                >
+                  Habitación
+                </h3>
+              </div>
             </div>
+
             <div
               class="alert alert-danger alert-dismissible fade show shadow-sm mb-3"
               role="alert"
               th:if="${error}"
             >
-              <span th:text="${error}">Mensaje de error</span>
+              <span th:text="${error}"></span>
               <button
                 type="button"
-                class="btn-close"
+                class="btn-close btn-close-white"
                 data-bs-dismiss="alert"
-                aria-label="Close"
               ></button>
             </div>
 
             <div class="row g-3 mb-4">
-              <div class="col-md-12">
-                <label class="form-label fw-semibold text-muted small"
-                  >Sucursal (Hotel) *</label
-                >
-                <!-- Thymeleaf poblará los options de este select basándose en la llave foránea -->
+              <div class="col-md-6">
+                <label class="form-label">Sucursal (Hotel) *</label>
                 <select class="form-select" th:field="*{hotel.id}" required>
                   <option value="">Selecciona un hotel...</option>
                   <option
@@ -61,11 +70,8 @@
                 </select>
               </div>
 
-              <div class="col-md-12">
-                <label class="form-label fw-semibold text-muted small"
-                  >Tipo de Habitación *</label
-                >
-                <!-- Thymeleaf poblará los options de los tipos de habitación -->
+              <div class="col-md-6">
+                <label class="form-label">Tipo de Habitación *</label>
                 <select
                   class="form-select"
                   th:field="*{tipoHabitacion.id_tipo}"
@@ -81,9 +87,7 @@
               </div>
 
               <div class="col-md-4">
-                <label class="form-label fw-semibold text-muted small"
-                  >No. Cuarto *</label
-                >
+                <label class="form-label">No. Cuarto *</label>
                 <input
                   type="text"
                   class="form-control"
@@ -93,24 +97,21 @@
                   placeholder="Ej. 101"
                 />
               </div>
-              <div class="col-md-12">
-                <label class="form-label fw-semibold text-muted small"
-                  >Piso *</label
-                >
-                <!-- Thymeleaf poblará los options de este select basándose en la llave foránea -->
+
+              <div class="col-md-4">
+                <label class="form-label">Piso *</label>
                 <select class="form-select" th:field="*{piso}" required>
                   <option value="">Selecciona un piso...</option>
                   <option
-                    th:each="h : ${listaPisos}"
-                    th:value="${h}"
-                    th:text="${h}"
+                    th:each="p : ${listaPisos}"
+                    th:value="${p}"
+                    th:text="${'Piso ' + p}"
                   ></option>
                 </select>
               </div>
+
               <div class="col-md-4">
-                <label class="form-label fw-semibold text-muted small"
-                  >Estado *</label
-                >
+                <label class="form-label">Estado Operativo *</label>
                 <select class="form-select" th:field="*{estado}">
                   <option value="Disponible">Disponible</option>
                   <option value="Ocupada">Ocupada</option>
@@ -119,10 +120,10 @@
               </div>
             </div>
 
-            <div class="d-flex justify-content-end gap-2 border-top pt-3">
+            <div class="d-flex justify-content-end gap-2 border-divider pt-3">
               <a
-                th:href="@{/habitaciones}"
-                class="btn btn-outline-secondary px-4 fw-medium"
+                th:href="@{/administracion/habitaciones}"
+                class="btn btn-outline-secondary px-4"
                 >Cancelar</a
               >
               <button type="submit" class="btn btn-primary px-4 fw-semibold">

@@ -25,13 +25,15 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // Rutas públicas
-                        .requestMatchers("/api/auth/**", "/login", "/registro/cliente", "/css/**", "/js/**",
+                        // Rutas públicas (incluyendo el nuevo portal de inicio y API de habitaciones
+                        // por hotel)
+                        .requestMatchers("/", "/inicio", "/api/auth/**", "/login", "/registro/cliente",
+                                "/css/**", "/js/**", "/images/**", "/api/hotel/**",
                                 "/api/hoteles/chat**", "/api/auth/registrar/admin/**")
                         .permitAll()
 
                         // Rutas exclusivas del recepcionista
-                        .requestMatchers("/administracion/**").hasRole("RECEPCIONISTA")
+                        .requestMatchers("/administracion/**", "/hoteles/guardar").hasRole("RECEPCIONISTA")
 
                         // Rutas exclusivas del cliente/huésped
                         .requestMatchers("/cliente/**").hasRole("HUESPED")
@@ -40,7 +42,6 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .successHandler((request, response, authentication) -> {
-                            // Redirección dinámica según el rol al iniciar sesión con éxito
                             boolean esRecepcionista = authentication.getAuthorities().stream()
                                     .anyMatch(a -> a.getAuthority().equals("ROLE_RECEPCIONISTA"));
 
@@ -60,7 +61,7 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(); // Cifrado seguro exigido por los requisitos
+        return new BCryptPasswordEncoder();
     }
 
     @Bean

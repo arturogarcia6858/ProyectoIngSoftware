@@ -3,68 +3,43 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Acceso Restringido - Sistema Hotelero</title>
-
-    <!-- Bootstrap CSS -->
+    <title>Acceso Restringido - Grand Aurora Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
-    <!-- Tu tema oscuro y estilos unificados -->
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
-
-    <style>
-      body {
-        background-color: #0b0f19 !important;
-        color: #f1f5f9 !important;
-        min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0;
-      }
-      .error-card-simple {
-        width: 100%;
-        max-width: 420px;
-        background: rgba(15, 23, 42, 0.6);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 16px;
-        padding: 2.5rem;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-      }
-      .error-code {
-        font-size: 3.5rem;
-        font-weight: 800;
-        color: #60a5fa;
-        line-height: 1;
-        margin-bottom: 0.5rem;
-      }
-    </style>
   </head>
-  <body>
-    <div class="error-card-simple text-center">
-      <!-- Código de estado sobrio -->
-      <div class="error-code">403</div>
+  <body
+    class="public-portal-body d-flex align-items-center justify-content-center"
+    style="min-height: 100vh"
+  >
+    <div class="blob-container">
+      <div class="bg-blob blob-1"></div>
+      <div class="bg-blob blob-2"></div>
+    </div>
 
-      <h5 class="fw-bold text-white mb-2">Acceso No Autorizado</h5>
-
-      <p class="text-muted small mb-4">
-        No cuentas con los permisos necesarios para visualizar esta página o el
-        recurso solicitado no está disponible.
+    <div
+      class="login-glass-card p-5 text-center spa-view-enter"
+      style="max-width: 440px"
+    >
+      <div
+        style="font-size: 4rem; font-weight: 800; line-height: 1"
+        class="text-gradient-aurora mb-2"
+      >
+        403
+      </div>
+      <h4 class="fw-bold text-white mb-2">Acceso No Autorizado</h4>
+      <p class="text-secondary small mb-4">
+        No cuentas con los permisos necesarios para visualizar esta sección o el
+        recurso solicitado no se encuentra disponible.
       </p>
-
-      <!-- Botones de navegación sencillos -->
       <div class="d-grid gap-2">
-        <a th:href="@{/login}" class="btn btn-primary btn-sm fw-semibold py-2">
-          Volver al Inicio
-        </a>
-        <button
-          onclick="history.back()"
-          class="btn btn-outline-secondary btn-sm py-2 text-light border-secondary"
+        <a th:href="@{/login}" class="btn btn-primary py-2 fw-semibold"
+          >Ir al Portal Principal</a
         >
-          Regresar
+        <button onclick="history.back()" class="btn btn-outline-secondary py-2">
+          ← Regresar
         </button>
       </div>
     </div>
-
-    <!-- Bootstrap JS -->
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
   </body>
 </html>

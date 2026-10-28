@@ -3,16 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HOTEL - Nuevo Hotel</title>
+    <title>Sucursal Hotelera - Grand Aurora Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
   <body>
     <div class="full-page-container">
-      <!-- Header/Banner Superior -->
-      <div th:replace="fragments/header :: mi-header"></div>
+      <div th:replace="~{fragments/header :: mi-header}"></div>
 
       <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar}"></div>
+
         <main>
           <form
             th:action="@{/hoteles/guardar}"
@@ -20,59 +21,55 @@
             method="post"
             class="form-card"
           >
-            <!-- ID oculto -->
             <input type="hidden" th:field="*{id}" />
 
-            <!-- Encabezado con Botón Regresar -->
             <div
               class="d-flex align-items-center gap-3 mb-4 pb-3 border-divider"
             >
               <a
                 th:href="@{/administracion/hoteles}"
-                class="btn btn-modern-secondary btn-sm text-decoration-none"
+                class="btn btn-outline-secondary btn-sm"
+                >← Regresar</a
               >
-                ← Regresar
-              </a>
-              <h3 class="fw-bold m-0 text-white">Nuevo Hotel</h3>
+              <div>
+                <span class="text-info small fw-bold text-uppercase"
+                  >Registro de Propiedad</span
+                >
+                <h3
+                  class="fw-bold m-0 text-white"
+                  th:text="${hotel.id != null ? 'Editar Sucursal Hotelera' : 'Nueva Sucursal Hotelera'}"
+                >
+                  Nuevo Hotel
+                </h3>
+              </div>
             </div>
 
-            <!-- Alerta de Error -->
             <div
               class="alert alert-danger alert-dismissible fade show mb-4"
               role="alert"
               th:if="${error}"
             >
-              <div>
-                <strong>⚠️ Atención:</strong>
-                <span th:text="${error}">Mensaje de error</span>
-              </div>
+              <strong>⚠️ Atención:</strong> <span th:text="${error}"></span>
               <button
                 type="button"
-                class="btn-close"
+                class="btn-close btn-close-white"
                 data-bs-dismiss="alert"
-                aria-label="Close"
               ></button>
             </div>
 
-            <!-- Alerta de Éxito -->
             <div
               class="alert alert-success alert-dismissible fade show mb-4"
               role="alert"
               th:if="${exito}"
             >
-              <div>
-                <strong>✅ Éxito:</strong>
-                <span th:text="${exito}">Guardado correctamente</span>
-              </div>
+              <strong>✅ Éxito:</strong> <span th:text="${exito}"></span>
               <button
                 type="button"
-                class="btn-close"
+                class="btn-close btn-close-white"
                 data-bs-dismiss="alert"
-                aria-label="Close"
               ></button>
             </div>
 
-            <!-- Campos del Formulario -->
             <div class="row g-3 mb-4">
               <div class="col-md-6">
                 <label class="form-label text-uppercase"
@@ -84,7 +81,7 @@
                   th:field="*{name}"
                   required
                   maxlength="50"
-                  placeholder="Ej. Gran Hotel Centro"
+                  placeholder="Ej. Grand Aurora Reforma"
                 />
               </div>
 
@@ -110,7 +107,7 @@
                   th:field="*{direccion}"
                   required
                   maxlength="200"
-                  placeholder="Calle, número, colonia..."
+                  placeholder="Av. Paseo de la Reforma #100..."
                 />
               </div>
 
@@ -144,7 +141,7 @@
                   type="email"
                   class="form-control"
                   th:field="*{email}"
-                  placeholder="hotel@ejemplo.com"
+                  placeholder="contacto@grandaurora.com"
                   required
                   maxlength="100"
                 />
@@ -161,14 +158,13 @@
               </div>
             </div>
 
-            <!-- Acciones del Formulario -->
             <div class="d-flex justify-content-end gap-3 border-divider pt-4">
               <a
-                th:href="@{/hoteles}"
-                class="btn btn-modern-secondary px-4 fw-medium text-decoration-none"
+                th:href="@{/administracion/hoteles}"
+                class="btn btn-outline-secondary px-4"
                 >Cancelar</a
               >
-              <button type="submit" class="btn btn-modern-primary px-4">
+              <button type="submit" class="btn btn-primary px-4">
                 Guardar Hotel
               </button>
             </div>
@@ -176,5 +172,6 @@
         </main>
       </div>
     </div>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
   </body>
 </html>

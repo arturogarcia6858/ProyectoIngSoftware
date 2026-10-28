@@ -3,13 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Iniciar Sesión - Sistema Hotelero</title>
+    <title>Grand Aurora Hotels - Portal Oficial y Reservaciones</title>
 
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
-  <body class="login-page-body">
-    <!-- Orbes orgánicas animadas de fondo (Efecto líquido fluido muy difuminado) -->
+  <body class="public-portal-body">
     <div class="blob-container">
       <div class="bg-blob blob-1"></div>
       <div class="bg-blob blob-2"></div>
@@ -17,105 +16,742 @@
       <div class="bg-blob blob-4"></div>
     </div>
 
-    <!-- Tarjeta flotante con efecto Glassmorphism -->
-    <div class="login-glass-card shadow-lg p-5">
-      <!-- Círculo de Avatar Superior -->
-      <div class="login-avatar-container mb-4">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          width="36"
-          height="36"
-          fill="currentColor"
-        >
-          <path
-            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"
-          />
-        </svg>
-      </div>
-
-      <h3 class="text-center text-white fw-bold mb-4">Iniciar Sesión</h3>
-
-      <!-- Mensaje de error si las credenciales fallan -->
+    <nav class="public-navbar">
       <div
-        th:if="${param.error}"
-        class="alert alert-danger text-center py-2 fs-6 border-0 bg-danger-subtle text-danger mb-3"
-        th:text="${session['SPRING_SECURITY_LAST_EXCEPTION'] != null ? session['SPRING_SECURITY_LAST_EXCEPTION'].message : 'Correo o contraseña incorrectos.'}"
-      ></div>
-
-      <!-- Mensaje de cierre de sesión -->
-      <div
-        th:if="${param.logout}"
-        class="alert alert-success text-center py-2 fs-6 border-0 bg-success-subtle text-success mb-3"
+        class="container d-flex flex-wrap justify-content-between align-items-center gap-3"
       >
-        Has cerrado sesión exitosamente.
-      </div>
-
-      <!-- Formulario para Spring Security -->
-      <form th:action="@{/login}" method="post">
-        <!-- Campo de Correo -->
-        <div class="mb-4">
-          <label for="username" class="form-label text-muted small fw-semibold"
-            >Correo electrónico</label
-          >
-          <div class="input-group custom-input-group">
-            <span
-              class="input-group-text bg-transparent border-0 text-info ps-0"
-              >✉️</span
-            >
-            <input
-              type="email"
-              class="form-control bg-transparent text-white border-0 border-bottom rounded-0 shadow-none ps-2"
-              id="username"
-              name="username"
-              placeholder="correo@hotel.com"
-              required
-            />
-          </div>
-        </div>
-
-        <!-- Campo de Contraseña -->
-        <div class="mb-4">
-          <label for="password" class="form-label text-muted small fw-semibold"
-            >Contraseña</label
-          >
-          <div class="input-group custom-input-group">
-            <span
-              class="input-group-text bg-transparent border-0 text-info ps-0"
-              >🔒</span
-            >
-            <input
-              type="password"
-              class="form-control bg-transparent text-white border-0 border-bottom rounded-0 shadow-none ps-2"
-              id="password"
-              name="password"
-              placeholder="••••••••"
-              required
-            />
-          </div>
-        </div>
-
-        <!-- Botón de Entrar -->
-        <!-- Botón de Entrar -->
-        <button
-          type="submit"
-          class="btn btn-login-custom w-100 py-2 fw-bold text-uppercase shadow-sm mt-4"
-        >
-          Entrar
-        </button>
-      </form>
-
-      <!-- Enlace para ir a registro -->
-      <div class="text-center mt-4">
-        <span class="text-light opacity-75 small">¿No tienes una cuenta?</span>
         <a
-          th:href="@{/registro/cliente}"
-          class="text-info fw-bold text-decoration-none ms-1"
-          >Regístrate aquí</a
+          href="javascript:void(0)"
+          onclick="cambiarTabPublico('inicio')"
+          class="d-flex align-items-center gap-3 text-decoration-none"
         >
+          <div
+            style="
+              width: 40px;
+              height: 40px;
+              border-radius: 11px;
+              background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+            "
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="2"
+            >
+              <path d="M3 21h18" />
+              <path d="M5 21V7l8-4v18" />
+              <path d="M19 21V11l-6-4" />
+            </svg>
+          </div>
+          <div>
+            <div
+              class="fw-bold text-white"
+              style="letter-spacing: 1.5px; font-size: 1.05rem"
+            >
+              GRAND AURORA
+            </div>
+            <div class="text-light opacity-75" style="font-size: 0.72rem">
+              Colección de Hoteles y Suites
+            </div>
+          </div>
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+          <button
+            type="button"
+            id="tabBtn-inicio"
+            class="public-tab-pill"
+            onclick="cambiarTabPublico('inicio')"
+          >
+            Explorar Hoteles
+          </button>
+          <button
+            type="button"
+            id="tabBtn-login"
+            class="public-tab-pill active"
+            onclick="cambiarTabPublico('login')"
+          >
+            Iniciar Sesión
+          </button>
+          <button
+            type="button"
+            id="tabBtn-registro"
+            class="public-tab-pill"
+            onclick="cambiarTabPublico('registro')"
+          >
+            Crear Cuenta
+          </button>
+        </div>
       </div>
-    </div>
+    </nav>
+
+    <!-- SECCIÓN 1: INICIO / LANDING PAGE -->
+    <section id="seccion-inicio" class="portal-section">
+      <div class="container hero-showcase">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-7">
+            <div class="hero-badge">Experiencia Cinco Estrellas en México</div>
+            <h1 class="hero-title text-white">
+              Hospitalidad inteligente donde el
+              <span class="text-gradient-aurora">lujo y el confort</span> se
+              encuentran.
+            </h1>
+            <p
+              class="text-light fs-5 mb-4"
+              style="max-width: 600px; opacity: 0.9"
+            >
+              Descubre nuestras sucursales exclusivas, reserva en segundos o
+              conversa con nuestro asistente virtual con la IA
+              <strong class="text-info">Luchito</strong> para reservar.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+              <button
+                type="button"
+                class="btn btn-primary px-4 py-3 fw-bold"
+                onclick="cambiarTabPublico('registro')"
+              >
+                Reservar Ahora — Crear Cuenta
+              </button>
+              <button
+                type="button"
+                class="btn btn-outline-light px-4 py-3 fw-semibold"
+                onclick="cambiarTabPublico('login')"
+              >
+                Acceso Huéspedes y Personal
+              </button>
+            </div>
+
+            <div
+              class="row g-3 mt-4 pt-4 border-top border-secondary border-opacity-25"
+            >
+              <div class="col-4">
+                <div
+                  class="fs-3 fw-bold text-info"
+                  th:text="${hotelesPublicos != null and !hotelesPublicos.isEmpty() ? hotelesPublicos.size() : '5+'}"
+                >
+                  3
+                </div>
+                <div class="small text-light">Sucursales Activas</div>
+              </div>
+              <div class="col-4">
+                <div class="fs-3 fw-bold text-white">24/7</div>
+                <div class="big text-light">
+                  <span class="text-gradient-aurora">Asistente Luchito</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="hotel-showcase-card p-3">
+              <div
+                class="hotel-card-img-wrapper rounded-4 mb-3"
+                style="height: 280px"
+              >
+                <img
+                  src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1000&q=80"
+                  alt="Suite Presidencial Grand Aurora"
+                />
+                <span class="hotel-city-badge">Suite Presidencial</span>
+              </div>
+              <div class="px-2 pb-2">
+                <div
+                  class="d-flex justify-content-between align-items-center mb-2"
+                >
+                  <h5 class="fw-bold text-white m-0">Grand Aurora Flagship</h5>
+                  <span class="badge bg-success-subtle">Reserva Inmediata</span>
+                </div>
+                <p class="text-light small mb-0" style="opacity: 0.88">
+                  Alberca infinita climatizada, spa de autor, gastronomía
+                  internacional y check-in digital sin filas.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CATÁLOGO DINÁMICO DE HOTELES DESDE LA BD -->
+        <div class="mt-5 pt-4">
+          <div class="mb-4">
+            <span class="text-info fw-bold small text-uppercase"
+              >Nuestros Hoteles</span
+            >
+            <h2 class="fw-bold text-white m-0">Sucursales Grand Aurora</h2>
+          </div>
+
+          <div class="row g-4">
+            <div
+              class="col-12 col-md-6 col-lg-4"
+              th:each="h, iterStat : ${hotelesPublicos}"
+            >
+              <div class="hotel-showcase-card">
+                <div class="hotel-card-img-wrapper">
+                  <img
+                    th:src="${iterStat.index % 3 == 0 ? 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80' : (iterStat.index % 3 == 1 ? 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80')}"
+                    alt="Hotel Grand Aurora"
+                  />
+                  <span class="hotel-city-badge" th:text="${h.ciudad}"
+                    >Ciudad</span
+                  >
+                </div>
+                <div
+                  class="p-4 d-flex flex-column flex-grow-1 justify-content-between"
+                >
+                  <div>
+                    <h5 class="fw-bold text-white mb-1" th:text="${h.name}">
+                      Gran Hotel Centro
+                    </h5>
+                    <p
+                      class="text-light small mb-3"
+                      style="opacity: 0.85"
+                      th:text="${h.direccion}"
+                    >
+                      Dirección completa de la sucursal
+                    </p>
+                  </div>
+                  <div
+                    class="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center"
+                  >
+                    <span
+                      class="small text-info fw-semibold"
+                      th:text="${'Tel: ' + h.telefono}"
+                      >5512345678</span
+                    >
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-primary"
+                      onclick="cambiarTabPublico('login')"
+                    >
+                      Reservar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CATEGORÍAS DE HABITACIONES (CON HOVER ELEVADO) Y MENÚ DE HABITACIONES DISPONIBLES -->
+        <div
+          class="mt-5 pt-4 pb-5"
+          th:if="${tiposPublicos != null and !tiposPublicos.isEmpty()}"
+        >
+          <div
+            class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3"
+          >
+            <div>
+              <span class="text-info fw-bold small text-uppercase"
+                >Confort a tu medida</span
+              >
+              <h2 class="fw-bold text-white m-0">Categorías de Habitaciones</h2>
+            </div>
+
+            <!-- Menú Desplegable / Botón para abrir el Explorador de Habitaciones Disponibles -->
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <button
+                type="button"
+                class="public-tab-pill active"
+                data-bs-toggle="collapse"
+                data-bs-target="#menuHabitacionesDisponibles"
+                aria-expanded="false"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="3" y="3" width="7" height="7" />
+                  <rect x="14" y="3" width="7" height="7" />
+                  <rect x="14" y="14" width="7" height="7" />
+                  <rect x="3" y="14" width="7" height="7" />
+                </svg>
+                <span>Menú de Habitaciones Disponibles</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tarjetas de Categorías con animación Hover de elevación -->
+          <div class="row g-4 mb-4">
+            <div class="col-12 col-md-4" th:each="t : ${tiposPublicos}">
+              <div class="panel-card room-category-card">
+                <div class="d-flex justify-content-between align-items-center">
+                  <h4 class="fw-bold text-white m-0" th:text="${t.nombre}">
+                    Suite
+                  </h4>
+                  <span
+                    class="badge bg-success-subtle"
+                    th:text="${t.capacidad + ' personas'}"
+                    >2 personas</span
+                  >
+                </div>
+                <p
+                  class="text-light small my-2"
+                  style="opacity: 0.88"
+                  th:text="${t.descripcion}"
+                >
+                  Descripción de la categoría
+                </p>
+                <div
+                  class="mt-auto pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center"
+                >
+                  <div>
+                    <span
+                      class="fs-4 fw-bold text-info"
+                      th:text="${'$' + #numbers.formatDecimal(t.precioBase, 1, 'COMMA', 2, 'POINT')}"
+                      >$1,200.00</span
+                    >
+                    <small class="text-light"> MXN / noche</small>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-light"
+                    th:attr="data-tipo-nombre=${t.nombre}"
+                    onclick="
+                      filtrarMenuDisponiblesPorCategoria(
+                        this.getAttribute('data-tipo-nombre'),
+                      )
+                    "
+                  >
+                    Ver disponibles
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MENÚ INTERACTIVO DE HABITACIONES DISPONIBLES EN TIEMPO REAL -->
+          <div class="collapse show" id="menuHabitacionesDisponibles">
+            <div
+              class="panel-card mt-3"
+              style="border-color: rgba(56, 189, 248, 0.35)"
+            >
+              <div
+                class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 border-bottom border-secondary border-opacity-25"
+              >
+                <div>
+                  <span class="text-info small fw-bold text-uppercase"
+                    >Disponibilidad</span
+                  >
+                  <h4 class="fw-bold text-white m-0">
+                    Habitaciones Disponibles para Reservar
+                  </h4>
+                </div>
+
+                <!-- Filtros por Píldoras de Categoría y Selector de Sucursal -->
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                  <button
+                    type="button"
+                    class="public-tab-pill active btn-filtro-cat"
+                    data-cat="TODAS"
+                    onclick="aplicarFiltroCatPublico(this, 'TODAS')"
+                  >
+                    Todas
+                  </button>
+                  <button
+                    type="button"
+                    class="public-tab-pill btn-filtro-cat"
+                    th:each="t : ${tiposPublicos}"
+                    th:attr="data-cat=${t.nombre}"
+                    th:text="${t.nombre}"
+                    onclick="
+                      aplicarFiltroCatPublico(
+                        this,
+                        this.getAttribute('data-cat'),
+                      )
+                    "
+                  ></button>
+
+                  <select
+                    id="filtroHotelPublico"
+                    class="form-select form-select-sm w-auto ms-md-2"
+                    onchange="filtrarTarjetasDisponiblesPublico()"
+                  >
+                    <option value="TODOS">Todas las sucursales</option>
+                    <option
+                      th:each="h : ${hotelesPublicos}"
+                      th:value="${h.name}"
+                      th:text="${h.name}"
+                    ></option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Grid de Habitaciones Disponibles -->
+              <div class="row g-3 mt-1" id="gridHabitacionesPublicas">
+                <div
+                  class="col-12 col-sm-6 col-md-4 col-lg-3 item-hab-publica"
+                  th:each="hab : ${habitacionesDisponiblesPublicas}"
+                  th:attr="data-categoria=${hab.tipoHabitacion.nombre}, data-hotel=${hab.hotel.name}"
+                >
+                  <div
+                    class="p-3 rounded-3 h-100 d-flex flex-column justify-content-between room-category-card"
+                    style="
+                      background: rgba(15, 23, 42, 0.9);
+                      border: 1px solid rgba(148, 163, 184, 0.2);
+                    "
+                  >
+                    <div>
+                      <div
+                        class="d-flex justify-content-between align-items-center mb-2"
+                      >
+                        <span
+                          class="fw-bold text-info fs-5"
+                          th:text="${hab.numero}"
+                          >H1-101</span
+                        >
+                        <span class="badge bg-success-subtle">Disponible</span>
+                      </div>
+                      <div
+                        class="fw-semibold text-white small"
+                        th:text="${hab.hotel.name}"
+                      >
+                        Hotel
+                      </div>
+                      <div
+                        class="text-light small opacity-75"
+                        th:text="${hab.tipoHabitacion.nombre + ' · Piso ' + hab.piso}"
+                      >
+                        Categoría
+                      </div>
+                    </div>
+                    <div
+                      class="mt-3 pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center"
+                    >
+                      <span
+                        class="fw-bold text-success small"
+                        th:text="${'$' + #numbers.formatDecimal(hab.tipoHabitacion.precioBase, 1, 'COMMA', 2, 'POINT') + ' MXN'}"
+                        >$800.00</span
+                      >
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary py-1 px-2"
+                        style="font-size: 0.75rem"
+                        onclick="cambiarTabPublico('login')"
+                      >
+                        Reservar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="col-12 text-center py-4 text-light"
+                  th:if="${#lists.isEmpty(habitacionesDisponiblesPublicas)}"
+                >
+                  No hay habitaciones disponibles en este momento.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: INICIAR SESIÓN -->
+    <section id="seccion-login" class="portal-section active-section">
+      <div
+        class="container d-flex align-items-center justify-content-center"
+        style="min-height: 100vh; padding-top: 85px; padding-bottom: 40px"
+      >
+        <div class="login-glass-card p-4 p-md-5">
+          <div class="login-avatar-container mb-3">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              width="32"
+              height="32"
+              fill="currentColor"
+            >
+              <path
+                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"
+              />
+            </svg>
+          </div>
+
+          <h3 class="text-center text-white fw-bold mb-1">Iniciar Sesión</h3>
+          <p class="text-center text-light small mb-4">
+            Ingresa a tu cuenta de Huésped o Panel de Recepción
+          </p>
+
+          <div
+            th:if="${param.error}"
+            class="alert alert-danger text-center py-2 fs-6 mb-3"
+            th:text="${errorMessage != null ? errorMessage : (session['SPRING_SECURITY_LAST_EXCEPTION'] != null ? session['SPRING_SECURITY_LAST_EXCEPTION'].message : 'Correo o contraseña incorrectos.')}"
+          ></div>
+
+          <div
+            th:if="${exito}"
+            class="alert alert-success text-center py-2 fs-6 mb-3"
+            th:text="${exito}"
+          ></div>
+          <div
+            th:if="${error}"
+            class="alert alert-danger text-center py-2 fs-6 mb-3"
+            th:text="${error}"
+          ></div>
+
+          <div
+            th:if="${param.logout}"
+            class="alert alert-success text-center py-2 fs-6 mb-3"
+          >
+            Has cerrado sesión exitosamente.
+          </div>
+
+          <form th:action="@{/login}" method="post" data-no-spa="true">
+            <div class="mb-3">
+              <label for="username" class="form-label"
+                >Correo electrónico</label
+              >
+              <input
+                type="email"
+                class="form-control"
+                id="username"
+                name="username"
+                placeholder="correo@hotel.com"
+                required
+              />
+            </div>
+
+            <div class="mb-4">
+              <label for="password" class="form-label">Contraseña</label>
+              <input
+                type="password"
+                class="form-control"
+                id="password"
+                name="password"
+                placeholder="••••••••"
+                required
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-login-custom w-100 py-3 fw-bold text-uppercase"
+            >
+              Entrar
+            </button>
+          </form>
+
+          <div
+            class="text-center mt-4 pt-3 border-top border-secondary border-opacity-25"
+          >
+            <span class="text-light small">¿No tienes una cuenta?</span>
+            <a
+              href="javascript:void(0)"
+              onclick="cambiarTabPublico('registro')"
+              class="text-info fw-bold text-decoration-none ms-1"
+            >
+              Regístrate aquí
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: CREAR CUENTA -->
+    <section id="seccion-registro" class="portal-section">
+      <div
+        class="container d-flex align-items-center justify-content-center"
+        style="min-height: 100vh; padding-top: 85px; padding-bottom: 40px"
+      >
+        <div class="login-glass-card p-4 p-md-5">
+          <div class="login-avatar-container mb-3">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              width="32"
+              height="32"
+              fill="currentColor"
+            >
+              <path
+                d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+              />
+            </svg>
+          </div>
+
+          <h3 class="text-center text-white fw-bold mb-1">
+            Registro de Huésped
+          </h3>
+          <p class="text-center text-light small mb-4">
+            Crea tu cuenta para gestionar tus reservaciones
+          </p>
+
+          <form
+            th:action="@{/api/auth/register}"
+            method="post"
+            data-no-spa="true"
+          >
+            <div class="mb-3">
+              <label for="nombre" class="form-label">Nombre completo</label>
+              <input
+                type="text"
+                class="form-control"
+                id="nombre"
+                name="nombre"
+                placeholder="Ej. Arturo García"
+                required
+              />
+            </div>
+
+            <div class="mb-3">
+              <label for="emailReg" class="form-label"
+                >Correo electrónico</label
+              >
+              <input
+                type="email"
+                class="form-control"
+                id="emailReg"
+                name="email"
+                placeholder="correo@ejemplo.com"
+                required
+              />
+            </div>
+
+            <div class="mb-4">
+              <label for="passwordReg" class="form-label">Contraseña</label>
+              <input
+                type="password"
+                class="form-control"
+                id="passwordReg"
+                name="password"
+                placeholder="Mínimo 6 caracteres"
+                required
+                minlength="6"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="btn btn-login-custom w-100 py-3 fw-bold text-uppercase"
+            >
+              Registrarme
+            </button>
+          </form>
+
+          <div
+            class="text-center mt-4 pt-3 border-top border-secondary border-opacity-25"
+          >
+            <span class="text-light small">¿Ya tienes cuenta verificada?</span>
+            <a
+              href="javascript:void(0)"
+              onclick="cambiarTabPublico('login')"
+              class="text-info fw-bold text-decoration-none ms-1"
+            >
+              Inicia sesión aquí
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+    <script th:inline="javascript">
+      function cambiarTabPublico(tabName, pushUrl = true) {
+        document
+          .querySelectorAll(".portal-section")
+          .forEach((sec) => sec.classList.remove("active-section"));
+        document
+          .querySelectorAll(".public-tab-pill")
+          .forEach((btn) => btn.classList.remove("active"));
+
+        const targetSection = document.getElementById("seccion-" + tabName);
+        const targetBtn = document.getElementById("tabBtn-" + tabName);
+
+        if (targetSection) targetSection.classList.add("active-section");
+        if (targetBtn) targetBtn.classList.add("active");
+
+        if (pushUrl) {
+          const urlMap = {
+            inicio: "/inicio",
+            login: "/login",
+            registro: "/registro/cliente",
+          };
+          window.history.pushState(
+            { publicTab: tabName },
+            "",
+            urlMap[tabName] || "/login",
+          );
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      window.addEventListener("popstate", function () {
+        const path = window.location.pathname;
+        if (path.includes("registro")) cambiarTabPublico("registro", false);
+        else if (path.includes("inicio") || path === "/")
+          cambiarTabPublico("inicio", false);
+        else cambiarTabPublico("login", false);
+      });
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const initialTab = /*[[${activeTab}]]*/ "login";
+        const path = window.location.pathname;
+        if (path.includes("registro")) cambiarTabPublico("registro", false);
+        else if (
+          path === "/" ||
+          path.includes("inicio") ||
+          initialTab === "inicio"
+        )
+          cambiarTabPublico("inicio", false);
+        else cambiarTabPublico("login", false);
+      });
+
+      var categoriaPublicaSeleccionada = "TODAS";
+
+      function aplicarFiltroCatPublico(btnElement, categoria) {
+        categoriaPublicaSeleccionada = categoria;
+        document
+          .querySelectorAll(".btn-filtro-cat")
+          .forEach((b) => b.classList.remove("active"));
+        if (btnElement) btnElement.classList.add("active");
+        filtrarTarjetasDisponiblesPublico();
+      }
+
+      function filtrarMenuDisponiblesPorCategoria(nombreCategoria) {
+        const collapseEl = document.getElementById(
+          "menuHabitacionesDisponibles",
+        );
+        if (collapseEl && !collapseEl.classList.contains("show")) {
+          bootstrap.Collapse.getOrCreateInstance(collapseEl).show();
+        }
+        const targetBtn = Array.from(
+          document.querySelectorAll(".btn-filtro-cat"),
+        ).find((b) => b.getAttribute("data-cat") === nombreCategoria);
+        aplicarFiltroCatPublico(targetBtn, nombreCategoria);
+        collapseEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function filtrarTarjetasDisponiblesPublico() {
+        const hotelSel = document.getElementById("filtroHotelPublico")
+          ? document.getElementById("filtroHotelPublico").value
+          : "TODOS";
+
+        document.querySelectorAll(".item-hab-publica").forEach((card) => {
+          const catCard = card.getAttribute("data-categoria") || "";
+          const hotelCard = card.getAttribute("data-hotel") || "";
+
+          const coincideCat =
+            categoriaPublicaSeleccionada === "TODAS" ||
+            catCard.toLowerCase() ===
+              categoriaPublicaSeleccionada.toLowerCase();
+          const coincideHotel =
+            hotelSel === "TODOS" ||
+            hotelCard.toLowerCase() === hotelSel.toLowerCase();
+
+          card.style.display = coincideCat && coincideHotel ? "" : "none";
+        });
+      }
+    </script>
   </body>
 </html>

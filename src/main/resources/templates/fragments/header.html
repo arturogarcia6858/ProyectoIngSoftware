@@ -1,194 +1,558 @@
-<div th:fragment="mi-header">
-  <header class="hotel-banner px-4 py-3 shadow-sm mb-4">
-    <div
-      class="container-fluid d-flex justify-content-between align-items-center"
-    >
-      <!-- Marca HOTEL Estilizada -->
-      <div class="hotel-brand-wrapper">
-        <div class="hotel-brand-title">HOTEL</div>
-        <div class="hotel-brand-subtitle">Sistema de Gestión Hotelera</div>
-      </div>
-
-      <!-- Contenedor derecho: Nombre destacado y Botón de Logout SVG -->
-      <div class="d-flex align-items-center gap-3">
-        <span class="user-badge px-3 py-1 fs-6 fw-bold text-light">
-          👤 <span th:text="${usuario.nombre}">Usuario</span>
-        </span>
-
-        <button
-          type="button"
-          class="btn-logout-custom"
-          data-bs-toggle="modal"
-          data-bs-target="#logoutModal"
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <body>
+    <!-- FRAGMENTO 1: HEADER SUPERIOR GLOBAL -->
+    <div th:fragment="mi-header">
+      <header class="hotel-banner px-4 py-2 shadow-sm">
+        <div
+          class="container-fluid d-flex justify-content-between align-items-center"
         >
-          <!-- Icono SVG de Cerrar Sesión -->
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-            <polyline points="16 17 21 12 16 7"></polyline>
-            <line x1="21" y1="12" x2="9" y2="12"></line>
-          </svg>
-          Cerrar Sesión
-        </button>
-      </div>
-    </div>
-  </header>
+          <div class="d-flex align-items-center gap-3">
+            <div class="brand-emblem">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#ffffff"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M3 21h18" />
+                <path d="M5 21V7l8-4v18" />
+                <path d="M19 21V11l-6-4" />
+                <path d="M9 9v.01" />
+                <path d="M9 12v.01" />
+                <path d="M9 15v.01" />
+                <path d="M9 18v.01" />
+              </svg>
+            </div>
+            <div class="hotel-brand-wrapper">
+              <div class="hotel-brand-title">GRAND AURORA</div>
+              <div class="hotel-brand-subtitle">
+                Luxury Hotel &amp; Suites Management
+              </div>
+            </div>
+          </div>
 
-  <!-- Modal de Confirmación de Cierre de Sesión (Modo Moderno / Alto Contraste) -->
-  <div
-    class="modal fade"
-    id="logoutModal"
-    tabindex="-1"
-    aria-labelledby="logoutModalLabel"
-    aria-hidden="true"
-  >
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content custom-dark-modal">
-        <div class="modal-header border-0 pb-0">
-          <h5 class="modal-title fw-bold text-white" id="logoutModalLabel">
-            Confirmar cierre de sesión
-          </h5>
-          <button
-            type="button"
-            class="btn-close"
-            data-bs-dismiss="modal"
-            aria-label="Close"
-          ></button>
-        </div>
-        <div class="modal-body text-light py-4 fs-6">
-          ¿Estás seguro de que deseas salir del sistema actual?
-        </div>
-        <div class="modal-footer border-0 pt-0">
-          <button
-            type="button"
-            class="btn btn-outline-light btn-sm px-3 fw-semibold"
-            data-bs-dismiss="modal"
-          >
-            Cancelar
-          </button>
+          <div class="d-flex align-items-center gap-3">
+            <div class="user-badge px-3 py-1" th:if="${usuario != null}">
+              <span class="status-dot"></span>
+              <span class="fw-bold text-light small" th:text="${usuario.nombre}"
+                >Usuario</span
+              >
+            </div>
 
-          <form th:action="@{/logout}" method="post" class="d-inline">
             <button
-              type="submit"
-              class="btn btn-danger btn-sm px-3 fw-semibold shadow-sm"
+              type="button"
+              class="btn-logout-custom"
+              data-bs-toggle="modal"
+              data-bs-target="#logoutModal"
             >
-              Sí, salir
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+              <span>Salir</span>
             </button>
-          </form>
+          </div>
+        </div>
+      </header>
+
+      <!-- Modal de Confirmación de Cierre de Sesión -->
+      <div
+        class="modal fade"
+        id="logoutModal"
+        tabindex="-1"
+        aria-labelledby="logoutModalLabel"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content custom-dark-modal">
+            <div class="modal-header border-0 pb-0">
+              <h5 class="modal-title fw-bold text-white" id="logoutModalLabel">
+                Confirmar cierre de sesión
+              </h5>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Close"
+              ></button>
+            </div>
+            <div class="modal-body text-light py-4 fs-6">
+              ¿Deseas finalizar tu sesión actual en el sistema?
+            </div>
+            <div class="modal-footer border-0 pt-0">
+              <button
+                type="button"
+                class="btn btn-outline-light btn-sm px-3 fw-semibold"
+                data-bs-dismiss="modal"
+              >
+                Cancelar
+              </button>
+              <form
+                th:action="@{/logout}"
+                method="post"
+                class="d-inline"
+                data-no-spa="true"
+              >
+                <button
+                  type="submit"
+                  class="btn btn-danger btn-sm px-4 fw-semibold shadow-sm"
+                >
+                  Sí, cerrar sesión
+                </button>
+              </form>
+            </div>
+          </div>
         </div>
       </div>
+
+      <!-- MODAL GLOBAL DE CONFIRMACIÓN DEL SISTEMA (Reemplaza a window.confirm) -->
+      <div
+        class="modal fade"
+        id="systemConfirmModal"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <div
+          class="modal-dialog modal-dialog-centered"
+          style="max-width: 420px"
+        >
+          <div class="modal-content custom-dark-modal p-2">
+            <div class="modal-header border-0 pb-1">
+              <div class="d-flex align-items-center gap-2">
+                <div
+                  style="
+                    width: 36px;
+                    height: 36px;
+                    border-radius: 10px;
+                    background: rgba(239, 68, 68, 0.16);
+                    border: 1px solid rgba(239, 68, 68, 0.4);
+                    color: #f87171;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+                    />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                </div>
+                <h5
+                  class="modal-title fw-bold text-white m-0"
+                  id="sysConfirmTitle"
+                >
+                  Confirmar acción
+                </h5>
+              </div>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+                aria-label="Cerrar"
+              ></button>
+            </div>
+            <div class="modal-body text-light py-3" id="sysConfirmMessage">
+              ¿Estás seguro de realizar esta acción?
+            </div>
+            <div class="modal-footer border-0 pt-1">
+              <button
+                type="button"
+                class="btn btn-outline-secondary btn-sm px-3 fw-semibold"
+                data-bs-dismiss="modal"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                id="sysConfirmAcceptBtn"
+                class="btn btn-danger btn-sm px-4 fw-semibold shadow-sm"
+              >
+                Confirmar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL GLOBAL DE AVISO DEL SISTEMA (Reemplaza a window.alert) -->
+      <div
+        class="modal fade"
+        id="systemAlertModal"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <div
+          class="modal-dialog modal-dialog-centered"
+          style="max-width: 400px"
+        >
+          <div class="modal-content custom-dark-modal p-2">
+            <div class="modal-header border-0 pb-1">
+              <h5 class="modal-title fw-bold text-white m-0">
+                Aviso del Sistema
+              </h5>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="modal"
+              ></button>
+            </div>
+            <div class="modal-body text-light py-3" id="sysAlertMessage"></div>
+            <div class="modal-footer border-0 pt-1">
+              <button
+                type="button"
+                class="btn btn-primary btn-sm px-4"
+                data-bs-dismiss="modal"
+              >
+                Entendido
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <style>
+        .hotel-banner {
+          position: fixed !important;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 72px;
+          z-index: 1030;
+          display: flex;
+          align-items: center;
+          background: rgba(6, 9, 19, 0.92) !important;
+          backdrop-filter: blur(18px);
+          border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+        }
+        .brand-emblem {
+          width: 40px;
+          height: 40px;
+          border-radius: 11px;
+          background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+        }
+        .hotel-brand-title {
+          font-size: 1.15rem;
+          letter-spacing: 2px;
+          color: #ffffff;
+          font-weight: 800;
+          line-height: 1.1;
+        }
+        .hotel-brand-subtitle {
+          font-size: 0.72rem;
+          color: #cbd5e1 !important;
+        }
+        .user-badge {
+          background: rgba(255, 255, 255, 0.06);
+          border-radius: 999px;
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+        }
+        .status-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: #34d399;
+        }
+        .btn-logout-custom {
+          background: rgba(239, 68, 68, 0.14);
+          border: 1px solid rgba(239, 68, 68, 0.35);
+          color: #fca5a5;
+          border-radius: 10px;
+          padding: 0.45rem 0.95rem;
+          font-size: 0.82rem;
+          font-weight: 600;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          transition: all 0.2s ease;
+          cursor: pointer;
+        }
+        .btn-logout-custom:hover {
+          background: rgba(239, 68, 68, 0.28);
+          border-color: #ef4444;
+          color: #ffffff;
+        }
+        .custom-dark-modal {
+          background: #0f172a !important;
+          border: 1px solid rgba(96, 165, 250, 0.3) !important;
+          border-radius: 16px !important;
+          color: #ffffff !important;
+        }
+        .custom-dark-modal .btn-close {
+          filter: invert(1) grayscale(100%) brightness(200%);
+        }
+      </style>
+
+      <!-- Librerías Markdown/Sanitize globales para que el Chat funcione en navegación SPA -->
+      <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
+      <script th:src="@{/js/spa-router.js}" defer></script>
     </div>
-  </div>
 
-  <!-- Estilos CSS Modernos y de Alto Contraste -->
-  <style>
-    /* Banner Superior con Modo Oscuro y Glassmorphism */
-    .hotel-banner {
-      position: fixed !important;
-      top: 0;
-      left: 0;
-      width: 100%;
-      z-index: 1030; /* Por encima de las tablas y tarjetas */
-      background: rgba(
-        15,
-        23,
-        42,
-        0.95
-      ) !important; /* Fondo translúcido con efecto glassmorphism */
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
+    <!-- FRAGMENTO 2: SIDEBAR PERSISTENTE DE RECEPCIONISTA (SOLO VECTORES SVG) -->
+    <aside th:fragment="mi-sidebar">
+      <div class="sidebar-group-label">Operación Principal</div>
+      <a th:href="@{/administracion/index}" class="nav-btn">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        <span>Reservaciones Activas</span>
+      </a>
+      <a th:href="@{/administracion/reservacion}" class="nav-btn">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>Nueva Reservación</span>
+      </a>
+      <a th:href="@{/administracion/asistente/chat}" class="nav-btn">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+          />
+        </svg>
+        <span>Asistente IA Luchito</span>
+      </a>
 
-    /* Marca HOTEL Estilizada */
-    .hotel-brand-wrapper {
-      display: flex;
-      flex-direction: column;
-    }
-    .hotel-brand-title {
-      font-size: 1.4rem;
-      letter-spacing: 2.5px;
-      background: linear-gradient(135deg, #60a5fa 0%, #a855f7 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-weight: 800;
-    }
-    .hotel-brand-subtitle {
-      font-size: 0.75rem;
-      color: #94a3b8 !important;
-      letter-spacing: 0.5px;
-    }
+      <div class="sidebar-group-label mt-2">Catálogos e Inventario</div>
+      <a th:href="@{/administracion/hoteles}" class="nav-btn">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M3 21h18" />
+          <path d="M5 21V7l8-4v18" />
+          <path d="M19 21V11l-6-4" />
+        </svg>
+        <span>Sucursales (Hoteles)</span>
+      </a>
+      <a th:href="@{/administracion/habitaciones}" class="nav-btn">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M2 4v16" />
+          <path d="M2 8h18a2 2 0 0 1 2 2v10" />
+          <path d="M2 17h20" />
+          <path d="M6 8v9" />
+        </svg>
+        <span>Habitaciones Físicas</span>
+      </a>
+      <a th:href="@{/administracion/tipos-habitacion}" class="nav-btn">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"
+          />
+          <line x1="7" y1="7" x2="7.01" y2="7" />
+        </svg>
+        <span>Categorías y Tarifas</span>
+      </a>
 
-    /* Insignia del Usuario */
-    .user-badge {
-      background: rgba(255, 255, 255, 0.06);
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      color: #f8fafc !important;
-    }
+      <div class="sidebar-group-label mt-2">Consultas</div>
+      <a th:href="@{/administracion/habitaciones/disponibles}" class="nav-btn">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        <span>Disponibles Ahora</span>
+      </a>
+      <a
+        th:href="@{/administracion/consultas/habitaciones-por-hotel}"
+        class="nav-btn"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <rect x="3" y="3" width="7" height="7" />
+          <rect x="14" y="3" width="7" height="7" />
+          <rect x="14" y="14" width="7" height="7" />
+          <rect x="3" y="14" width="7" height="7" />
+        </svg>
+        <span>Por Hotel y Categoría</span>
+      </a>
+      <a
+        th:href="@{/administracion/consultas/habitaciones-disponibles-piso}"
+        class="nav-btn"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polygon points="12 2 2 7 12 12 22 7 12 2" />
+          <polyline points="2 17 12 22 22 17" />
+          <polyline points="2 12 12 17 22 12" />
+        </svg>
+        <span>Disponibilidad por Piso</span>
+      </a>
+      <a th:href="@{/administracion/consultas/precio-rango}" class="nav-btn">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="12" y1="1" x2="12" y2="23" />
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+        </svg>
+        <span>Rango de Precios</span>
+      </a>
+      <a th:href="@{/administracion/consultas/mantenimiento}" class="nav-btn">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"
+          />
+        </svg>
+        <span>En Mantenimiento</span>
+      </a>
+      <a th:href="@{/administracion/consultas/hoteles-conteo}" class="nav-btn">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="18" y1="20" x2="18" y2="10" />
+          <line x1="12" y1="20" x2="12" y2="4" />
+          <line x1="6" y1="20" x2="6" y2="14" />
+        </svg>
+        <span>Conteo por Sucursal</span>
+      </a>
+    </aside>
 
-    /* Botón de Cerrar Sesión con SVG */
-    .btn-logout-custom {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #fca5a5;
-      border-radius: 10px;
-      padding: 0.5rem 1rem;
-      font-size: 0.85rem;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      transition: all 0.3s ease;
-      cursor: pointer;
-    }
-    .btn-logout-custom:hover {
-      background: rgba(239, 68, 68, 0.25);
-      border-color: #ef4444;
-      color: #ffffff;
-      box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
-      transform: translateY(-1px);
-    }
-
-    /* Modal Ultra Moderno con Alto Contraste */
-    .custom-dark-modal {
-      background: linear-gradient(145deg, #0f172a 0%, #1e1b4b 100%) !important;
-      border: 1px solid rgba(96, 165, 250, 0.3) !important;
-      border-radius: 16px !important;
-      box-shadow:
-        0 20px 40px rgba(0, 0, 0, 0.7),
-        0 0 20px rgba(96, 165, 250, 0.15) !important;
-      color: #ffffff !important;
-    }
-
-    .custom-dark-modal .modal-body {
-      color: #e2e8f0 !important; /* Texto brillante y legible */
-      font-size: 1rem;
-    }
-
-    .custom-dark-modal .btn-close {
-      filter: invert(1) grayscale(100%) brightness(200%);
-      opacity: 0.8;
-    }
-    .custom-dark-modal .btn-close:hover {
-      opacity: 1;
-    }
-    .app-body,
-    .container,
-    .main-card {
-      margin-top: 90px; /* Espacio de respiro para compensar la altura del banner fijo */
-    }
-  </style>
-</div>
+    <!-- FRAGMENTO 3: SIDEBAR PERSISTENTE DE CLIENTE (SOLO VECTORES SVG) -->
+    <aside th:fragment="mi-sidebar-cliente">
+      <div class="sidebar-group-label">Mi Estancia</div>
+      <a th:href="@{/cliente/index}" class="nav-btn">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        <span>Mis Reservaciones</span>
+      </a>
+      <a th:href="@{/cliente/reservacion/nueva}" class="nav-btn">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span>Nueva Reservación</span>
+      </a>
+      <a th:href="@{/cliente/asistente/chat}" class="nav-btn">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
+          />
+        </svg>
+        <span>Concierge IA Luchito</span>
+      </a>
+    </aside>
+  </body>
+</html>

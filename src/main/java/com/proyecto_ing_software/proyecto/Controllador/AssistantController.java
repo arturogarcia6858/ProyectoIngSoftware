@@ -9,7 +9,6 @@ import java.util.Map;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.Authentication;
@@ -69,19 +68,11 @@ public class AssistantController {
     public ResponseEntity<String> chatConAsistente(@RequestBody ChatRequest request, Authentication authentication) {
         String conversationId = request.chatId() != null ? request.chatId() : "default-chat";
 
-        if (authentication != null) {
-            String email = authentication.getName();
-            Usuario usuario = usuarioRepository.findByEmail(email).orElse(null);
-            if (usuario != null && !conversacionUsuarioRepository.existsById(conversationId)) {
-                String titulo = request.prompt().length() > 30
-                        ? request.prompt().substring(0, 30) + "..."
-                        : request.prompt();
-                conversacionUsuarioRepository.save(new ConversacionUsuario(conversationId, usuario, titulo));
-            }
-        }
+        StringBuilder contextoUsuario = construirContexto(authentication, conversationId, request.prompt());
 
         String respuesta = clientResolver.resolve(request.model())
                 .prompt()
+                .system(contextoUsuario.toString())
                 .user(request.prompt())
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
                 .call()
@@ -90,21 +81,51 @@ public class AssistantController {
         return ResponseEntity.ok(respuesta);
     }
 
-    @PostMapping(value = "/chat/stream", produces = MediaType.TEXT_PLAIN_VALUE)
+    @PostMapping(value = "/chat/stream", produces = "text/plain;charset=UTF-8")
     public Flux<String> streamConAsistente(@RequestBody ChatRequest request, Authentication authentication) {
-
         String conversationId = request.chatId() != null ? request.chatId() : "default-chat";
-        System.out.println("Modelo: " + request.model());
+        StringBuilder contextoUsuario = construirContexto(authentication, conversationId, request.prompt());
 
-        // 1. Obtener la identidad y reservaciones del usuario autenticado
+        return clientResolver.resolve(request.model())
+                .prompt()
+                .system(contextoUsuario.toString())
+                .user(request.prompt())
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
+                .stream()
+                .content()
+                .onErrorResume(ex -> {
+                    ex.printStackTrace();
+                    // Fallback síncrono si el stream de Ollama/Gemini se corta por chunking
+                    try {
+                        String syncResponse = clientResolver.resolve(request.model())
+                                .prompt()
+                                .system(contextoUsuario.toString())
+                                .user(request.prompt())
+                                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
+                                .call()
+                                .content();
+                        return Flux
+                                .just(syncResponse != null ? syncResponse : "No se pudo obtener respuesta del modelo.");
+                    } catch (Exception innerEx) {
+                        innerEx.printStackTrace();
+                        return Flux.just("Error al comunicar con el modelo de IA (" + request.model()
+                                + "). Verifica que el servicio esté activo.");
+                    }
+                });
+    }
+
+    private StringBuilder construirContexto(Authentication authentication, String conversationId, String promptText) {
+        StringBuilder contextoUsuario = new StringBuilder();
+        if (authentication == null) {
+            return contextoUsuario;
+        }
+
         String email = authentication.getName();
         Usuario usuario = usuarioRepository.findByEmail(email).orElse(null);
         List<Reservacion> reservaciones = reservacionRepository.findByUsuarioEmail(email);
 
-        // 2. Guardar o actualizar el título con el primer mensaje real del usuario y su
-        // fecha/hora
         if (usuario != null) {
-            String tituloMensaje = request.prompt().trim();
+            String tituloMensaje = promptText != null ? promptText.trim() : "Nueva Conversación";
             if (tituloMensaje.length() > 32) {
                 tituloMensaje = tituloMensaje.substring(0, 32) + "...";
             }
@@ -115,26 +136,19 @@ public class AssistantController {
                 conversacionUsuarioRepository.save(conv);
             } else if (conv.getTitulo() == null || conv.getTitulo().startsWith("Chat (")
                     || conv.getTitulo().equals("Nueva Conversación")) {
-                // Si se había creado antes con "Chat (2f6d...)", lo actualizamos con el primer
-                // mensaje
                 conv.setTitulo(tituloMensaje);
                 if (conv.getFechaCreacion() == null) {
                     conv.setFechaCreacion(LocalDateTime.now());
                 }
                 conversacionUsuarioRepository.save(conv);
             }
-        }
 
-        // 3. Construir el contexto del sistema para que la IA reconozca al cliente y su
-        // ID
-        StringBuilder contextoUsuario = new StringBuilder();
-        if (usuario != null) {
             contextoUsuario.append(String.format(
-                    "Estás atendiendo al cliente '%s' (id_usuario: %d, correo: %s). " +
+                    "Estás atendiendo al usuario '%s' (id_usuario: %d, correo: %s). " +
                             "Si solicita crear una reservación, usa automáticamente su id_usuario (%d), nombre y correo. ",
                     usuario.getNombre(), usuario.getIdUsuario(), usuario.getEmail(), usuario.getIdUsuario()));
 
-            if (reservaciones.isEmpty()) {
+            if (reservaciones == null || reservaciones.isEmpty()) {
                 contextoUsuario.append("Actualmente no tiene reservaciones registradas.");
             } else {
                 contextoUsuario.append("Sus reservaciones activas son: ");
@@ -144,20 +158,9 @@ public class AssistantController {
                 }
             }
         }
-
-        // 4. Pasamos el contexto por .system() y el mensaje limpio por .user()
-        // Así spring_ai_chat_memory solo guarda el texto limpio del usuario
-        return clientResolver.resolve(request.model())
-                .prompt()
-                .system(contextoUsuario.toString())
-                .user(request.prompt())
-                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
-                .stream()
-                .content();
+        return contextoUsuario;
     }
 
-    // 5. Devuelve SOLO los conversation_id que pertenecen al usuario autenticado
-    // 5. Devuelve el ID, el título (primer mensaje) y la fecha/hora formateada
     @GetMapping("/chat/conversations")
     @ResponseBody
     public List<ConversacionDTO> listarConversaciones(Authentication authentication) {
@@ -176,8 +179,6 @@ public class AssistantController {
                 .toList();
     }
 
-    // 6. Devuelve los mensajes verificando primero que el chat pertenezca al
-    // usuario en sesión
     @GetMapping("/chat/messages/{chatId}")
     @ResponseBody
     public ResponseEntity<List<Map<String, Object>>> obtenerMensajesPorChat(
@@ -190,16 +191,20 @@ public class AssistantController {
 
         String email = authentication.getName();
 
-        // Validar que el usuario sea dueño de esta conversación
         if (!conversacionUsuarioRepository.existsByConversationIdAndUsuarioEmail(chatId, email)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Collections.emptyList());
+            return ResponseEntity.ok(Collections.emptyList());
         }
 
-        String sql = "SELECT content, type FROM spring_ai_chat_memory WHERE conversation_id = ? ORDER BY sequence_id ASC, timestamp ASC";
-        List<Map<String, Object>> mensajes = jdbcTemplate.queryForList(sql, chatId);
+        List<Map<String, Object>> mensajes;
+        try {
+            String sql = "SELECT content, type FROM spring_ai_chat_memory WHERE conversation_id = ? ORDER BY timestamp ASC";
+            mensajes = jdbcTemplate.queryForList(sql, chatId);
+        } catch (Exception e) {
+            // Fallback por si la tabla no tiene columna timestamp o sequence_id
+            String sqlFallback = "SELECT content, type FROM spring_ai_chat_memory WHERE conversation_id = ?";
+            mensajes = jdbcTemplate.queryForList(sqlFallback, chatId);
+        }
 
-        // Limpiar cualquier mensaje antiguo que haya guardado "[Contexto del sistema:
-        // ...]" en el texto
         for (Map<String, Object> msg : mensajes) {
             String content = (String) msg.get("content");
             if (content != null && content.startsWith("[Contexto del sistema:")) {
@@ -213,7 +218,6 @@ public class AssistantController {
         return ResponseEntity.ok(mensajes);
     }
 
-    // 7. Eliminar una conversación y sus mensajes asociados
     @PostMapping("/chat/conversations/{chatId}")
     public ResponseEntity<?> eliminarConversacion(@PathVariable String chatId, Authentication authentication) {
         if (authentication == null) {
@@ -221,15 +225,11 @@ public class AssistantController {
         }
         String email = authentication.getName();
 
-        // Validar que el chat pertenezca al usuario antes de borrarlo
         if (!conversacionUsuarioRepository.existsByConversationIdAndUsuarioEmail(chatId, email)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
-        // 1. Borrar los mensajes de la tabla interna de Spring AI
         jdbcTemplate.update("DELETE FROM spring_ai_chat_memory WHERE conversation_id = ?", chatId);
-
-        // 2. Borrar el registro de la relación con el usuario
         conversacionUsuarioRepository.deleteById(chatId);
 
         return ResponseEntity.ok().build();

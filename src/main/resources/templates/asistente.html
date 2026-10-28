@@ -3,14 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HOTEL - Asistente Virtual Inteligente</title>
+    <title>Asistente IA Recepción - Grand Aurora Hotels</title>
 
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
 
-    <!-- Librería para convertir Markdown a HTML -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <!-- Librería de seguridad para limpiar el HTML generado -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
   </head>
   <body>
@@ -18,8 +16,13 @@
       <div th:replace="~{fragments/header :: mi-header}"></div>
 
       <div class="app-body">
-        <!-- Panel Lateral (Sidebar de Historial de Chats) -->
-        <aside class="chat-sidebar d-flex flex-column p-3">
+        <aside class="chat-sidebar p-3">
+          <a
+            th:href="@{/administracion/index}"
+            class="btn btn-outline-secondary btn-sm w-100 mb-2"
+          >
+            ← Volver al Panel Principal
+          </a>
           <button
             class="btn-nuevo-chat w-100 fw-semibold mb-3"
             onclick="crearNuevoChat()"
@@ -32,25 +35,27 @@
           <div
             id="chatList"
             class="flex-grow-1 overflow-auto d-flex flex-column gap-1 pe-1"
-          >
-            <!-- Los chats del usuario se cargarán dinámicamente aquí -->
-          </div>
+          ></div>
         </aside>
 
-        <!-- Área Principal -->
         <main>
           <div class="main-card">
-            <!-- Encabezado interno -->
             <div
               class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3"
             >
-              <a
-                th:href="@{/administracion/index}"
-                class="btn btn-outline-secondary btn-sm"
-                >← Regresar</a
-              >
+              <div class="d-flex align-items-center gap-2">
+                <span class="fs-4">🤖</span>
+                <div>
+                  <h5 class="fw-bold m-0 text-white">
+                    Copiloto IA de Recepción (Luchito)
+                  </h5>
+                  <small class="text-secondary"
+                    >Asistente ejecutivo para consultas de inventario y
+                    reservaciones</small
+                  >
+                </div>
+              </div>
 
-              <!-- Selector de Modelo (Gemini u Ollama) -->
               <div class="d-flex align-items-center gap-2">
                 <label
                   for="modelSelect"
@@ -61,30 +66,29 @@
                   id="modelSelect"
                   class="form-select form-select-sm w-auto"
                 >
-                  <option value="ollama">Ollama</option>
-                  <option value="geminiClient">Gemini</option>
+                  <option value="ollama">Ollama (Local)</option>
+                  <option value="geminiClient">Google Gemini</option>
                 </select>
               </div>
             </div>
 
-            <!-- Contenedor del historial del chat -->
             <div id="chatContainer">
               <div class="text-center text-muted my-auto py-5">
-                <p class="mb-1 fw-semibold">
-                  ¡Bienvenido al Asistente de la cadena hotelera!
+                <p class="mb-1 fw-semibold text-white">
+                  ¡Bienvenido al Copiloto IA de la cadena hotelera!
                 </p>
                 <small
-                  >Escribe abajo para iniciar una consulta o reservación.</small
+                  >Escribe abajo para iniciar una consulta operativa o
+                  reservación.</small
                 >
               </div>
             </div>
 
-            <!-- Barra de entrada de texto -->
             <div class="chat-input-wrapper shadow-sm">
               <textarea
                 id="promptInput"
                 class="chat-input-field"
-                placeholder="Pregúntame algo relacionado a los hoteles, habitaciones..."
+                placeholder="Pregúntame algo relacionado a los hoteles, habitaciones, huéspedes..."
                 rows="1"
                 autocomplete="off"
               ></textarea>
@@ -116,21 +120,16 @@
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
     <script>
-      let currentChatId = null;
-      const promptInput = document.getElementById("promptInput");
+      var currentChatId = null;
+      var promptInput = document.getElementById("promptInput");
 
-      // Inicializar la vista cargando el historial del usuario logueado
-      document.addEventListener("DOMContentLoaded", async () => {
-        await cargarHistorialDeChats();
-      });
+      cargarHistorialDeChats();
 
-      // Auto-ajustar altura del textarea al escribir
       promptInput.addEventListener("input", function () {
         this.style.height = "auto";
         this.style.height = this.scrollHeight + "px";
       });
 
-      // Enviar con Enter (y permitir Shift + Enter para salto de línea)
       promptInput.addEventListener("keydown", function (event) {
         if (event.key === "Enter" && !event.shiftKey) {
           event.preventDefault();
@@ -139,7 +138,6 @@
         }
       });
 
-      // Generador de UUID v4
       function generarUUID() {
         return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(
           /[xy]/g,
@@ -151,18 +149,11 @@
         );
       }
 
-      // Formateador de fecha y hora local para chats nuevos
       function obtenerFechaHoraActual() {
         const ahora = new Date();
-        const dia = String(ahora.getDate()).padStart(2, "0");
-        const mes = String(ahora.getMonth() + 1).padStart(2, "0");
-        const anio = ahora.getFullYear();
-        const horas = String(ahora.getHours()).padStart(2, "0");
-        const minutos = String(ahora.getMinutes()).padStart(2, "0");
-        return `${dia}/${mes}/${anio} ${horas}:${minutos}`;
+        return `${String(ahora.getDate()).padStart(2, "0")}/${String(ahora.getMonth() + 1).padStart(2, "0")}/${ahora.getFullYear()} ${String(ahora.getHours()).padStart(2, "0")}:${String(ahora.getMinutes()).padStart(2, "0")}`;
       }
 
-      // Función de seguridad contra XSS
       function escapeHtml(text) {
         const map = {
           "&": "&amp;",
@@ -174,12 +165,11 @@
         return text.replace(/[&<>"']/g, (m) => map[m]);
       }
 
-      // Crear un nuevo chat limpio
       function crearNuevoChat() {
         currentChatId = generarUUID();
         document.getElementById("chatContainer").innerHTML = `
           <div class="text-center text-muted my-auto py-5">
-            <p class="mb-1 fw-semibold">¡Nuevo chat iniciado!</p>
+            <p class="mb-1 fw-semibold text-white">¡Nuevo chat iniciado!</p>
             <small>¿En qué te puedo ayudar hoy?</small>
           </div>
         `;
@@ -191,7 +181,6 @@
         );
       }
 
-      // Agregar botón de chat a la barra lateral con título, fecha/hora y botón de eliminar
       function agregarChatALaLista(
         chatId,
         titulo,
@@ -199,7 +188,6 @@
         ponerAlInicio = false,
       ) {
         const chatList = document.getElementById("chatList");
-
         const existente = document.getElementById(`chat-btn-${chatId}`);
         if (existente) {
           document
@@ -218,74 +206,54 @@
         chatItem.className =
           "chat-history-item active text-start d-flex flex-column align-items-start position-relative";
         chatItem.innerHTML = `
-  <div class="d-flex justify-content-between align-items-center w-100 pe-1">
-    <div class="text-truncate fw-semibold pe-2" style="max-width: 82%;">
-      <span class="chat-title-text">${escapeHtml(titulo)}</span>
-    </div>
-    <button class="delete-icon-btn" title="Eliminar chat" onclick="event.stopPropagation(); eliminarChat('${chatId}')" style="background: transparent; border: none !important; outline: none !important; box-shadow: none !important;">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="3 6 5 6 21 6"></polyline>
-        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-        <line x1="10" y1="11" x2="10" y2="17"></line>
-        <line x1="14" y1="11" x2="14" y2="17"></line>
-      </svg>
-    </button>
-  </div>
-  <small class="text-secondary ms-1 chat-date-text" style="font-size: 0.72rem;">${escapeHtml(fechaHora)}</small>
-`;
+          <div class="d-flex justify-content-between align-items-center w-100 pe-1">
+            <div class="text-truncate fw-semibold pe-2" style="max-width: 82%;">
+              <span class="chat-title-text">${escapeHtml(titulo)}</span>
+            </div>
+            <button class="delete-icon-btn" title="Eliminar chat" onclick="event.stopPropagation(); eliminarChat('${chatId}')">
+              🗑️
+            </button>
+          </div>
+          <small class="text-secondary ms-1 chat-date-text" style="font-size: 0.72rem;">${escapeHtml(fechaHora)}</small>
+        `;
         chatItem.onclick = () => seleccionarChat(chatId);
 
-        if (ponerAlInicio) {
-          chatList.prepend(chatItem);
-        } else {
-          chatList.appendChild(chatItem);
-        }
+        if (ponerAlInicio) chatList.prepend(chatItem);
+        else chatList.appendChild(chatItem);
       }
 
-      // Función para eliminar un chat
       async function eliminarChat(chatId) {
-        if (!confirm("¿Estás seguro de que deseas eliminar esta conversación?"))
-          return;
-
+        const confirmado = await window.confirmarSistema(
+          "¿Estás seguro de que deseas eliminar esta conversación?",
+          "Eliminar conversación",
+        );
+        if (!confirmado) return;
         try {
           const response = await fetch(
             `/api/hoteles/chat/conversations/${chatId}`,
-            {
-              method: "POST",
-            },
+            { method: "POST" },
           );
-
           if (!response.ok) throw new Error("No se pudo eliminar el chat");
-
-          // Remover el elemento del DOM
           const elementoChat = document.getElementById(`chat-btn-${chatId}`);
           if (elementoChat) elementoChat.remove();
 
-          // Si el chat eliminado era el que tenías abierto en pantalla
           if (currentChatId === chatId) {
-            const chatList = document.getElementById("chatList");
-            const remainingChats =
-              chatList.querySelectorAll(".chat-history-item");
-
+            const remainingChats = document
+              .getElementById("chatList")
+              .querySelectorAll(".chat-history-item");
             if (remainingChats.length > 0) {
-              // Abrir automáticamente el primer chat disponible en la lista
-              const siguienteChatId = remainingChats[0].id.replace(
-                "chat-btn-",
-                "",
+              await seleccionarChat(
+                remainingChats[0].id.replace("chat-btn-", ""),
               );
-              await seleccionarChat(siguienteChatId);
             } else {
-              // Si ya no quedan chats, abrir uno nuevo en blanco
               crearNuevoChat();
             }
           }
         } catch (error) {
           console.error("Error al eliminar:", error);
-          alert("Ocurrió un error al intentar eliminar la conversación.");
         }
       }
 
-      // Cargar la lista de conversaciones del usuario desde el servidor
       async function cargarHistorialDeChats() {
         try {
           const response = await fetch("/api/hoteles/chat/conversations");
@@ -293,39 +261,29 @@
             crearNuevoChat();
             return;
           }
-
           const conversaciones = await response.json();
           const chatList = document.getElementById("chatList");
           chatList.innerHTML = "";
-
           if (!conversaciones || conversaciones.length === 0) {
             crearNuevoChat();
             return;
           }
-
-          conversaciones.forEach((conv) => {
+          conversaciones.forEach((conv) =>
             agregarChatALaLista(
               conv.conversationId,
               conv.titulo,
               conv.fechaHora,
               false,
-            );
-          });
-
-          // Seleccionar automáticamente el chat más reciente
-          if (conversaciones.length > 0) {
-            await seleccionarChat(conversaciones[0].conversationId);
-          }
+            ),
+          );
+          await seleccionarChat(conversaciones[0].conversationId);
         } catch (error) {
-          console.error("Error al cargar el historial de chats:", error);
           crearNuevoChat();
         }
       }
 
-      // Seleccionar un chat existente y pintar sus mensajes
       async function seleccionarChat(chatId) {
         currentChatId = chatId;
-
         document
           .querySelectorAll(".chat-history-item")
           .forEach((el) => el.classList.remove("active"));
@@ -337,16 +295,12 @@
 
         try {
           const response = await fetch(`/api/hoteles/chat/messages/${chatId}`);
-          if (!response.ok) throw new Error("Error al cargar mensajes");
-
           const mensajes = await response.json();
           chatContainer.innerHTML = "";
-
           if (mensajes.length === 0) {
             chatContainer.innerHTML = `<div class="text-center text-muted my-auto py-5"><small>Escribe un mensaje para comenzar esta conversación.</small></div>`;
             return;
           }
-
           mensajes.forEach((msg) => {
             if (msg.type === "USER") {
               const userDiv = document.createElement("div");
@@ -354,25 +308,22 @@
               userDiv.innerHTML = `<strong>Tú:</strong><br>${escapeHtml(msg.content)}`;
               chatContainer.appendChild(userDiv);
             } else if (msg.type === "ASSISTANT") {
-              const rawHtml = marked.parse(msg.content || "");
-              const sanitizedHtml = DOMPurify.sanitize(rawHtml);
-
+              const sanitizedHtml = DOMPurify.sanitize(
+                marked.parse(msg.content || ""),
+              );
               const assistantDiv = document.createElement("div");
               assistantDiv.className =
                 "message-bubble assistant-message shadow-sm markdown-content";
-              assistantDiv.innerHTML = `<strong>Asistente:</strong><br><div class="texto-respuesta">${sanitizedHtml}</div>`;
+              assistantDiv.innerHTML = `<strong>Luchito IA:</strong><br><div class="texto-respuesta">${sanitizedHtml}</div>`;
               chatContainer.appendChild(assistantDiv);
             }
           });
-
           chatContainer.scrollTop = chatContainer.scrollHeight;
         } catch (error) {
-          console.error("Error al obtener los mensajes:", error);
-          chatContainer.innerHTML = `<div class="text-center text-danger my-auto py-5"><small>Error al cargar el historial de la conversación.</small></div>`;
+          chatContainer.innerHTML = `<div class="text-center text-danger my-auto py-5"><small>Error al cargar el historial.</small></div>`;
         }
       }
 
-      // Enviar mensaje en streaming
       async function enviarMensajeStream() {
         const inputField = document.getElementById("promptInput");
         const modelSelect = document.getElementById("modelSelect");
@@ -380,48 +331,36 @@
         const sendBtn = document.getElementById("sendBtn");
 
         const promptText = inputField.value.trim();
-        const selectedModel = modelSelect.value;
-
         if (!promptText) return;
+        if (!currentChatId) crearNuevoChat();
 
-        if (!currentChatId) {
-          crearNuevoChat();
-        }
-
-        // Actualizar el título en la barra lateral en tiempo real si es el primer mensaje
         const btnActual = document.getElementById(`chat-btn-${currentChatId}`);
         if (btnActual) {
           const spanTitulo = btnActual.querySelector(".chat-title-text");
           if (spanTitulo && spanTitulo.innerText === "Nueva Conversación") {
-            const nuevoTitulo =
+            spanTitulo.innerText =
               promptText.length > 32
                 ? promptText.substring(0, 32) + "..."
                 : promptText;
-            spanTitulo.innerText = nuevoTitulo;
           }
         }
 
-        // Limpiar mensaje de bienvenida inicial si existe
-        if (chatContainer.querySelector(".text-center")) {
+        if (chatContainer.querySelector(".text-center"))
           chatContainer.innerHTML = "";
-        }
 
         sendBtn.disabled = true;
         inputField.value = "";
 
-        // 1. Pintar burbuja del usuario
         const userDiv = document.createElement("div");
         userDiv.className = "message-bubble user-message shadow-sm";
         userDiv.innerHTML = `<strong>Tú:</strong><br>${escapeHtml(promptText)}`;
         chatContainer.appendChild(userDiv);
 
-        // 2. Pintar burbuja de espera del asistente
         const assistantDiv = document.createElement("div");
         assistantDiv.className =
           "message-bubble assistant-message shadow-sm markdown-content";
-        assistantDiv.innerHTML = `<strong>Asistente:</strong><br><span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span><em>Espere un momento...</em>`;
+        assistantDiv.innerHTML = `<strong>Luchito IA:</strong><br><span class="spinner-border spinner-border-sm text-info me-2"></span><em>Procesando...</em>`;
         chatContainer.appendChild(assistantDiv);
-
         chatContainer.scrollTop = chatContainer.scrollHeight;
 
         try {
@@ -430,18 +369,14 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               prompt: promptText,
-              model: selectedModel,
+              model: modelSelect.value,
               chatId: currentChatId,
             }),
           });
 
-          if (!response.ok)
-            throw new Error("Error en la comunicación con el servidor.");
-
-          assistantDiv.innerHTML = `<strong>Asistente:</strong><br><div class="texto-respuesta"></div>`;
+          assistantDiv.innerHTML = `<strong>Luchito IA:</strong><br><div class="texto-respuesta"></div>`;
           const divTextoRespuesta =
             assistantDiv.querySelector(".texto-respuesta");
-
           const reader = response.body.getReader();
           const decoder = new TextDecoder();
           let accumulatedMarkdown = "";
@@ -449,18 +384,14 @@
           while (true) {
             const { value, done } = await reader.read();
             if (done) break;
-
-            const chunk = decoder.decode(value, { stream: true });
-            accumulatedMarkdown += chunk;
-
-            const rawHtml = marked.parse(accumulatedMarkdown);
-            divTextoRespuesta.innerHTML = DOMPurify.sanitize(rawHtml);
-
+            accumulatedMarkdown += decoder.decode(value, { stream: true });
+            divTextoRespuesta.innerHTML = DOMPurify.sanitize(
+              marked.parse(accumulatedMarkdown),
+            );
             chatContainer.scrollTop = chatContainer.scrollHeight;
           }
         } catch (error) {
-          assistantDiv.innerHTML = `<strong>Asistente:</strong><br><span class="text-danger">Ocurrió un error al procesar tu solicitud.</span>`;
-          console.error(error);
+          assistantDiv.innerHTML = `<strong>Luchito IA:</strong><br><span class="text-danger">Ocurrió un error al procesar tu solicitud.</span>`;
         } finally {
           sendBtn.disabled = false;
           inputField.focus();

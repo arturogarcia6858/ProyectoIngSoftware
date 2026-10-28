@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mi Reservación - Grand Aurora Hotels</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
+  </head>
+  <body>
+    <div class="full-page-container">
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
+      <div class="app-body">
+        <!-- Sidebar Persistente del Cliente -->
+        <aside>
+          <div class="sidebar-group-label">Mi Estancia</div>
+          <a th:href="@{/cliente/index}" class="nav-btn">
+            <span class="nav-icon">🛎️</span>
+            <span>Mis Reservaciones</span>
+          </a>
+          <a th:href="@{/cliente/reservacion/nueva}" class="nav-btn active">
+            <span class="nav-icon">✨</span>
+            <span>Nueva Reservación</span>
+          </a>
+          <a th:href="@{/cliente/asistente/chat}" class="nav-btn">
+            <span class="nav-icon">🤖</span>
+            <span>Concierge IA Luchito</span>
+          </a>
+        </aside>
+
+        <main>
+          <form
+            class="main-card"
+            id="clienteReservationForm"
+            th:action="@{/cliente/reservacion/guardar}"
+            th:object="${reservationForm}"
+            method="post"
+          >
+            <input type="hidden" th:field="*{folio}" id="folioInput" />
+            <input type="hidden" th:field="*{tarifaNoche}" id="hiddenTarifa" />
+            <input type="hidden" th:field="*{total}" id="hiddenTotal" />
+            <input type="hidden" th:field="*{pendiente}" id="hiddenPendiente" />
+            <input
+              type="hidden"
+              th:field="*{estatusPago}"
+              id="hiddenEstatusPago"
+            />
+
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 border-bottom border-secondary border-opacity-25 pb-3"
+            >
+              <div class="d-flex align-items-center gap-3">
+                <a
+                  th:href="@{/cliente/index}"
+                  class="btn btn-outline-secondary btn-sm"
+                  >← Mis Reservaciones</a
+                >
+                <div>
+                  <span
+                    class="text-info small fw-bold text-uppercase"
+                    th:text="${modoEdicion ? 'Modificar Estancia' : 'Reserva en Línea'}"
+                    >Reserva</span
+                  >
+                  <h3
+                    class="fw-bold m-0 text-white"
+                    th:text="${modoEdicion ? 'Editar Reservación ' + reservationForm.folio : 'Nueva Reservación de Huésped'}"
+                  >
+                    Reservación
+                  </h3>
+                </div>
+              </div>
+              <span
+                class="badge bg-success-subtle px-3 py-2"
+                id="displayFolioBadge"
+                th:text="${reservationForm.folio != null ? reservationForm.folio : 'Generando Folio...'}"
+                >FOLIO</span
+              >
+            </div>
+
+            <!-- Paso 1: Selección de Sucursal -->
+            <div class="row mb-4">
+              <div class="col-12 col-md-6">
+                <label class="form-label text-info fw-bold"
+                  >1. Selecciona la Sucursal Grand Aurora *</label
+                >
+                <select
+                  class="form-select"
+                  th:field="*{idHotel}"
+                  id="hotelSelect"
+                  required
+                >
+                  <option value="">
+                    -- Elige un hotel de nuestra colección --
+                  </option>
+                  <option
+                    th:each="h : ${hoteles}"
+                    th:value="${h.id}"
+                    th:text="${h.name + ' (' + h.ciudad + ')'}"
+                  ></option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+              <!-- Tus Datos de Huésped -->
+              <div class="col-12 col-lg-4">
+                <div class="panel-card">
+                  <h3>👤 Datos del Huésped</h3>
+                  <div class="field-col">
+                    <label>Nombre Titular *</label>
+                    <input
+                      type="text"
+                      class="form-control campo-bloqueable"
+                      th:field="*{nombreHuesped}"
+                      required
+                    />
+                  </div>
+                  <div class="field-col">
+                    <label>Teléfono de Contacto *</label>
+                    <input
+                      type="text"
+                      class="form-control campo-bloqueable"
+                      th:field="*{telefonoHuesped}"
+                      maxlength="10"
+                      placeholder="10 dígitos"
+                      required
+                    />
+                  </div>
+                  <div class="field-col">
+                    <label>Correo Electrónico *</label>
+                    <input
+                      type="email"
+                      class="form-control"
+                      th:field="*{correoHuesped}"
+                      readonly
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Fechas de Estancia -->
+              <div class="col-12 col-lg-4">
+                <div class="panel-card">
+                  <h3>📅 Fechas y Huéspedes</h3>
+                  <div class="row g-2">
+                    <div class="col-6 field-col">
+                      <label>Check-in (Llegada) *</label>
+                      <input
+                        type="date"
+                        class="form-control campo-bloqueable"
+                        name="fechaLlegada"
+                        th:value="${reservationForm.fechaLlegada != null ? #temporals.format(reservationForm.fechaLlegada, 'yyyy-MM-dd') : ''}"
+                        id="arrivalDate"
+                        required
+                      />
+                    </div>
+                    <div class="col-6 field-col">
+                      <label>Check-out (Salida) *</label>
+                      <input
+                        type="date"
+                        class="form-control campo-bloqueable"
+                        name="fechaSalida"
+                        th:value="${reservationForm.fechaSalida != null ? #temporals.format(reservationForm.fechaSalida, 'yyyy-MM-dd') : ''}"
+                        id="departureDate"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div class="field-col">
+                    <label>Total de Noches</label>
+                    <input
+                      type="number"
+                      class="form-control"
+                      th:field="*{noches}"
+                      id="nights"
+                      min="1"
+                      readonly
+                    />
+                  </div>
+                  <div class="row g-2">
+                    <div class="col-6 field-col">
+                      <label>Adultos *</label>
+                      <input
+                        type="number"
+                        class="form-control campo-bloqueable"
+                        th:field="*{adultos}"
+                        min="1"
+                        required
+                      />
+                    </div>
+                    <div class="col-6 field-col">
+                      <label>Niños</label>
+                      <input
+                        type="number"
+                        class="form-control campo-bloqueable"
+                        th:field="*{ninos}"
+                        min="0"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Habitación y Resumen -->
+              <div class="col-12 col-lg-4">
+                <div class="panel-card">
+                  <h3>🛏️ Selección de Suite y Total</h3>
+                  <div class="field-col">
+                    <label>Categoría de Habitación *</label>
+                    <select
+                      class="form-select campo-bloqueable"
+                      id="roomType"
+                      th:field="*{idTipoHabitacion}"
+                      required
+                    >
+                      <option value="">Selecciona categoría...</option>
+                      <option
+                        th:each="t : ${listaTipos}"
+                        th:value="${t.id_tipo}"
+                        th:text="${t.nombre + ' ($' + t.precioBase + '/noche)'}"
+                        th:data-descripcion="${t.descripcion}"
+                        th:data-precio="${t.precioBase}"
+                      ></option>
+                    </select>
+                  </div>
+                  <div class="field-col">
+                    <label>Habitación Asignada *</label>
+                    <select
+                      class="form-select campo-bloqueable"
+                      th:field="*{habitacion}"
+                      id="roomNumber"
+                      th:attr="data-current-room=*{habitacion}"
+                      required
+                    ></select>
+                  </div>
+                  <div class="field-col">
+                    <label>Incluye:</label>
+                    <div
+                      id="roomDetailsLabel"
+                      class="small text-secondary p-2 rounded"
+                      style="
+                        background: rgba(255, 255, 255, 0.03);
+                        min-height: 48px;
+                      "
+                    >
+                      Selecciona un hotel y categoría para ver los detalles.
+                    </div>
+                  </div>
+
+                  <div
+                    class="mt-auto pt-3 border-top border-secondary border-opacity-25"
+                  >
+                    <div
+                      class="d-flex justify-content-between small text-secondary mb-1"
+                    >
+                      <span>Tarifa por noche:</span>
+                      <strong class="text-white" id="displayTarifa"
+                        >$0.00</strong
+                      >
+                    </div>
+                    <div
+                      class="d-flex justify-content-between align-items-center"
+                    >
+                      <span class="fw-bold text-white">Total Estimado:</span>
+                      <span class="fs-4 fw-bold text-info" id="displayTotal"
+                        >$0.00</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="d-flex justify-content-between align-items-center border-top border-secondary border-opacity-25 pt-3"
+            >
+              <a
+                th:href="@{/cliente/index}"
+                class="btn btn-outline-secondary px-4"
+                >Cancelar</a
+              >
+              <button
+                type="submit"
+                id="btnGuardarCliente"
+                class="btn btn-primary px-5 fw-bold"
+              >
+                ✔ Confirmar y Guardar Reservación
+              </button>
+            </div>
+          </form>
+        </main>
+      </div>
+    </div>
+
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+    <script>
+      (function () {
+        let listaHabitacionesPorHotel = [];
+        const formatMoneda = new Intl.NumberFormat("es-MX", {
+          style: "currency",
+          currency: "MXN",
+        });
+
+        const hotelSelect = document.getElementById("hotelSelect");
+        const arrivalDate = document.getElementById("arrivalDate");
+        const departureDate = document.getElementById("departureDate");
+        const nightsInput = document.getElementById("nights");
+        const roomType = document.getElementById("roomType");
+        const roomNumberSelect = document.getElementById("roomNumber");
+        const roomDetailsLabel = document.getElementById("roomDetailsLabel");
+        const displayTarifa = document.getElementById("displayTarifa");
+        const displayTotal = document.getElementById("displayTotal");
+        const hiddenTarifa = document.getElementById("hiddenTarifa");
+        const hiddenTotal = document.getElementById("hiddenTotal");
+        const hiddenPendiente = document.getElementById("hiddenPendiente");
+        const hiddenEstatusPago = document.getElementById("hiddenEstatusPago");
+        const folioInput = document.getElementById("folioInput");
+        const displayFolioBadge = document.getElementById("displayFolioBadge");
+
+        function configurarFechas() {
+          const tzOffset = new Date().getTimezoneOffset() * 60000;
+          const today = new Date(Date.now() - tzOffset)
+            .toISOString()
+            .split("T")[0];
+          if (arrivalDate && !arrivalDate.value)
+            arrivalDate.setAttribute("min", today);
+          if (departureDate && !departureDate.value)
+            departureDate.setAttribute("min", today);
+
+          if (arrivalDate) {
+            arrivalDate.addEventListener("change", function () {
+              if (departureDate) {
+                departureDate.setAttribute("min", this.value);
+                if (departureDate.value && departureDate.value < this.value) {
+                  departureDate.value = this.value;
+                }
+              }
+              calcularTotales();
+            });
+          }
+          if (departureDate) {
+            departureDate.addEventListener("change", calcularTotales);
+          }
+        }
+
+        function filtrarHabitacionesPorTipo() {
+          const idTipoSeleccionado = roomType.value;
+          const idHabitacionActual =
+            roomNumberSelect.getAttribute("data-current-room") || "";
+          roomNumberSelect.innerHTML =
+            '<option value="">Selecciona una habitación...</option>';
+
+          if (!idTipoSeleccionado) return;
+
+          const filtradas = listaHabitacionesPorHotel.filter((hab) => {
+            const idHab = hab.idHabitacion || hab.id_habitacion || hab.id;
+            if (
+              idHabitacionActual &&
+              String(idHab) === String(idHabitacionActual)
+            )
+              return true;
+
+            const coincideTipo =
+              hab.idTipo == idTipoSeleccionado ||
+              hab.id_tipo == idTipoSeleccionado ||
+              (hab.tipoHabitacion &&
+                (hab.tipoHabitacion.id_tipo == idTipoSeleccionado ||
+                  hab.tipoHabitacion.idTipo == idTipoSeleccionado));
+
+            const esDisponible =
+              hab.estado === "Disponible" || hab.estatus === "Disponible";
+            return coincideTipo && esDisponible;
+          });
+
+          if (filtradas.length === 0) {
+            roomNumberSelect.innerHTML =
+              '<option value="">Sin habitaciones disponibles en esta categoría</option>';
+            return;
+          }
+
+          filtradas.forEach((hab) => {
+            const option = document.createElement("option");
+            const idHab = hab.idHabitacion || hab.id_habitacion || hab.id;
+            option.value = idHab;
+            option.textContent =
+              "Habitación " +
+              hab.numero +
+              (idHabitacionActual &&
+              String(idHab) === String(idHabitacionActual)
+                ? " (Tu habitación actual)"
+                : "");
+            roomNumberSelect.appendChild(option);
+          });
+
+          if (idHabitacionActual) roomNumberSelect.value = idHabitacionActual;
+        }
+
+        function calcularTotales() {
+          let noches = 1;
+          if (arrivalDate.value && departureDate.value) {
+            const f1 = new Date(arrivalDate.value + "T00:00:00");
+            const f2 = new Date(departureDate.value + "T00:00:00");
+            if (f2 > f1) {
+              noches = Math.ceil(Math.abs(f2 - f1) / (1000 * 60 * 60 * 24));
+            }
+          }
+          nightsInput.value = noches;
+
+          const opt = roomType.options[roomType.selectedIndex];
+          const tarifa = opt
+            ? parseFloat(opt.getAttribute("data-precio")) || 0
+            : 0;
+          const desc = opt ? opt.getAttribute("data-descripcion") : "";
+          roomDetailsLabel.textContent =
+            desc || "Selecciona una categoría para ver lo que incluye.";
+
+          const total = tarifa * noches;
+          displayTarifa.textContent = formatMoneda.format(tarifa);
+          displayTotal.textContent = formatMoneda.format(total);
+
+          hiddenTarifa.value = tarifa;
+          hiddenTotal.value = total;
+          if (
+            !hiddenPendiente.value ||
+            parseFloat(hiddenPendiente.value) === 0
+          ) {
+            hiddenPendiente.value = total;
+          }
+          if (!hiddenEstatusPago.value) {
+            hiddenEstatusPago.value = "Pendiente";
+          }
+        }
+
+        function cargarHabitacionesDeHotel(idHotel, mantenerActual = false) {
+          if (!idHotel) return;
+          fetch(`/api/hotel/${idHotel}`)
+            .then((r) => r.json())
+            .then((habs) => {
+              listaHabitacionesPorHotel = habs;
+              const idHabitacionActual =
+                roomNumberSelect.getAttribute("data-current-room") || "";
+              if (mantenerActual && idHabitacionActual) {
+                const habActual = listaHabitacionesPorHotel.find(
+                  (h) =>
+                    String(h.idHabitacion || h.id_habitacion || h.id) ===
+                    String(idHabitacionActual),
+                );
+                if (habActual && habActual.tipoHabitacion) {
+                  roomType.value = habActual.tipoHabitacion.id_tipo;
+                }
+              }
+              filtrarHabitacionesPorTipo();
+              calcularTotales();
+            })
+            .catch((e) => console.error(e));
+        }
+
+        hotelSelect.addEventListener("change", function () {
+          cargarHabitacionesDeHotel(this.value, false);
+        });
+
+        roomType.addEventListener("change", function () {
+          filtrarHabitacionesPorTipo();
+          calcularTotales();
+        });
+
+        configurarFechas();
+        if (!folioInput.value) {
+          const nuevoFolio =
+            "FOLIO-" + Math.floor(100000 + Math.random() * 900000);
+          folioInput.value = nuevoFolio;
+          if (displayFolioBadge) displayFolioBadge.textContent = nuevoFolio;
+        }
+        if (hotelSelect.value) {
+          cargarHabitacionesDeHotel(hotelSelect.value, true);
+        }
+      })();
+    </script>
+  </body>
+</html>

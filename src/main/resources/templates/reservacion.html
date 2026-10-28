@@ -3,19 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HOTEL - Gestión de Reservación</title>
+    <title>Gestión de Reservación - Grand Aurora Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
   <body>
     <div class="full-page-container">
-      <div th:replace="fragments/header :: mi-header"></div>
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
       <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar}"></div>
+
         <main>
           <form
             class="main-card"
             id="reservationForm"
-            th:action="@{/reservacion/guardar}"
+            th:action="@{/administracion/reservacion/guardar}"
             th:object="${reservationForm}"
             method="post"
           >
@@ -27,7 +30,7 @@
 
             <div id="zonaImprimible">
               <div
-                class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
+                class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 border-bottom border-secondary border-opacity-25 pb-3"
               >
                 <div class="d-flex align-items-center gap-3">
                   <a
@@ -35,19 +38,32 @@
                     class="btn btn-outline-secondary btn-sm"
                     >← Regresar</a
                   >
-                  <h3 class="fw-bold m-0" style="color: #1e293b">
-                    Nueva Reservación
-                  </h3>
+                  <div>
+                    <span class="text-info small fw-bold text-uppercase"
+                      >Módulo de Recepción</span
+                    >
+                    <h3 class="fw-bold m-0 text-white">
+                      Registro y Control de Reservación
+                    </h3>
+                  </div>
                 </div>
+                <span
+                  class="badge bg-success-subtle px-3 py-2"
+                  id="displayFolio"
+                  th:text="*{folio != null ? folio : 'FOLIO'}"
+                  >FOLIO</span
+                >
               </div>
 
-              <!-- Selector de Hotel (Vinculado a idHotel en el DTO) -->
-              <div class="row mb-3">
-                <div class="col-12 col-md-4 col-lg-3">
+              <!-- Selector de Hotel -->
+              <div class="row mb-4">
+                <div class="col-12 col-md-5 col-lg-4">
                   <div class="field-col">
-                    <label class="fw-semibold mb-1">Hotel:</label>
+                    <label class="fw-semibold text-info"
+                      >Sucursal (Hotel) *</label
+                    >
                     <select
-                      class="form-select border-primary"
+                      class="form-select"
                       th:field="*{idHotel}"
                       id="hotelSelect"
                       required
@@ -67,9 +83,9 @@
                 <!-- 1. HUÉSPED -->
                 <div class="col-12 col-md-6 col-lg-4">
                   <div class="panel-card">
-                    <h3>Huésped</h3>
+                    <h3>👤 Huésped</h3>
                     <div class="field-col">
-                      <label>Nombre:</label>
+                      <label>Nombre completo *</label>
                       <input
                         type="text"
                         class="form-control campo-bloqueable"
@@ -79,17 +95,18 @@
                       />
                     </div>
                     <div class="field-col">
-                      <label>Teléfono:</label>
+                      <label>Teléfono</label>
                       <input
                         type="text"
                         class="form-control campo-bloqueable"
                         th:field="*{telefonoHuesped}"
+                        maxlength="10"
                       />
                     </div>
                     <div class="field-col">
-                      <label>Correo:</label>
+                      <label>Correo electrónico</label>
                       <input
-                        type="text"
+                        type="email"
                         class="form-control campo-bloqueable"
                         th:field="*{correoHuesped}"
                       />
@@ -100,10 +117,10 @@
                 <!-- 2. ESTANCIA -->
                 <div class="col-12 col-md-6 col-lg-4">
                   <div class="panel-card">
-                    <h3>Estancia</h3>
+                    <h3>📅 Estancia</h3>
                     <div class="row g-2">
                       <div class="col-6 field-col">
-                        <label>Llegada:</label>
+                        <label>Llegada *</label>
                         <input
                           type="date"
                           class="form-control campo-bloqueable"
@@ -114,7 +131,7 @@
                         />
                       </div>
                       <div class="col-6 field-col">
-                        <label>Salida:</label>
+                        <label>Salida *</label>
                         <input
                           type="date"
                           class="form-control campo-bloqueable"
@@ -126,36 +143,34 @@
                       </div>
                     </div>
                     <div class="field-col">
-                      <label>Noches:</label>
+                      <label>Noches</label>
                       <input
                         type="number"
-                        class="form-control bg-light"
+                        class="form-control"
                         th:field="*{noches}"
                         id="nights"
                         min="1"
                         readonly
                       />
                     </div>
-                    <div>
-                      <div class="row g-2">
-                        <div class="col-6 field-col">
-                          <label>Adultos:</label>
-                          <input
-                            type="number"
-                            class="form-control campo-bloqueable"
-                            th:field="*{adultos}"
-                            min="1"
-                          />
-                        </div>
-                        <div class="col-6 field-col">
-                          <label>Niños:</label>
-                          <input
-                            type="number"
-                            class="form-control campo-bloqueable"
-                            th:field="*{ninos}"
-                            min="0"
-                          />
-                        </div>
+                    <div class="row g-2">
+                      <div class="col-6 field-col">
+                        <label>Adultos</label>
+                        <input
+                          type="number"
+                          class="form-control campo-bloqueable"
+                          th:field="*{adultos}"
+                          min="1"
+                        />
+                      </div>
+                      <div class="col-6 field-col">
+                        <label>Niños</label>
+                        <input
+                          type="number"
+                          class="form-control campo-bloqueable"
+                          th:field="*{ninos}"
+                          min="0"
+                        />
                       </div>
                     </div>
                   </div>
@@ -164,9 +179,9 @@
                 <!-- 3. HABITACIÓN -->
                 <div class="col-12 col-md-6 col-lg-4">
                   <div class="panel-card">
-                    <h3>Habitación</h3>
+                    <h3>🛏️ Habitación</h3>
                     <div class="field-col">
-                      <label>Tipo:</label>
+                      <label>Categoría *</label>
                       <select
                         class="form-select campo-bloqueable"
                         id="roomType"
@@ -183,7 +198,7 @@
                       </select>
                     </div>
                     <div class="field-col">
-                      <label>No. Habitación:</label>
+                      <label>No. Habitación *</label>
                       <select
                         class="form-select campo-bloqueable"
                         th:field="*{habitacion}"
@@ -193,14 +208,14 @@
                       ></select>
                     </div>
                     <div class="field-col">
-                      <label>Detalles:</label>
+                      <label>Detalles de Categoría</label>
                       <div
                         id="roomDetailsLabel"
-                        class="form-control bg-light text-muted border-0"
+                        class="form-control text-secondary border-0"
                         style="
-                          min-height: 65px;
+                          min-height: 60px;
                           height: auto;
-                          font-size: 0.8rem;
+                          font-size: 0.82rem;
                           line-height: 1.4;
                         "
                       >
@@ -210,12 +225,12 @@
                   </div>
                 </div>
 
-                <!-- 5. ANTICIPO / COBRO -->
-                <div class="col-12 col-md-6 col-lg-4">
+                <!-- 4. ANTICIPO / COBRO -->
+                <div class="col-12 col-md-6 col-lg-6">
                   <div class="panel-card">
-                    <h3>Anticipo / Cobro</h3>
+                    <h3>💳 Método de Pago / Anticipo</h3>
                     <div class="field-col">
-                      <label>Método de Pago:</label>
+                      <label>Método de Pago</label>
                       <select
                         th:field="*{metodoPago}"
                         class="form-select campo-bloqueable"
@@ -227,11 +242,12 @@
                         <option value="Tarjeta">
                           Tarjeta (Débito/Crédito)
                         </option>
-                        <option value="Transferencia">Transferencia</option>
+                        <option value="Transferencia">
+                          Transferencia SPEI
+                        </option>
                       </select>
                     </div>
 
-                    <!-- Campos EFECTIVO -->
                     <div
                       id="campos-efectivo"
                       class="campos-metodo-pago mt-2"
@@ -239,22 +255,22 @@
                     >
                       <div class="row g-2">
                         <div class="col-6 field-col">
-                          <label>Monto Recibido:</label>
+                          <label>Monto Recibido</label>
                           <input
                             type="number"
                             step="0.01"
                             class="form-control campo-bloqueable"
                             th:field="*{montoRecibido}"
                             id="montoRecibido"
-                            placeholder="Ej: 500"
+                            placeholder="Ej: 1500"
                           />
                         </div>
                         <div class="col-6 field-col">
-                          <label>Cambio:</label>
+                          <label>Cambio</label>
                           <input
                             type="number"
                             step="0.01"
-                            class="form-control bg-light"
+                            class="form-control"
                             th:field="*{cambio}"
                             id="cambio"
                             placeholder="0.00"
@@ -264,7 +280,6 @@
                       </div>
                     </div>
 
-                    <!-- Campos TARJETA -->
                     <div
                       id="campos-tarjeta"
                       class="campos-metodo-pago mt-2"
@@ -272,7 +287,7 @@
                     >
                       <div class="row g-2">
                         <div class="col-6 field-col">
-                          <label>Terminación:</label>
+                          <label>Terminación (4 dígitos)</label>
                           <input
                             type="text"
                             class="form-control campo-bloqueable"
@@ -282,7 +297,7 @@
                           />
                         </div>
                         <div class="col-6 field-col">
-                          <label>Tipo:</label>
+                          <label>Marca</label>
                           <select
                             class="form-select campo-bloqueable"
                             th:field="*{tipoTarjeta}"
@@ -294,7 +309,7 @@
                         </div>
                       </div>
                       <div class="field-col mt-2">
-                        <label>Cod. Autorización:</label>
+                        <label>Código de Autorización</label>
                         <input
                           type="text"
                           class="form-control campo-bloqueable"
@@ -304,73 +319,63 @@
                       </div>
                     </div>
 
-                    <!-- Campos TRANSFERENCIA -->
                     <div
                       id="campos-transferencia"
                       class="campos-metodo-pago mt-2"
                       style="display: none"
                     >
                       <div class="field-col">
-                        <label>Banco Origen:</label>
+                        <label>Banco Origen</label>
                         <input
                           type="text"
                           class="form-control campo-bloqueable"
                           th:field="*{bancoOrigen}"
-                          placeholder="Ej: BBVA, Santander..."
+                          placeholder="Ej: BBVA, Banorte..."
                         />
                       </div>
                       <div class="field-col mt-2">
-                        <label>Clave Rastreo:</label>
+                        <label>Clave de Rastreo</label>
                         <input
                           type="text"
                           class="form-control campo-bloqueable"
                           th:field="*{claveRastreo}"
-                          placeholder="Número SPEI"
+                          placeholder="Referencia SPEI"
                         />
                       </div>
                     </div>
                   </div>
                 </div>
 
-                <!-- 6. RESUMEN FINANCIERO -->
-                <div class="col-12 col-md-6 col-lg-4">
+                <!-- 5. RESUMEN FINANCIERO -->
+                <div class="col-12 col-md-6 col-lg-6">
                   <div class="panel-card justify-content-between">
                     <div>
-                      <h3>Resumen Financiero</h3>
-                      <div class="summary-box mb-3">
+                      <h3>📊 Resumen Financiero</h3>
+                      <div class="summary-box mb-2">
                         <p
-                          class="mb-2 d-flex justify-content-between text-muted"
+                          class="mb-2 d-flex justify-content-between text-secondary"
                         >
-                          <span>Tarifa x Noche:</span>
-                          <strong class="text-dark" id="displayTarifa"
+                          <span>Tarifa por Noche:</span>
+                          <strong class="text-white" id="displayTarifa"
                             >$0.00</strong
                           >
                         </p>
                         <p
-                          class="mb-0 d-flex justify-content-between text-muted"
+                          class="mb-0 d-flex justify-content-between text-secondary"
                         >
-                          <span>Cargos extra:</span>
-                          <strong class="text-dark">$0.00</strong>
+                          <span>Total Estancia:</span>
+                          <strong class="fs-5 text-info" id="displayTotal"
+                            >$0.00</strong
+                          >
                         </p>
                       </div>
-                      <hr
-                        style="
-                          border: none;
-                          border-top: 1px dashed #cbd5e1;
-                          margin: 10px 0;
-                        "
-                      />
-                      <p
-                        class="mb-2 d-flex justify-content-between"
-                        style="font-size: 15px"
-                      >
-                        <span>Total:</span>
-                        <strong id="displayTotal">$0.00</strong>
-                      </p>
                     </div>
-                    <div class="pt-2 border-top">
+
+                    <div
+                      class="pt-2 border-top border-secondary border-opacity-25"
+                    >
                       <div class="field-col mb-2">
-                        <label>Monto del Anticipo:</label>
+                        <label>Monto del Anticipo / Abono ($)</label>
                         <input
                           type="number"
                           step="0.01"
@@ -381,27 +386,27 @@
                         />
                       </div>
                       <p
-                        class="text-danger fw-bold mb-0 d-flex justify-content-between fs-6"
+                        class="text-danger fw-bold mb-2 d-flex justify-content-between fs-6"
                       >
-                        <span>Pendiente:</span>
+                        <span>Saldo Pendiente:</span>
                         <span
                           id="displayPendiente"
                           th:attr="data-current-pending=*{pendiente}"
                           >$0.00</span
                         >
                       </p>
-                    </div>
-                    <div class="field-col">
-                      <label>Estatus:</label>
-                      <select
-                        class="form-select campo-bloqueable"
-                        th:field="*{estatusPago}"
-                        id="paymentStatus"
-                      >
-                        <option value="Pendiente">Pendiente</option>
-                        <option value="Parcial">Parcial</option>
-                        <option value="Pagado">Pagado</option>
-                      </select>
+                      <div class="field-col">
+                        <label>Estatus de Pago</label>
+                        <select
+                          class="form-select campo-bloqueable"
+                          th:field="*{estatusPago}"
+                          id="paymentStatus"
+                        >
+                          <option value="Pendiente">Pendiente</option>
+                          <option value="Parcial">Parcial</option>
+                          <option value="Pagado">Pagado</option>
+                        </select>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -411,7 +416,7 @@
             <!-- BOTONES DE ACCIÓN -->
             <div
               id="botonesAccion"
-              class="border-top pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2"
+              class="border-top border-secondary border-opacity-25 pt-3 d-flex flex-wrap justify-content-between align-items-center gap-2"
             >
               <a
                 th:href="@{/administracion/index}"
@@ -421,11 +426,11 @@
               <button
                 type="button"
                 id="btnGuardar"
-                class="btn btn-primary px-4 fw-semibold shadow-sm"
+                class="btn btn-primary px-5 fw-semibold shadow-sm"
                 onclick="generarPDFyGuardar()"
                 disabled
               >
-                ✔ Confirmar y Guardar
+                ✔ Confirmar y Guardar Reservación
               </button>
             </div>
           </form>
@@ -434,73 +439,66 @@
     </div>
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
-
     <script>
-      let totalCalculado = 0;
-      let listaHabitacionesPorHotel = [];
+      var totalCalculado = 0;
+      var listaHabitacionesPorHotel = [];
+      var totalInicialEdicion = 0;
+      var pendienteInicialEdicion = -1;
 
-      const formatMoneda = new Intl.NumberFormat("es-MX", {
+      var formatMoneda = new Intl.NumberFormat("es-MX", {
         style: "currency",
         currency: "MXN",
       });
 
-      const hotelSelect = document.getElementById("hotelSelect");
-      const arrivalDate = document.getElementById("arrivalDate");
-      const departureDate = document.getElementById("departureDate");
-      const nightsInput = document.getElementById("nights");
-      const roomType = document.getElementById("roomType");
-      const roomNumberSelect = document.getElementById("roomNumber");
-      const roomDetailsLabel = document.getElementById("roomDetailsLabel");
-      const displayTarifa = document.getElementById("displayTarifa");
-      const displayTotal = document.getElementById("displayTotal");
-      const displayPendiente = document.getElementById("displayPendiente");
-      const metodoPagoSelect = document.getElementById("metodoPagoSelect");
-      const montoAnticipoInput = document.getElementById("montoAnticipo");
-      const montoRecibidoInput = document.getElementById("montoRecibido");
-      const cambioInput = document.getElementById("cambio");
-      const paymentStatusSelect = document.getElementById("paymentStatus");
-      const btnGuardar = document.getElementById("btnGuardar");
+      var hotelSelect = document.getElementById("hotelSelect");
+      var arrivalDate = document.getElementById("arrivalDate");
+      var departureDate = document.getElementById("departureDate");
+      var nightsInput = document.getElementById("nights");
+      var roomType = document.getElementById("roomType");
+      var roomNumberSelect = document.getElementById("roomNumber");
+      var roomDetailsLabel = document.getElementById("roomDetailsLabel");
+      var displayTarifa = document.getElementById("displayTarifa");
+      var displayTotal = document.getElementById("displayTotal");
+      var displayPendiente = document.getElementById("displayPendiente");
+      var metodoPagoSelect = document.getElementById("metodoPagoSelect");
+      var montoAnticipoInput = document.getElementById("montoAnticipo");
+      var montoRecibidoInput = document.getElementById("montoRecibido");
+      var cambioInput = document.getElementById("cambio");
+      var paymentStatusSelect = document.getElementById("paymentStatus");
+      var btnGuardar = document.getElementById("btnGuardar");
 
-      const hiddenTarifa = document.getElementById("hiddenTarifa");
-      const hiddenTotal = document.getElementById("hiddenTotal");
-      const hiddenPendiente = document.getElementById("hiddenPendiente");
-      const folioInput = document.getElementById("folioInput");
-      const displayFolio = document.getElementById("displayFolio");
+      var hiddenTarifa = document.getElementById("hiddenTarifa");
+      var hiddenTotal = document.getElementById("hiddenTotal");
+      var hiddenPendiente = document.getElementById("hiddenPendiente");
+      var folioInput = document.getElementById("folioInput");
+      var displayFolio = document.getElementById("displayFolio");
 
       function gestionarEstadoFormulario(bloquear) {
-        const campos = document.querySelectorAll(
-          ".campos-bloqueable, .campo-bloqueable",
-        );
-        campos.forEach((el) => {
-          el.disabled = bloquear;
-        });
+        document
+          .querySelectorAll(".campos-bloqueable, .campo-bloqueable")
+          .forEach((el) => {
+            el.disabled = bloquear;
+          });
         if (btnGuardar) btnGuardar.disabled = bloquear;
       }
 
-      document.addEventListener("DOMContentLoaded", function () {
+      function inicializarFormularioReservacion() {
         configurarFechas();
-
         const hotelIdInicial = hotelSelect.value;
         const idHabitacionActual =
           roomNumberSelect.getAttribute("data-current-room") || "";
 
         if (hotelIdInicial) {
-          // MODO EDICIÓN
           gestionarEstadoFormulario(false);
-
-          // Consultamos las habitaciones del hotel mediante la API
           fetch(`/api/hotel/${hotelIdInicial}`)
             .then((response) => response.json())
             .then((habitaciones) => {
               listaHabitacionesPorHotel = habitaciones;
-
-              // Si tenemos la habitación actual, garantizamos que su tipo esté seleccionado
               if (idHabitacionActual) {
                 const habActual = listaHabitacionesPorHotel.find((h) => {
                   const idHab = h.idHabitacion || h.id_habitacion || h.id;
                   return String(idHab) === String(idHabitacionActual);
                 });
-
                 if (habActual) {
                   const tipoId =
                     habActual.idTipo ||
@@ -510,20 +508,12 @@
                     (habActual.tipoHabitacion &&
                       (habActual.tipoHabitacion.id_tipo ||
                         habActual.tipoHabitacion.idTipo));
-
-                  if (tipoId) {
-                    roomType.value = tipoId;
-                  }
+                  if (tipoId) roomType.value = tipoId;
                 }
               }
-
-              // Poblamos el select de habitaciones y forzamos la selección de la actual
               filtrarHabitacionesPorTipo();
-
-              if (idHabitacionActual) {
+              if (idHabitacionActual)
                 roomNumberSelect.value = idHabitacionActual;
-              }
-
               actualizarDetallesPorTipo();
               calcularTotales();
             })
@@ -531,28 +521,24 @@
               console.error("Error al cargar habitaciones:", error),
             );
         } else {
-          // MODO NUEVA RESERVACIÓN
           gestionarEstadoFormulario(true);
           const folioGenerado =
             "FOLIO-" + Math.floor(100000 + Math.random() * 900000);
           folioInput.value = folioGenerado;
-          displayFolio.textContent = folioGenerado;
+          if (displayFolio) displayFolio.textContent = folioGenerado;
         }
-      });
+      }
 
       hotelSelect.addEventListener("change", function () {
         const idHotel = this.value;
         roomNumberSelect.innerHTML =
           '<option value="">Seleccione una habitación...</option>';
         roomDetailsLabel.textContent = " ";
-
         if (!idHotel) {
           gestionarEstadoFormulario(true);
           return;
         }
-
         gestionarEstadoFormulario(false);
-
         fetch(`/api/hotel/${idHotel}`)
           .then((response) => response.json())
           .then((habitaciones) => {
@@ -574,28 +560,20 @@
         const idTipoSeleccionado = roomType.value;
         const idHabitacionActual =
           roomNumberSelect.getAttribute("data-current-room") || "";
-
         roomNumberSelect.innerHTML =
           '<option value="">Seleccione una habitación...</option>';
-
         if (!idTipoSeleccionado) {
           roomDetailsLabel.textContent = "Seleccione un tipo de habitación.";
           return;
         }
-
         const habitacionesFiltradas = listaHabitacionesPorHotel.filter(
           (hab) => {
             const idHab = hab.idHabitacion || hab.id_habitacion || hab.id;
-
-            // 1. Si es la habitación actual de la edición, pasa el filtro de inmediato aunque esté ocupada
             if (
               idHabitacionActual &&
               String(idHab) === String(idHabitacionActual)
-            ) {
+            )
               return true;
-            }
-
-            // 2. Validar que coincida con el tipo seleccionado
             const coincideTipo =
               hab.idTipo == idTipoSeleccionado ||
               hab.id_tipo == idTipoSeleccionado ||
@@ -605,13 +583,10 @@
               (hab.tipoHabitacion &&
                 (hab.tipoHabitacion.id_tipo == idTipoSeleccionado ||
                   hab.tipoHabitacion.idTipo == idTipoSeleccionado));
-
-            // 3. Validar estatus de disponibilidad para las demás habitaciones
             const esDisponible =
               hab.estatus === "Disponible" ||
               hab.estado === "Disponible" ||
               hab.disponible === true;
-
             return coincideTipo && esDisponible;
           },
         );
@@ -626,23 +601,17 @@
           const option = document.createElement("option");
           const idHab = hab.idHabitacion || hab.id_habitacion || hab.id;
           option.value = idHab;
-
           let textoHab = "HAB " + hab.numero;
           if (
             idHabitacionActual &&
             String(idHab) === String(idHabitacionActual)
-          ) {
+          )
             textoHab += " (Actual)";
-          }
           option.textContent = textoHab;
-
           roomNumberSelect.appendChild(option);
         });
 
-        // Garantía absoluta de selección si estamos editando
-        if (idHabitacionActual) {
-          roomNumberSelect.value = idHabitacionActual;
-        }
+        if (idHabitacionActual) roomNumberSelect.value = idHabitacionActual;
       }
 
       function actualizarDetallesPorTipo() {
@@ -666,18 +635,15 @@
         calcularPago();
       }
 
-      // Variable para almacenar el total inicial al cargar la vista de edición
-      let totalInicialEdicion = 0;
-      let pendienteInicialEdicion = -1; // Se inicializa en -1 para detectarlo la primera vez
-
       function calcularTotales() {
         let noches = 1;
         if (arrivalDate.value && departureDate.value) {
           const fechaLlegada = new Date(arrivalDate.value + "T00:00:00");
           const fechaSalida = new Date(departureDate.value + "T00:00:00");
           if (fechaSalida > fechaLlegada) {
-            const difTiempo = Math.abs(fechaSalida - fechaLlegada);
-            noches = Math.ceil(difTiempo / (1000 * 60 * 60 * 24));
+            noches = Math.ceil(
+              Math.abs(fechaSalida - fechaLlegada) / (1000 * 60 * 60 * 24),
+            );
           }
         }
         if (nightsInput) nightsInput.value = noches > 0 ? noches : 1;
@@ -690,19 +656,22 @@
 
         totalCalculado = tarifaNoche * numNoches;
 
-        // Capturamos el total y pendiente original la primera vez que se calculan en modo edición
         if (pendienteInicialEdicion === -1) {
           totalInicialEdicion = totalCalculado;
           const spanPendiente = document.getElementById("displayPendiente");
+          const attrPending = spanPendiente.getAttribute(
+            "data-current-pending",
+          );
           pendienteInicialEdicion =
-            parseFloat(spanPendiente.getAttribute("data-current-pending")) || 0;
+            attrPending !== null && attrPending !== ""
+              ? parseFloat(attrPending)
+              : totalCalculado;
         }
 
         if (displayTarifa)
           displayTarifa.textContent = formatMoneda.format(tarifaNoche);
         if (displayTotal)
           displayTotal.textContent = formatMoneda.format(totalCalculado);
-
         if (hiddenTarifa) hiddenTarifa.value = tarifaNoche;
         if (hiddenTotal) hiddenTotal.value = totalCalculado;
 
@@ -712,26 +681,17 @@
       function calcularPago() {
         const metodo = metodoPagoSelect.value.toLowerCase();
         const anticipoInputVal = parseFloat(montoAnticipoInput.value) || 0;
-
-        // Calculamos la diferencia en el costo total si el usuario modificó las noches
         const diferenciaTotal = totalCalculado - totalInicialEdicion;
-
-        // El nuevo pendiente es el pendiente original de la BD más/menos la diferencia de costo por cambio de noches
         let pendiente = pendienteInicialEdicion + diferenciaTotal;
 
-        // Si el usuario ingresa un anticipo nuevo en el formulario de edición, lo restamos
-        if (anticipoInputVal > 0) {
-          pendiente -= anticipoInputVal;
-        }
-
+        if (anticipoInputVal > 0) pendiente -= anticipoInputVal;
         if (pendiente < 0) pendiente = 0;
 
         let cambio = 0;
         if (metodo === "efectivo" && montoRecibidoInput) {
           const montoRecibido = parseFloat(montoRecibidoInput.value) || 0;
-          if (montoRecibido >= anticipoInputVal) {
+          if (montoRecibido >= anticipoInputVal)
             cambio = montoRecibido - anticipoInputVal;
-          }
           if (cambioInput) cambioInput.value = cambio.toFixed(2);
         } else {
           if (montoRecibidoInput) montoRecibidoInput.value = "";
@@ -752,7 +712,7 @@
             anticipoInputVal === 0 &&
             pendienteInicialEdicion === 0
           )
-            paymentStatusSelect.value = "Pagado"; // Mantiene pagado si no hubo cambios de dinero reales
+            paymentStatusSelect.value = "Pagado";
           else paymentStatusSelect.value = "Pendiente";
         }
       }
@@ -764,7 +724,7 @@
           return;
         }
         window.print();
-        form.submit();
+        form.requestSubmit();
       }
 
       function configurarFechas() {
@@ -772,9 +732,10 @@
         const today = new Date(Date.now() - tzOffset)
           .toISOString()
           .split("T")[0];
-
-        if (arrivalDate) arrivalDate.setAttribute("min", today);
-        if (departureDate) departureDate.setAttribute("min", today);
+        if (arrivalDate && !arrivalDate.value)
+          arrivalDate.setAttribute("min", today);
+        if (departureDate && !departureDate.value)
+          departureDate.setAttribute("min", today);
 
         if (arrivalDate) {
           arrivalDate.addEventListener("change", function () {
@@ -796,6 +757,8 @@
         montoAnticipoInput.addEventListener("input", calcularPago);
       if (montoRecibidoInput)
         montoRecibidoInput.addEventListener("input", calcularPago);
+
+      inicializarFormularioReservacion();
     </script>
   </body>
 </html>

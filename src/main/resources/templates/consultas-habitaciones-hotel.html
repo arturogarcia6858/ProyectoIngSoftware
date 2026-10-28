@@ -3,54 +3,45 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HOTEL - Consulta de Habitaciones por Hotel y Tipo</title>
-
+    <title>Habitaciones por Hotel y Categoría - Grand Aurora Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
   <body>
     <div class="full-page-container">
-      <div th:replace="fragments/header :: mi-header"></div>
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
       <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar}"></div>
+
         <main>
           <div class="main-card">
-            <!-- Encabezado con Botón Regresar y Título -->
-            <div
-              class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
-            >
-              <div class="d-flex align-items-center gap-3">
-                <a
-                  th:href="@{/administracion/index}"
-                  class="btn btn-outline-secondary btn-sm"
-                  >← Regresar</a
-                >
-                <h3 class="fw-bold m-0" style="color: #1e293b">
-                  Consulta: Habitaciones por Hotel y Tipo
-                </h3>
-              </div>
+            <div class="mb-4">
+              <span class="text-info small fw-bold text-uppercase"
+                >Matriz de Inventario</span
+              >
+              <h3 class="fw-bold m-0 text-white">
+                Habitaciones por Sucursal y Categoría
+              </h3>
             </div>
 
-            <!-- Selectores de Filtro (Hotel + Estado) y Búsqueda Rápida -->
             <div class="row mb-4 g-3 align-items-end">
               <div class="col-12 col-xl-8">
                 <form
                   id="filterForm"
                   method="get"
-                  th:action="@{/consultas/habitaciones-por-hotel}"
+                  th:action="@{/administracion/consultas/habitaciones-por-hotel}"
                   class="row g-3"
                 >
-                  <!-- Filtro por Sucursal / Hotel -->
                   <div class="col-12 col-md-6">
-                    <label
-                      for="hotelSelect"
-                      class="form-label fw-semibold text-secondary small"
-                      >Filtrar por Sucursal / Hotel:</label
+                    <label for="hotelSelect" class="form-label"
+                      >Filtrar por Sucursal:</label
                     >
                     <select
                       id="hotelSelect"
                       name="hotelId"
-                      class="form-select shadow-sm"
-                      onchange="this.form.submit()"
+                      class="form-select"
+                      onchange="this.form.requestSubmit()"
                     >
                       <option value="">-- Todos los hoteles activos --</option>
                       <option
@@ -62,18 +53,15 @@
                     </select>
                   </div>
 
-                  <!-- Filtro por Estado (Aplica a las 3 tablas simultáneamente) -->
                   <div class="col-12 col-md-6">
-                    <label
-                      for="estadoSelect"
-                      class="form-label fw-semibold text-secondary small"
-                      >Filtrar por Estado Actual:</label
+                    <label for="estadoSelect" class="form-label"
+                      >Filtrar por Estado:</label
                     >
                     <select
                       id="estadoSelect"
                       name="estado"
-                      class="form-select shadow-sm"
-                      onchange="this.form.submit()"
+                      class="form-select"
+                      onchange="this.form.requestSubmit()"
                     >
                       <option value="">-- Todos los estados --</option>
                       <option
@@ -99,38 +87,51 @@
                 </form>
               </div>
 
-              <!-- Búsqueda Rápida en Texto -->
               <div class="col-12 col-xl-4 ms-auto">
-                <label
-                  for="searchInput"
-                  class="form-label fw-semibold text-secondary small"
-                  >Búsqueda rápida en tablas:</label
+                <label for="searchInput" class="form-label"
+                  >Búsqueda rápida:</label
                 >
-                <div class="input-group shadow-sm">
-                  <span
-                    class="input-group-text bg-light border-end-0 text-muted"
-                    >🔍</span
+                <div class="col-12 col-xl-4 ms-auto">
+                  <label for="searchInput" class="form-label"
+                    >Búsqueda rápida:</label
                   >
-                  <input
-                    type="text"
-                    id="searchInput"
-                    class="form-control border-start-0 ps-0 bg-light"
-                    placeholder="Buscar por número..."
-                  />
+                  <div class="search-box-dark">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                      type="text"
+                      id="searchInput"
+                      placeholder="Buscar por número o categoría..."
+                    />
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- SECCIÓN 1: Habitaciones Sencillas -->
+            <!-- SECCIÓN 1: Sencillas -->
             <div class="mb-4">
-              <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
-                Habitaciones Sencillas
+              <h5
+                class="fw-bold text-info mb-3 border-bottom border-secondary border-opacity-25 pb-2"
+              >
+                🛏️ Habitaciones Sencillas
               </h5>
               <div class="table-responsive">
-                <table class="table table-hover align-middle border">
-                  <thead class="table-light">
+                <table class="table table-hover align-middle">
+                  <thead>
                     <tr>
-                      <th>Hotel (Sucursal)</th>
+                      <th>Sucursal</th>
                       <th>Habitación</th>
                       <th>Estado Actual</th>
                     </tr>
@@ -144,18 +145,15 @@
                         <td
                           th:text="${hab.hotel != null ? hab.hotel.name : 'N/A'}"
                         >
-                          Hotel Centro
+                          Hotel
                         </td>
-                        <td
-                          class="fw-bold text-primary"
-                          th:text="${hab.numero}"
-                        >
+                        <td class="fw-bold text-info" th:text="${hab.numero}">
                           101
                         </td>
                         <td>
                           <span
-                            class="badge border"
-                            th:classappend="${hab.estado == 'Disponible' ? 'bg-success-subtle text-success border-success-subtle' : (hab.estado == 'Ocupada' ? 'bg-danger-subtle text-danger border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border-warning-subtle')}"
+                            class="badge"
+                            th:classappend="${hab.estado == 'Disponible' ? 'bg-success-subtle' : (hab.estado == 'Ocupada' ? 'bg-danger-subtle' : 'bg-warning-subtle')}"
                             th:text="${hab.estado}"
                             >Disponible</span
                           >
@@ -167,16 +165,18 @@
               </div>
             </div>
 
-            <!-- SECCIÓN 2: Habitaciones Dobles (Standard) -->
+            <!-- SECCIÓN 2: Dobles / Standard -->
             <div class="mb-4">
-              <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
-                Habitaciones Dobles Standard
+              <h5
+                class="fw-bold text-info mb-3 border-bottom border-secondary border-opacity-25 pb-2"
+              >
+                🛏️🛏️ Habitaciones Dobles Standard
               </h5>
               <div class="table-responsive">
-                <table class="table table-hover align-middle border">
-                  <thead class="table-light">
+                <table class="table table-hover align-middle">
+                  <thead>
                     <tr>
-                      <th>Hotel (Sucursal)</th>
+                      <th>Sucursal</th>
                       <th>Habitación</th>
                       <th>Estado Actual</th>
                     </tr>
@@ -190,18 +190,15 @@
                         <td
                           th:text="${hab.hotel != null ? hab.hotel.name : 'N/A'}"
                         >
-                          Hotel Centro
+                          Hotel
                         </td>
-                        <td
-                          class="fw-bold text-primary"
-                          th:text="${hab.numero}"
-                        >
+                        <td class="fw-bold text-info" th:text="${hab.numero}">
                           201
                         </td>
                         <td>
                           <span
-                            class="badge border"
-                            th:classappend="${hab.estado == 'Disponible' ? 'bg-success-subtle text-success border-success-subtle' : (hab.estado == 'Ocupada' ? 'bg-danger-subtle text-danger border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border-warning-subtle')}"
+                            class="badge"
+                            th:classappend="${hab.estado == 'Disponible' ? 'bg-success-subtle' : (hab.estado == 'Ocupada' ? 'bg-danger-subtle' : 'bg-warning-subtle')}"
                             th:text="${hab.estado}"
                             >Disponible</span
                           >
@@ -213,16 +210,18 @@
               </div>
             </div>
 
-            <!-- SECCIÓN 3: Habitaciones Suite -->
-            <div class="mb-4">
-              <h5 class="fw-bold text-primary mb-3 border-bottom pb-2">
-                Habitaciones Suite Presidencial
+            <!-- SECCIÓN 3: Suites -->
+            <div class="mb-2">
+              <h5
+                class="fw-bold text-info mb-3 border-bottom border-secondary border-opacity-25 pb-2"
+              >
+                👑 Suites Presidenciales
               </h5>
               <div class="table-responsive">
-                <table class="table table-hover align-middle border">
-                  <thead class="table-light">
+                <table class="table table-hover align-middle">
+                  <thead>
                     <tr>
-                      <th>Hotel (Sucursal)</th>
+                      <th>Sucursal</th>
                       <th>Habitación</th>
                       <th>Estado Actual</th>
                     </tr>
@@ -236,18 +235,15 @@
                         <td
                           th:text="${hab.hotel != null ? hab.hotel.name : 'N/A'}"
                         >
-                          Hotel Centro
+                          Hotel
                         </td>
-                        <td
-                          class="fw-bold text-primary"
-                          th:text="${hab.numero}"
-                        >
+                        <td class="fw-bold text-info" th:text="${hab.numero}">
                           301
                         </td>
                         <td>
                           <span
-                            class="badge border"
-                            th:classappend="${hab.estado == 'Disponible' ? 'bg-success-subtle text-success border-success-subtle' : (hab.estado == 'Ocupada' ? 'bg-danger-subtle text-danger border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border-warning-subtle')}"
+                            class="badge"
+                            th:classappend="${hab.estado == 'Disponible' ? 'bg-success-subtle' : (hab.estado == 'Ocupada' ? 'bg-danger-subtle' : 'bg-warning-subtle')}"
                             th:text="${hab.estado}"
                             >Disponible</span
                           >
@@ -258,17 +254,6 @@
                 </table>
               </div>
             </div>
-
-            <!-- Mensaje cuando la lista general está vacía -->
-            <div
-              th:if="${#lists.isEmpty(habitaciones)}"
-              class="text-center text-muted py-5"
-            >
-              <p class="fs-5">
-                No hay habitaciones registradas o que coincidan con los filtros
-                seleccionados.
-              </p>
-            </div>
           </div>
         </main>
       </div>
@@ -276,18 +261,18 @@
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
     <script>
-      // Búsqueda rápida en tiempo real a través de las 3 tablas simultáneamente
-      document
-        .getElementById("searchInput")
-        .addEventListener("keyup", function () {
+      (function () {
+        const s = document.getElementById("searchInput");
+        if (!s) return;
+        s.addEventListener("keyup", function () {
           const filter = this.value.toLowerCase().trim();
-          const rows = document.querySelectorAll(".data-row");
-
-          rows.forEach((row) => {
-            const textContent = row.textContent.toLowerCase();
-            row.style.display = textContent.includes(filter) ? "" : "none";
+          document.querySelectorAll(".data-row").forEach((row) => {
+            row.style.display = row.textContent.toLowerCase().includes(filter)
+              ? ""
+              : "none";
           });
         });
+      })();
     </script>
   </body>
 </html>
