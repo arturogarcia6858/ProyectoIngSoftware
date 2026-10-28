@@ -1142,3 +1142,166 @@ input[type=number]::-webkit-inner-spin-button:hover {
     border-radius: 28px;
     box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7), 0 0 30px rgba(59, 130, 246, 0.2);
 }
+
+/* ==========================================================================
+   BOTÓN PRINCIPAL DE LOGIN / REGISTRO (ALTO CONTRASTE)
+   ========================================================================== */
+
+.btn-login-custom {
+    background: linear-gradient(135deg, #3b82f6 0%, #9333ea 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 50rem !important;
+    letter-spacing: 1px !important;
+    transition: all 0.3s ease !important;
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4) !important;
+}
+
+.btn-login-custom:hover {
+    background: linear-gradient(135deg, #60a5fa 0%, #a855f7 100%) !important;
+    color: #ffffff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(147, 51, 234, 0.6), 0 0 15px rgba(59, 130, 246, 0.5) !important;
+}
+
+.btn-login-custom:active {
+    transform: translateY(0);
+}
+
+/* ==========================================================================
+   BOTÓN LIMPIO ELIMINAR CHAT (BOTE DE BASURA)
+   ========================================================================== */
+
+.delete-icon-btn {
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #a92828;
+    /* Gris suave por defecto */
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Efecto al pasar el cursor: se ilumina con un rojo elegante de alto contraste */
+.delete-icon-btn:hover {
+    background: rgba(239, 68, 68, 0.15) !important;
+    color: #f87171 !important;
+    transform: scale(1.1);
+}
+
+.delete-icon-btn:active {
+    transform: scale(0.95);
+}
+
+.app-body main {
+    flex-grow: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+/* La tarjeta principal ahora se funde con el fondo general */
+.app-body .main-card {
+    height: 100%;
+    background: transparent !important;
+    /* Se vuelve transparente para adoptar el color del fondo */
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    display: flex;
+    flex-direction: column;
+}
+
+#chatContainer {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* Por si hay algún contenedor secundario heredando estilos de tarjeta */
+.app-body main .main-card,
+.app-body main .card {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin-top: -10px !important;
+}
+
+/* Barra de entrada de texto fija en la parte inferior del chat */
+.chat-input-wrapper {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    backdrop-filter: blur(10px);
+}
+
+.chat-input-field {
+    background: transparent !important;
+    border: none !important;
+    color: #f9f1f6 !important;
+    resize: none;
+    box-shadow: none !important;
+    width: 100%;
+    max-height: 120px;
+}
+
+.chat-input-field:focus {
+    outline: none !important;
+}
+
+
+/* ==========================================================================
+   SCROLL INDEPENDIENTE ESTRICTO PARA LA BARRA LATERAL
+   ========================================================================== */
+
+/* Bloqueamos el scroll general de la página para que no se mueva todo junto */
+html,
+body {
+    height: 100vh !important;
+    overflow: hidden !important;
+    margin: 0;
+}
+
+/* Fijamos el contenedor principal debajo del banner para que llene la pantalla */
+.full-page-container {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* El cuerpo interno ocupa el espacio restante y corta cualquier desbordamiento */
+.app-body {
+    height: calc(100vh - 75px) !important;
+    overflow: hidden !important;
+    display: flex;
+    gap: 1rem;
+}
+
+/* La barra lateral (<aside>) se queda fija en su sitio con altura del 100% */
+.chat-sidebar {
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+/* Únicamente la lista de chats tendrá su propia barra de desplazamiento interna */
+#chatList {
+    overflow-y: auto !important;
+    flex-grow: 1 !important;
+    max-height: 100% !important;
+}

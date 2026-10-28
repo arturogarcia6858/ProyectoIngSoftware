@@ -1,6 +1,7 @@
 package com.proyecto_ing_software.proyecto.Controllador;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -8,9 +9,12 @@ import org.springframework.stereotype.Controller; // <-- ASEGÚRATE DE QUE SEA @
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import com.proyecto_ing_software.proyecto.models.ConversacionUsuario;
 import com.proyecto_ing_software.proyecto.models.Reservacion;
 import com.proyecto_ing_software.proyecto.models.Usuario;
+import com.proyecto_ing_software.proyecto.repository.ConversacionUsuarioRepository;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
 import com.proyecto_ing_software.proyecto.repository.UsuarioRepository;
 
@@ -23,6 +27,9 @@ public class ClienteController {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private ConversacionUsuarioRepository conversacionUsuarioRepository;
 
     @GetMapping("/index")
     public String indexCliente(Model model, Authentication authentication) {
@@ -44,37 +51,41 @@ public class ClienteController {
     }
 
     @GetMapping("/asistente/chat")
-    public String mostrarVistaChat(Authentication authentication, Model model) {
-        String email = authentication.getName();
-
-        // 1. Buscamos sus datos y reservaciones
+    public String cargarVistaChat(@RequestParam(required = false) String chatId,
+            Authentication auth,
+            Model model) {
+        String email = auth.getName();
         Usuario usuario = usuarioRepository.findByEmail(email).orElseThrow();
-        List<Reservacion> reservaciones = reservacionRepository.findByUsuarioEmail(email);
 
-        // 2. Construir un texto con el contexto del usuario para la IA
-        StringBuilder contextBuilder = new StringBuilder();
-        contextBuilder.append(String.format("Estás chateando con el usuario %s, cuyo correo es %s.\n",
-                usuario.getNombre(), usuario.getEmail()));
-
-        if (reservaciones.isEmpty()) {
-            contextBuilder.append("El usuario actualmente no tiene ninguna reservación registrada en el sistema.\n");
+        // 1. Si no viene un chatId en la URL (o dio clic en "+ Nuevo Chat"), generamos
+        // uno nuevo
+        if (chatId == null || chatId.isEmpty()) {
+            chatId = UUID.randomUUID().toString();
+            // Lo registramos a nombre de este usuario
+            ConversacionUsuario nuevaConv = new ConversacionUsuario(
+                    chatId,
+                    usuario,
+                    "Chat (" + chatId.substring(0, 8) + "...)");
+            conversacionUsuarioRepository.save(nuevaConv);
         } else {
-            contextBuilder.append("El usuario cuenta con las siguientes reservaciones activas:\n");
-            for (Reservacion r : reservaciones) {
-                contextBuilder.append(String.format("- Folio: %s, Hotel: %s, Habitación: %s, Del %s al %s\n",
-                        r.getFolio(), r.getHotel().getName(), r.getHabitacion().getNumero(), r.getFechaLlegada(),
-                        r.getFechaSalida()));
+            // Validamos por seguridad que no intente abrir un chatId de otro usuario
+            boolean esSuyo = conversacionUsuarioRepository.existsByConversationIdAndUsuarioEmail(chatId, email);
+            if (!esSuyo) {
+                return "redirect:/cliente/asistente/chat"; // Lo redirige a un chat nuevo propio
             }
         }
 
-        // 3. Pasar estos datos al modelo para que la vista HTML también los tenga si
-        // los necesita
-        model.addAttribute("usuario", usuario);
-        model.addAttribute("reservaciones", reservaciones);
+        // 2. Cargamos la lista de conversaciones EXCLUSIVA de este usuario para la
+        // barra lateral izquierda
+        List<ConversacionUsuario> misConversaciones = conversacionUsuarioRepository
+                .findByUsuarioEmailOrderByFechaCreacionDesc(email);
 
-        // 4. (Opcional si usas chat client por API)
-        // Puedes guardar este contexto en la sesión o inyectarlo en el advisor de
-        // Spring AI para que la IA lo lea en cada mensaje.
+        // 3. Cargamos los mensajes de este chatId desde tu ChatMemory de Spring AI
+        // List<Message> mensajes = chatMemory.get(chatId, 100);
+
+        model.addAttribute("chatIdActual", chatId);
+        model.addAttribute("conversaciones", misConversaciones);
+        // model.addAttribute("mensajes", mensajes);
 
         return "asistente-cliente";
     }

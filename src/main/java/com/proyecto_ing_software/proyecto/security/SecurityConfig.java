@@ -26,7 +26,9 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         // Rutas públicas
-                        .requestMatchers("/api/auth/**", "/login", "/registro", "/css/**", "/js/**").permitAll()
+                        .requestMatchers("/api/auth/**", "/login", "/registro/cliente", "/css/**", "/js/**",
+                                "/api/hoteles/chat**", "/api/auth/registrar/admin/**")
+                        .permitAll()
 
                         // Rutas exclusivas del recepcionista
                         .requestMatchers("/administracion/**").hasRole("RECEPCIONISTA")

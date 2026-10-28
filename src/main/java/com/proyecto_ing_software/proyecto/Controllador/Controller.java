@@ -5,7 +5,6 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,14 +12,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.proyecto_ing_software.proyecto.models.Habitaciones;
-import com.proyecto_ing_software.proyecto.models.Reservacion;
 import com.proyecto_ing_software.proyecto.models.Tipos_Habitacion;
-import com.proyecto_ing_software.proyecto.models.Usuario;
 import com.proyecto_ing_software.proyecto.repository.HabitacionesRepository;
-import com.proyecto_ing_software.proyecto.repository.HotelesRepository;
-import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
 import com.proyecto_ing_software.proyecto.repository.TiposHabitacionRepository;
-import com.proyecto_ing_software.proyecto.repository.UsuarioRepository;
 
 @RestController
 @RequestMapping("/api")
@@ -29,29 +23,6 @@ public class Controller {
     private HabitacionesRepository habitacionesRepo;
     @Autowired
     private TiposHabitacionRepository tiposHabitacionRepo;
-
-    @Autowired
-    private UsuarioRepository usuarioRepository;
-
-    @Autowired
-    private ReservacionRepository reservacionRepo;
-
-    @Autowired
-    private HotelesRepository hotelesRepo;
-
-    @GetMapping("/mis-reservaciones")
-    public ResponseEntity<List<Reservacion>> obtenerMisReservaciones(Authentication authentication) {
-        // Obtenemos el correo del usuario logueado a través del token JWT
-        String emailUsuario = authentication.getName();
-
-        Usuario usuario = usuarioRepository.findByEmail(emailUsuario)
-                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-
-        // Filtramos usando el método del repositorio que creamos antes
-        List<Reservacion> reservaciones = reservacionRepo.findByUsuario_IdUsuario(usuario.getIdUsuario());
-
-        return ResponseEntity.ok(reservaciones);
-    }
 
     @GetMapping("/hotel/{idHotel}")
     public ResponseEntity<List<Habitaciones>> getHabitacionesPorHotel(@PathVariable Integer idHotel) {

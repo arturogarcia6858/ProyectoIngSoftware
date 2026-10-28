@@ -40,9 +40,8 @@
       <div
         th:if="${param.error}"
         class="alert alert-danger text-center py-2 fs-6 border-0 bg-danger-subtle text-danger mb-3"
-      >
-        Correo o contraseña incorrectos.
-      </div>
+        th:text="${session['SPRING_SECURITY_LAST_EXCEPTION'] != null ? session['SPRING_SECURITY_LAST_EXCEPTION'].message : 'Correo o contraseña incorrectos.'}"
+      ></div>
 
       <!-- Mensaje de cierre de sesión -->
       <div
@@ -97,13 +96,24 @@
         </div>
 
         <!-- Botón de Entrar -->
+        <!-- Botón de Entrar -->
         <button
           type="submit"
-          class="btn btn-login-custom w-100 py-2.5 fw-bold text-uppercase shadow-sm mt-3"
+          class="btn btn-login-custom w-100 py-2 fw-bold text-uppercase shadow-sm mt-4"
         >
           Entrar
         </button>
       </form>
+
+      <!-- Enlace para ir a registro -->
+      <div class="text-center mt-4">
+        <span class="text-light opacity-75 small">¿No tienes una cuenta?</span>
+        <a
+          th:href="@{/registro/cliente}"
+          class="text-info fw-bold text-decoration-none ms-1"
+          >Regístrate aquí</a
+        >
+      </div>
     </div>
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>

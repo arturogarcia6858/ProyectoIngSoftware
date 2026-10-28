@@ -49,7 +49,7 @@ public class AuthService {
 
         // Por defecto se registra como Huésped (asegúrate de tener este rol previamente
         // creado en la BD)
-        Rol rolHuesped = rolRepository.findByNombre("ROLE_HUESPED")
+        Rol rolHuesped = rolRepository.findByNombre("ROLE_RECEPCIONISTA")
                 .orElseThrow(() -> new RuntimeException("Error: Rol por defecto no encontrado."));
 
         String tokenVerificacion = UUID.randomUUID().toString();
