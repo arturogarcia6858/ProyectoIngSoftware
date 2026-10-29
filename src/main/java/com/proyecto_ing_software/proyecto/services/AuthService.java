@@ -42,30 +42,28 @@ public class AuthService {
     private UserDetailsServiceImpl userDetailsService;
 
     // 1. Registro de usuario nuevo
+    // 1. Registro de usuario público (Huésped)
     public String registrarUsuario(RegistroRequest request) {
         if (usuarioRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException("El correo electrónico ya está registrado.");
         }
 
-        // Por defecto se registra como Huésped (asegúrate de tener este rol previamente
-        // creado en la BD)
-        Rol rolHuesped = rolRepository.findByNombre("ROLE_RECEPCIONISTA")
-                .orElseThrow(() -> new RuntimeException("Error: Rol por defecto no encontrado."));
+        // Asigna estrictamente ROLE_HUESPED a quienes se registran en el portal público
+        Rol rolHuesped = rolRepository.findByNombre("ROLE_HUESPED")
+                .orElseThrow(() -> new RuntimeException("Error: Rol ROLE_HUESPED no encontrado en la BD."));
 
         String tokenVerificacion = UUID.randomUUID().toString();
 
         Usuario usuario = Usuario.builder()
                 .nombre(request.getNombre())
                 .email(request.getEmail())
-                .password(passwordEncoder.encode(request.getPassword())) // Encriptación con BCrypt
-                .activo(false) // Inactivo hasta que verifique su correo
+                .password(passwordEncoder.encode(request.getPassword()))
+                .activo(false)
                 .tokenVerificacion(tokenVerificacion)
                 .rol(rolHuesped)
                 .build();
 
         usuarioRepository.save(usuario);
-
-        // Enviar correo de verificación
         emailService.enviarCorreoVerificacion(usuario.getEmail(), tokenVerificacion);
 
         return "Usuario registrado con éxito. Revisa tu correo electrónico para verificar la cuenta.";

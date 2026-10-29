@@ -25,18 +25,18 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // Rutas públicas (incluyendo el nuevo portal de inicio y API de habitaciones
-                        // por hotel)
-                        .requestMatchers("/", "/inicio", "/api/auth/**", "/login", "/registro/cliente",
-                                "/css/**", "/js/**", "/images/**", "/api/hotel/**",
-                                "/api/hoteles/chat**", "/api/auth/registrar/admin/**")
-                        .permitAll()
-
-                        // Rutas exclusivas del recepcionista
-                        .requestMatchers("/administracion/**", "/hoteles/guardar").hasRole("RECEPCIONISTA")
+                        // Rutas exclusivas del recepcionista / administrador (evalúa primero para
+                        // blindar)
+                        .requestMatchers("/administracion/**", "/hoteles/guardar", "/api/auth/registrar/admin/**")
+                        .hasRole("RECEPCIONISTA")
 
                         // Rutas exclusivas del cliente/huésped
                         .requestMatchers("/cliente/**").hasRole("HUESPED")
+
+                        // Rutas públicas
+                        .requestMatchers("/", "/inicio", "/api/auth/register", "/api/auth/verificar", "/api/auth/login",
+                                "/login", "/registro/cliente", "/css/**", "/js/**", "/images/**", "/api/hotel/**")
+                        .permitAll()
 
                         .anyRequest().authenticated())
                 .formLogin(form -> form

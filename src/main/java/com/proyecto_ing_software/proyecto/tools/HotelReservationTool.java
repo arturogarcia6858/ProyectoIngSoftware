@@ -125,7 +125,7 @@ public class HotelReservationTool {
             double total = noches * tarifaNoche;
             Usuario usuario = null;
             if (request.idUsuario() != null) {
-                usuario = usuarioRepository.findById(request.idUsuario().intValue()).orElse(null);
+                usuario = usuarioRepository.findById(request.idUsuario().longValue()).orElse(null);
             }
             if (usuario == null && request.correoHuesped() != null) {
                 usuario = usuarioRepository.findByEmail(request.correoHuesped()).orElse(null);

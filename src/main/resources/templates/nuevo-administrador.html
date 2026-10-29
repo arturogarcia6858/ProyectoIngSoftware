@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cuenta de Administrador - Grand Aurora Hotels</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
+  </head>
+  <body>
+    <div class="full-page-container">
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
+      <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar}"></div>
+
+        <main>
+          <form
+            th:action="@{/administracion/administradores/guardar}"
+            th:object="${adminUser}"
+            method="post"
+            class="form-card"
+          >
+            <input type="hidden" th:field="*{idUsuario}" />
+
+            <div
+              class="d-flex align-items-center gap-3 mb-4 pb-3 border-divider"
+            >
+              <a
+                th:href="@{/administracion/administradores}"
+                class="btn btn-outline-secondary btn-sm"
+              >
+                ← Regresar
+              </a>
+              <div>
+                <span class="text-info small fw-bold text-uppercase"
+                  >Credenciales de Acceso</span
+                >
+                <h3
+                  class="fw-bold m-0 text-white"
+                  th:text="${adminUser.idUsuario != null ? 'Editar Administrador' : 'Registrar Nuevo Administrador'}"
+                >
+                  Nuevo Administrador
+                </h3>
+              </div>
+            </div>
+
+            <div
+              class="alert alert-danger alert-dismissible fade show mb-4"
+              role="alert"
+              th:if="${error}"
+            >
+              <span th:text="${error}"></span>
+              <button
+                type="button"
+                class="btn-close btn-close-white"
+                data-bs-dismiss="alert"
+              ></button>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <label class="form-label text-uppercase"
+                  >Nombre Completo *</label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  th:field="*{nombre}"
+                  required
+                  maxlength="150"
+                  placeholder="Ej. Arturo García López"
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label text-uppercase"
+                  >Correo Electrónico Institucional *</label
+                >
+                <input
+                  type="email"
+                  class="form-control"
+                  th:field="*{email}"
+                  required
+                  maxlength="100"
+                  placeholder="admin@grandaurora.com"
+                />
+              </div>
+
+              <div class="col-md-6">
+                <label
+                  class="form-label text-uppercase"
+                  th:text="${adminUser.idUsuario != null ? 'Nueva Contraseña (Opcional)' : 'Contraseña de Acceso *'}"
+                >
+                  Contraseña *
+                </label>
+                <input
+                  type="password"
+                  name="rawPassword"
+                  class="form-control"
+                  th:required="${adminUser.idUsuario == null}"
+                  minlength="6"
+                  placeholder="Mínimo 6 caracteres"
+                  autocomplete="new-password"
+                />
+                <div class="form-text" th:if="${adminUser.idUsuario != null}">
+                  Déjalo en blanco si deseas conservar la contraseña actual.
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label text-uppercase"
+                  >Estado de la Cuenta *</label
+                >
+                <select class="form-select" th:field="*{activo}">
+                  <option th:value="true">Activa (Acceso inmediato)</option>
+                  <option th:value="false">Inactiva (Acceso suspendido)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-3 border-divider pt-4">
+              <a
+                th:href="@{/administracion/administradores}"
+                class="btn btn-outline-secondary px-4"
+              >
+                Cancelar
+              </a>
+              <button type="submit" class="btn btn-primary px-4 fw-semibold">
+                Guardar Administrador
+              </button>
+            </div>
+          </form>
+        </main>
+      </div>
+    </div>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+  </body>
+</html>

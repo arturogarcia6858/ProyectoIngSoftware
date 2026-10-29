@@ -52,6 +52,12 @@ public class ControllerAdmin {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
+    @Autowired
+    private com.proyecto_ing_software.proyecto.repository.RolRepository rolRepository;
+
+    @Autowired
+    private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+
     @GetMapping("/administracion")
     public String inicio() {
         return "redirect:/administracion/index";
@@ -573,5 +579,232 @@ public class ControllerAdmin {
     @GetMapping("/administracion/asistente/chat")
     public String mostrarVistaChat() {
         return "asistente"; // Nombre del archivo HTML en templates
+    }
+
+    // =========================================================================
+    // CRUD DE ADMINISTRADORES / RECEPCIONISTAS (EXCLUSIVO PERFIL RECEPCIONISTA)
+    // =========================================================================
+
+    @GetMapping("/administracion/administradores")
+    public String listarAdministradores(Model model) {
+        List<com.proyecto_ing_software.proyecto.models.Usuario> listaAdmins = usuarioRepository
+                .findByRolNombre("ROLE_RECEPCIONISTA");
+        model.addAttribute("listaAdministradores", listaAdmins);
+        return "administradores";
+    }
+
+    @GetMapping("/administracion/administradores/nuevo")
+    public String nuevoAdministrador(Model model) {
+        com.proyecto_ing_software.proyecto.models.Usuario admin = new com.proyecto_ing_software.proyecto.models.Usuario();
+        admin.setActivo(true);
+        model.addAttribute("adminUser", admin);
+        return "nuevo-administrador";
+    }
+
+    @GetMapping("/administracion/administradores/editar/{id}")
+    public String editarAdministrador(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        com.proyecto_ing_software.proyecto.models.Usuario admin = usuarioRepository.findById(id).orElse(null);
+        if (admin == null) {
+            redirectAttributes.addFlashAttribute("error", "El administrador solicitado no existe.");
+            return "redirect:/administracion/administradores";
+        }
+        model.addAttribute("adminUser", admin);
+        return "nuevo-administrador";
+    }
+
+    @PostMapping("/administracion/administradores/guardar")
+    public String guardarAdministrador(
+            @ModelAttribute("adminUser") com.proyecto_ing_software.proyecto.models.Usuario formAdmin,
+            @RequestParam(value = "rawPassword", required = false) String rawPassword,
+            RedirectAttributes redirectAttributes,
+            Model model) {
+
+        boolean esNuevo = (formAdmin.getIdUsuario() == null);
+
+        // 1. Validar duplicidad de correo electrónico
+        if (esNuevo) {
+            if (usuarioRepository.existsByEmail(formAdmin.getEmail())) {
+                model.addAttribute("error", "Error: Ya existe una cuenta registrada con este correo electrónico.");
+                model.addAttribute("adminUser", formAdmin);
+                return "nuevo-administrador";
+            }
+            if (rawPassword == null || rawPassword.trim().length() < 6) {
+                model.addAttribute("error", "Error: La contraseña debe tener al menos 6 caracteres.");
+                model.addAttribute("adminUser", formAdmin);
+                return "nuevo-administrador";
+            }
+        } else {
+            if (usuarioRepository.existsByEmailAndIdUsuarioNot(formAdmin.getEmail(), formAdmin.getIdUsuario())) {
+                model.addAttribute("error", "Error: El correo electrónico ingresado ya pertenece a otro usuario.");
+                model.addAttribute("adminUser", formAdmin);
+                return "nuevo-administrador";
+            }
+        }
+
+        com.proyecto_ing_software.proyecto.models.Rol rolAdmin = rolRepository.findByNombre("ROLE_RECEPCIONISTA")
+                .orElseThrow(() -> new RuntimeException("Error: No existe ROLE_RECEPCIONISTA en la base de datos."));
+
+        if (esNuevo) {
+            com.proyecto_ing_software.proyecto.models.Usuario nuevo = new com.proyecto_ing_software.proyecto.models.Usuario();
+            nuevo.setNombre(formAdmin.getNombre());
+            nuevo.setEmail(formAdmin.getEmail());
+            nuevo.setPassword(passwordEncoder.encode(rawPassword.trim()));
+            nuevo.setActivo(formAdmin.getActivo() != null ? formAdmin.getActivo() : true);
+            nuevo.setRol(rolAdmin);
+            usuarioRepository.save(nuevo);
+            redirectAttributes.addFlashAttribute("exito", "Administrador registrado exitosamente.");
+        } else {
+            com.proyecto_ing_software.proyecto.models.Usuario existente = usuarioRepository
+                    .findById(formAdmin.getIdUsuario()).orElseThrow();
+            existente.setNombre(formAdmin.getNombre());
+            existente.setEmail(formAdmin.getEmail());
+            existente.setActivo(formAdmin.getActivo() != null ? formAdmin.getActivo() : true);
+            existente.setRol(rolAdmin);
+
+            // Si escribieron una nueva contraseña en la edición, la ciframos y actualizamos
+            if (rawPassword != null && !rawPassword.trim().isEmpty()) {
+                if (rawPassword.trim().length() < 6) {
+                    model.addAttribute("error", "Error: La nueva contraseña debe tener al menos 6 caracteres.");
+                    model.addAttribute("adminUser", formAdmin);
+                    return "nuevo-administrador";
+                }
+                existente.setPassword(passwordEncoder.encode(rawPassword.trim()));
+            }
+            usuarioRepository.save(existente);
+            redirectAttributes.addFlashAttribute("exito", "Datos del administrador actualizados correctamente.");
+        }
+
+        return "redirect:/administracion/administradores";
+    }
+
+    @GetMapping("/administracion/administradores/eliminar/{id}")
+    public String eliminarAdministrador(
+            @PathVariable Long id,
+            org.springframework.security.core.Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        com.proyecto_ing_software.proyecto.models.Usuario target = usuarioRepository.findById(id).orElse(null);
+        if (target == null) {
+            redirectAttributes.addFlashAttribute("error", "El administrador no fue encontrado.");
+            return "redirect:/administracion/administradores";
+        }
+
+        // Evitar que el administrador en sesión borre su propia cuenta activa
+        if (authentication != null && target.getEmail().equalsIgnoreCase(authentication.getName())) {
+            redirectAttributes.addFlashAttribute("error",
+                    "Por seguridad, no puedes eliminar tu propia cuenta en sesión.");
+            return "redirect:/administracion/administradores";
+        }
+
+        usuarioRepository.deleteById(id);
+        redirectAttributes.addFlashAttribute("exito", "Cuenta de administrador eliminada correctamente.");
+        return "redirect:/administracion/administradores";
+    }
+
+    // =========================================================================
+    // CRUD DE CLIENTES / HUÉSPEDES (EXCLUSIVO PERFIL RECEPCIONISTA)
+    // =========================================================================
+
+    @GetMapping("/administracion/clientes")
+    public String listarClientes(Model model) {
+        List<com.proyecto_ing_software.proyecto.models.Usuario> listaClientes = usuarioRepository
+                .findByRolNombre("ROLE_HUESPED");
+        model.addAttribute("listaClientes", listaClientes);
+        return "clientes";
+    }
+
+    @GetMapping("/administracion/clientes/nuevo")
+    public String nuevoCliente(Model model) {
+        com.proyecto_ing_software.proyecto.models.Usuario cliente = new com.proyecto_ing_software.proyecto.models.Usuario();
+        cliente.setActivo(true);
+        model.addAttribute("clienteUser", cliente);
+        return "nuevo-cliente";
+    }
+
+    @GetMapping("/administracion/clientes/editar/{id}")
+    public String editarCliente(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        com.proyecto_ing_software.proyecto.models.Usuario cliente = usuarioRepository.findById(id).orElse(null);
+        if (cliente == null) {
+            redirectAttributes.addFlashAttribute("error", "El cliente solicitado no existe.");
+            return "redirect:/administracion/clientes";
+        }
+        model.addAttribute("clienteUser", cliente);
+        return "nuevo-cliente";
+    }
+
+    @PostMapping("/administracion/clientes/guardar")
+    public String guardarCliente(
+            @ModelAttribute("clienteUser") com.proyecto_ing_software.proyecto.models.Usuario formCliente,
+            @RequestParam(value = "rawPassword", required = false) String rawPassword,
+            RedirectAttributes redirectAttributes,
+            Model model) {
+
+        boolean esNuevo = (formCliente.getIdUsuario() == null);
+
+        if (esNuevo) {
+            if (usuarioRepository.existsByEmail(formCliente.getEmail())) {
+                model.addAttribute("error", "Error: Ya existe un cliente registrado con este correo electrónico.");
+                model.addAttribute("clienteUser", formCliente);
+                return "nuevo-cliente";
+            }
+            if (rawPassword == null || rawPassword.trim().length() < 6) {
+                model.addAttribute("error", "Error: La contraseña debe tener al menos 6 caracteres.");
+                model.addAttribute("clienteUser", formCliente);
+                return "nuevo-cliente";
+            }
+        } else {
+            if (usuarioRepository.existsByEmailAndIdUsuarioNot(formCliente.getEmail(), formCliente.getIdUsuario())) {
+                model.addAttribute("error", "Error: El correo electrónico ingresado ya pertenece a otro usuario.");
+                model.addAttribute("clienteUser", formCliente);
+                return "nuevo-cliente";
+            }
+        }
+
+        com.proyecto_ing_software.proyecto.models.Rol rolHuesped = rolRepository.findByNombre("ROLE_HUESPED")
+                .orElseThrow(() -> new RuntimeException("Error: No existe el rol ROLE_HUESPED en la base de datos."));
+
+        if (esNuevo) {
+            com.proyecto_ing_software.proyecto.models.Usuario nuevo = new com.proyecto_ing_software.proyecto.models.Usuario();
+            nuevo.setNombre(formCliente.getNombre());
+            nuevo.setEmail(formCliente.getEmail());
+            nuevo.setPassword(passwordEncoder.encode(rawPassword.trim()));
+            nuevo.setActivo(formCliente.getActivo() != null ? formCliente.getActivo() : true);
+            nuevo.setRol(rolHuesped);
+            usuarioRepository.save(nuevo);
+            redirectAttributes.addFlashAttribute("exito", "Cliente registrado exitosamente.");
+        } else {
+            com.proyecto_ing_software.proyecto.models.Usuario existente = usuarioRepository
+                    .findById(formCliente.getIdUsuario()).orElseThrow();
+            existente.setNombre(formCliente.getNombre());
+            existente.setEmail(formCliente.getEmail());
+            existente.setActivo(formCliente.getActivo() != null ? formCliente.getActivo() : true);
+            existente.setRol(rolHuesped);
+
+            if (rawPassword != null && !rawPassword.trim().isEmpty()) {
+                if (rawPassword.trim().length() < 6) {
+                    model.addAttribute("error", "Error: La nueva contraseña debe tener al menos 6 caracteres.");
+                    model.addAttribute("clienteUser", formCliente);
+                    return "nuevo-cliente";
+                }
+                existente.setPassword(passwordEncoder.encode(rawPassword.trim()));
+            }
+            usuarioRepository.save(existente);
+            redirectAttributes.addFlashAttribute("exito", "Datos del cliente actualizados correctamente.");
+        }
+
+        return "redirect:/administracion/clientes";
+    }
+
+    @GetMapping("/administracion/clientes/eliminar/{id}")
+    public String eliminarCliente(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        com.proyecto_ing_software.proyecto.models.Usuario target = usuarioRepository.findById(id).orElse(null);
+        if (target == null) {
+            redirectAttributes.addFlashAttribute("error", "El cliente no fue encontrado.");
+            return "redirect:/administracion/clientes";
+        }
+
+        usuarioRepository.deleteById(id);
+        redirectAttributes.addFlashAttribute("exito", "Cuenta de cliente eliminada correctamente.");
+        return "redirect:/administracion/clientes";
     }
 }
