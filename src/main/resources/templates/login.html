@@ -30,10 +30,12 @@
               width: 40px;
               height: 40px;
               border-radius: 11px;
-              background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+              background: #506266;
+              border: 1px solid #92a68a;
               display: flex;
               align-items: center;
               justify-content: center;
+              box-shadow: 0 4px 12px rgba(80, 98, 102, 0.2);
             "
           >
             <svg
@@ -42,8 +44,10 @@
               height="20"
               viewBox="0 0 24 24"
               fill="none"
-              stroke="#ffffff"
+              stroke="#F5DD9D"
               stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
             >
               <path d="M3 21h18" />
               <path d="M5 21V7l8-4v18" />
@@ -134,54 +138,103 @@
               <div class="col-4">
                 <div
                   class="fs-3 fw-bold text-info"
-                  th:text="${hotelesPublicos != null and !hotelesPublicos.isEmpty() ? hotelesPublicos.size() : '5+'}"
+                  th:text="${hotelesPublicos != null and !hotelesPublicos.isEmpty() ? hotelesPublicos.size() : '4'}"
                 >
-                  3
+                  4
                 </div>
                 <div class="small text-light">Sucursales Activas</div>
               </div>
               <div class="col-4">
                 <div class="fs-3 fw-bold text-white">24/7</div>
-                <div class="big text-light">
-                  <span class="text-gradient-aurora">Asistente Luchito</span>
-                </div>
+                <div class="small text-light">Asistente Luchito</div>
               </div>
             </div>
           </div>
 
+          <!-- TARJETA ÚNICA DINÁMICA (ALTERNA SOLA ENTRE LOS TIPOS DE HABITACIÓN SIN CORTAR EL DIFUMINADO) -->
           <div class="col-lg-5">
-            <div class="hotel-showcase-card p-3">
+            <div class="hotel-showcase-card p-3" id="dynamicHeroCard">
               <div
                 class="hotel-card-img-wrapper rounded-4 mb-3"
                 style="height: 280px"
               >
                 <img
+                  id="dynRoomImg"
                   src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1000&q=80"
-                  alt="Suite Presidencial Grand Aurora"
+                  alt="Categoría de Habitación"
+                  style="
+                    transition:
+                      opacity 0.45s ease,
+                      transform 0.6s ease;
+                  "
                 />
-                <span class="hotel-city-badge">Suite Presidencial</span>
+                <span class="hotel-city-badge" id="dynRoomBadge"
+                  >Suite Presidencial</span
+                >
+                <span
+                  id="dynRoomCapacidad"
+                  class="hotel-city-badge"
+                  style="
+                    left: auto;
+                    right: 14px;
+                    color: #34d399;
+                    border-color: rgba(52, 211, 153, 0.45);
+                  "
+                  >4 personas</span
+                >
               </div>
-              <div class="px-2 pb-2">
+
+              <div
+                class="px-2 pb-1"
+                id="dynRoomTextContent"
+                style="transition: opacity 0.45s ease"
+              >
                 <div
                   class="d-flex justify-content-between align-items-center mb-2"
                 >
-                  <h5 class="fw-bold text-white m-0">Grand Aurora Flagship</h5>
-                  <span class="badge bg-success-subtle">Reserva Inmediata</span>
+                  <h5 class="fw-bold text-white m-0" id="dynRoomTitle">
+                    Suite Presidencial
+                  </h5>
+                  <div>
+                    <span class="fs-5 fw-bold text-info" id="dynRoomPrice"
+                      >$3,200.00</span
+                    >
+                    <small class="text-light"> MXN / noche</small>
+                  </div>
                 </div>
-                <p class="text-light small mb-0" style="opacity: 0.88">
-                  Alberca infinita climatizada, spa de autor, gastronomía
-                  internacional y check-in digital sin filas.
+                <p
+                  class="text-light small mb-0"
+                  style="opacity: 0.9; min-height: 42px"
+                  id="dynRoomDesc"
+                >
+                  Suite de lujo para familias o grupos, incluye cama King, sala
+                  de estar y balcón.
                 </p>
               </div>
+            </div>
+
+            <!-- Datos ocultos generados por Thymeleaf desde la BD para alimentar la rotación automática -->
+            <div id="datosTiposHabitacion" class="d-none">
+              <div
+                class="item-tipo-dato"
+                th:each="t : ${tiposPublicos}"
+                th:attr="
+                  data-nombre=${t.nombre},
+                  data-capacidad=${t.capacidad + (t.capacidad == 1 ? ' persona' : ' personas')},
+                  data-precio=${'$' + #numbers.formatDecimal(t.precioBase, 1, 'COMMA', 2, 'POINT')},
+                  data-descripcion=${t.descripcion},
+                  data-img=${#strings.containsIgnoreCase(t.nombre, 'suite') ? 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1000&q=80' : (#strings.containsIgnoreCase(t.nombre, 'doble') ? 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80' : 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1000&q=80')}
+                "
+              ></div>
             </div>
           </div>
         </div>
 
         <!-- CATÁLOGO DINÁMICO DE HOTELES DESDE LA BD -->
-        <div class="mt-5 pt-4">
+        <div class="mt-5 pt-4 pb-5">
           <div class="mb-4">
             <span class="text-info fw-bold small text-uppercase"
-              >Nuestros Hoteles</span
+              >Nuestras Propiedades</span
             >
             <h2 class="fw-bold text-white m-0">Sucursales Grand Aurora</h2>
           </div>
@@ -232,224 +285,6 @@
                       Reservar
                     </button>
                   </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- CATEGORÍAS DE HABITACIONES (CON HOVER ELEVADO) Y MENÚ DE HABITACIONES DISPONIBLES -->
-        <div
-          class="mt-5 pt-4 pb-5"
-          th:if="${tiposPublicos != null and !tiposPublicos.isEmpty()}"
-        >
-          <div
-            class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3"
-          >
-            <div>
-              <span class="text-info fw-bold small text-uppercase"
-                >Confort a tu medida</span
-              >
-              <h2 class="fw-bold text-white m-0">Categorías de Habitaciones</h2>
-            </div>
-
-            <!-- Menú Desplegable / Botón para abrir el Explorador de Habitaciones Disponibles -->
-            <div class="d-flex flex-wrap align-items-center gap-2">
-              <button
-                type="button"
-                class="public-tab-pill active"
-                data-bs-toggle="collapse"
-                data-bs-target="#menuHabitacionesDisponibles"
-                aria-expanded="false"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                >
-                  <rect x="3" y="3" width="7" height="7" />
-                  <rect x="14" y="3" width="7" height="7" />
-                  <rect x="14" y="14" width="7" height="7" />
-                  <rect x="3" y="14" width="7" height="7" />
-                </svg>
-                <span>Menú de Habitaciones Disponibles</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Tarjetas de Categorías con animación Hover de elevación -->
-          <div class="row g-4 mb-4">
-            <div class="col-12 col-md-4" th:each="t : ${tiposPublicos}">
-              <div class="panel-card room-category-card">
-                <div class="d-flex justify-content-between align-items-center">
-                  <h4 class="fw-bold text-white m-0" th:text="${t.nombre}">
-                    Suite
-                  </h4>
-                  <span
-                    class="badge bg-success-subtle"
-                    th:text="${t.capacidad + ' personas'}"
-                    >2 personas</span
-                  >
-                </div>
-                <p
-                  class="text-light small my-2"
-                  style="opacity: 0.88"
-                  th:text="${t.descripcion}"
-                >
-                  Descripción de la categoría
-                </p>
-                <div
-                  class="mt-auto pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center"
-                >
-                  <div>
-                    <span
-                      class="fs-4 fw-bold text-info"
-                      th:text="${'$' + #numbers.formatDecimal(t.precioBase, 1, 'COMMA', 2, 'POINT')}"
-                      >$1,200.00</span
-                    >
-                    <small class="text-light"> MXN / noche</small>
-                  </div>
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-light"
-                    th:attr="data-tipo-nombre=${t.nombre}"
-                    onclick="
-                      filtrarMenuDisponiblesPorCategoria(
-                        this.getAttribute('data-tipo-nombre'),
-                      )
-                    "
-                  >
-                    Ver disponibles
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- MENÚ INTERACTIVO DE HABITACIONES DISPONIBLES EN TIEMPO REAL -->
-          <div class="collapse show" id="menuHabitacionesDisponibles">
-            <div
-              class="panel-card mt-3"
-              style="border-color: rgba(56, 189, 248, 0.35)"
-            >
-              <div
-                class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 border-bottom border-secondary border-opacity-25"
-              >
-                <div>
-                  <span class="text-info small fw-bold text-uppercase"
-                    >Disponibilidad</span
-                  >
-                  <h4 class="fw-bold text-white m-0">
-                    Habitaciones Disponibles para Reservar
-                  </h4>
-                </div>
-
-                <!-- Filtros por Píldoras de Categoría y Selector de Sucursal -->
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                  <button
-                    type="button"
-                    class="public-tab-pill active btn-filtro-cat"
-                    data-cat="TODAS"
-                    onclick="aplicarFiltroCatPublico(this, 'TODAS')"
-                  >
-                    Todas
-                  </button>
-                  <button
-                    type="button"
-                    class="public-tab-pill btn-filtro-cat"
-                    th:each="t : ${tiposPublicos}"
-                    th:attr="data-cat=${t.nombre}"
-                    th:text="${t.nombre}"
-                    onclick="
-                      aplicarFiltroCatPublico(
-                        this,
-                        this.getAttribute('data-cat'),
-                      )
-                    "
-                  ></button>
-
-                  <select
-                    id="filtroHotelPublico"
-                    class="form-select form-select-sm w-auto ms-md-2"
-                    onchange="filtrarTarjetasDisponiblesPublico()"
-                  >
-                    <option value="TODOS">Todas las sucursales</option>
-                    <option
-                      th:each="h : ${hotelesPublicos}"
-                      th:value="${h.name}"
-                      th:text="${h.name}"
-                    ></option>
-                  </select>
-                </div>
-              </div>
-
-              <!-- Grid de Habitaciones Disponibles -->
-              <div class="row g-3 mt-1" id="gridHabitacionesPublicas">
-                <div
-                  class="col-12 col-sm-6 col-md-4 col-lg-3 item-hab-publica"
-                  th:each="hab : ${habitacionesDisponiblesPublicas}"
-                  th:attr="data-categoria=${hab.tipoHabitacion.nombre}, data-hotel=${hab.hotel.name}"
-                >
-                  <div
-                    class="p-3 rounded-3 h-100 d-flex flex-column justify-content-between room-category-card"
-                    style="
-                      background: rgba(15, 23, 42, 0.9);
-                      border: 1px solid rgba(148, 163, 184, 0.2);
-                    "
-                  >
-                    <div>
-                      <div
-                        class="d-flex justify-content-between align-items-center mb-2"
-                      >
-                        <span
-                          class="fw-bold text-info fs-5"
-                          th:text="${hab.numero}"
-                          >H1-101</span
-                        >
-                        <span class="badge bg-success-subtle">Disponible</span>
-                      </div>
-                      <div
-                        class="fw-semibold text-white small"
-                        th:text="${hab.hotel.name}"
-                      >
-                        Hotel
-                      </div>
-                      <div
-                        class="text-light small opacity-75"
-                        th:text="${hab.tipoHabitacion.nombre + ' · Piso ' + hab.piso}"
-                      >
-                        Categoría
-                      </div>
-                    </div>
-                    <div
-                      class="mt-3 pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center"
-                    >
-                      <span
-                        class="fw-bold text-success small"
-                        th:text="${'$' + #numbers.formatDecimal(hab.tipoHabitacion.precioBase, 1, 'COMMA', 2, 'POINT') + ' MXN'}"
-                        >$800.00</span
-                      >
-                      <button
-                        type="button"
-                        class="btn btn-sm btn-primary py-1 px-2"
-                        style="font-size: 0.75rem"
-                        onclick="cambiarTabPublico('login')"
-                      >
-                        Reservar
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div
-                  class="col-12 text-center py-4 text-light"
-                  th:if="${#lists.isEmpty(habitacionesDisponiblesPublicas)}"
-                >
-                  No hay habitaciones disponibles en este momento.
                 </div>
               </div>
             </div>
@@ -752,6 +587,60 @@
           card.style.display = coincideCat && coincideHotel ? "" : "none";
         });
       }
+
+      (function iniciarRotacionAutomaticaCategorias() {
+        const nodosDatos = document.querySelectorAll(
+          "#datosTiposHabitacion .item-tipo-dato",
+        );
+        if (!nodosDatos || nodosDatos.length === 0) return;
+
+        const categorias = Array.from(nodosDatos).map((el) => ({
+          nombre: el.getAttribute("data-nombre"),
+          capacidad: el.getAttribute("data-capacidad"),
+          precio: el.getAttribute("data-precio"),
+          descripcion: el.getAttribute("data-descripcion"),
+          img: el.getAttribute("data-img"),
+        }));
+
+        const imgEl = document.getElementById("dynRoomImg");
+        const badgeEl = document.getElementById("dynRoomBadge");
+        const capEl = document.getElementById("dynRoomCapacidad");
+        const titleEl = document.getElementById("dynRoomTitle");
+        const priceEl = document.getElementById("dynRoomPrice");
+        const descEl = document.getElementById("dynRoomDesc");
+        const textWrap = document.getElementById("dynRoomTextContent");
+
+        let indexActual = 0;
+
+        function pintarCategoria(cat) {
+          if (!imgEl) return;
+          imgEl.style.opacity = "0.2";
+          if (textWrap) textWrap.style.opacity = "0.2";
+
+          setTimeout(() => {
+            imgEl.src = cat.img;
+            badgeEl.textContent = cat.nombre;
+            capEl.textContent = cat.capacidad;
+            titleEl.textContent = cat.nombre;
+            priceEl.textContent = cat.precio;
+            descEl.textContent = cat.descripcion;
+
+            imgEl.style.opacity = "1";
+            if (textWrap) textWrap.style.opacity = "1";
+          }, 280);
+        }
+
+        // Mostrar la primera categoría al cargar
+        pintarCategoria(categorias[0]);
+
+        // Si hay más de una categoría, alternar automáticamente cada 3.8 segundos
+        if (categorias.length > 1) {
+          setInterval(() => {
+            indexActual = (indexActual + 1) % categorias.length;
+            pintarCategoria(categorias[indexActual]);
+          }, 3800);
+        }
+      })();
     </script>
   </body>
 </html>

@@ -3,11 +3,36 @@
   <body>
     <!-- FRAGMENTO 1: HEADER SUPERIOR GLOBAL -->
     <div th:fragment="mi-header">
-      <header class="hotel-banner px-4 py-2 shadow-sm">
+      <header class="hotel-banner px-3 px-md-4 py-2 shadow-sm">
         <div
-          class="container-fluid d-flex justify-content-between align-items-center"
+          class="container-fluid d-flex justify-content-between align-items-center px-0"
         >
-          <div class="d-flex align-items-center gap-3">
+          <!-- Izquierda: Botón Hamburguesa (Móvil) + Marca Corporativa -->
+          <div class="d-flex align-items-center gap-2 gap-md-3">
+            <button
+              type="button"
+              class="btn-hamburger-mobile d-lg-none"
+              onclick="window.toggleMobileSidebar()"
+              aria-label="Abrir menú de navegación"
+              title="Menú"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </button>
+
             <div class="brand-emblem">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -15,7 +40,7 @@
                 height="22"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#ffffff"
+                stroke="#F5DD9D"
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -31,16 +56,22 @@
             </div>
             <div class="hotel-brand-wrapper">
               <div class="hotel-brand-title">GRAND AURORA</div>
-              <div class="hotel-brand-subtitle">
+              <div class="hotel-brand-subtitle d-none d-sm-block">
                 Luxury Hotel &amp; Suites Management
               </div>
             </div>
           </div>
 
-          <div class="d-flex align-items-center gap-3">
-            <div class="user-badge px-3 py-1" th:if="${usuario != null}">
+          <!-- Derecha: Usuario y Cierre de Sesión -->
+          <div class="d-flex align-items-center gap-2 gap-md-3">
+            <div
+              class="user-badge px-2 px-md-3 py-1"
+              th:if="${usuario != null}"
+            >
               <span class="status-dot"></span>
-              <span class="fw-bold text-light small" th:text="${usuario.nombre}"
+              <span
+                class="fw-bold text-light small user-name-truncate"
+                th:text="${usuario.nombre}"
                 >Usuario</span
               >
             </div>
@@ -50,6 +81,7 @@
               class="btn-logout-custom"
               data-bs-toggle="modal"
               data-bs-target="#logoutModal"
+              title="Cerrar sesión"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -66,11 +98,18 @@
                 <polyline points="16 17 21 12 16 7"></polyline>
                 <line x1="21" y1="12" x2="9" y2="12"></line>
               </svg>
-              <span>Salir</span>
+              <span class="d-none d-sm-inline">Salir</span>
             </button>
           </div>
         </div>
       </header>
+
+      <!-- Fondo translúcido para el menú Offcanvas en móvil -->
+      <div
+        id="mobileSidebarBackdrop"
+        class="mobile-sidebar-backdrop"
+        onclick="window.closeMobileSidebar()"
+      ></div>
 
       <!-- Modal de Confirmación de Cierre de Sesión -->
       <div
@@ -83,7 +122,7 @@
         <div class="modal-dialog modal-dialog-centered">
           <div class="modal-content custom-dark-modal">
             <div class="modal-header border-0 pb-0">
-              <h5 class="modal-title fw-bold text-white" id="logoutModalLabel">
+              <h5 class="modal-title fw-bold" id="logoutModalLabel">
                 Confirmar cierre de sesión
               </h5>
               <button
@@ -93,13 +132,13 @@
                 aria-label="Close"
               ></button>
             </div>
-            <div class="modal-body text-light py-4 fs-6">
+            <div class="modal-body py-4 fs-6">
               ¿Deseas finalizar tu sesión actual en el sistema?
             </div>
             <div class="modal-footer border-0 pt-0">
               <button
                 type="button"
-                class="btn btn-outline-light btn-sm px-3 fw-semibold"
+                class="btn btn-outline-secondary btn-sm px-3 fw-semibold"
                 data-bs-dismiss="modal"
               >
                 Cancelar
@@ -122,7 +161,7 @@
         </div>
       </div>
 
-      <!-- MODAL GLOBAL DE CONFIRMACIÓN DEL SISTEMA (Reemplaza a window.confirm) -->
+      <!-- MODAL GLOBAL DE CONFIRMACIÓN DEL SISTEMA -->
       <div
         class="modal fade"
         id="systemConfirmModal"
@@ -141,9 +180,9 @@
                     width: 36px;
                     height: 36px;
                     border-radius: 10px;
-                    background: rgba(239, 68, 68, 0.16);
-                    border: 1px solid rgba(239, 68, 68, 0.4);
-                    color: #f87171;
+                    background: rgba(185, 28, 28, 0.12);
+                    border: 1px solid rgba(185, 28, 28, 0.35);
+                    color: #b91c1c;
                     display: flex;
                     align-items: center;
                     justify-content: center;
@@ -167,10 +206,7 @@
                     <line x1="12" y1="17" x2="12.01" y2="17" />
                   </svg>
                 </div>
-                <h5
-                  class="modal-title fw-bold text-white m-0"
-                  id="sysConfirmTitle"
-                >
+                <h5 class="modal-title fw-bold m-0" id="sysConfirmTitle">
                   Confirmar acción
                 </h5>
               </div>
@@ -181,7 +217,7 @@
                 aria-label="Cerrar"
               ></button>
             </div>
-            <div class="modal-body text-light py-3" id="sysConfirmMessage">
+            <div class="modal-body py-3" id="sysConfirmMessage">
               ¿Estás seguro de realizar esta acción?
             </div>
             <div class="modal-footer border-0 pt-1">
@@ -204,7 +240,7 @@
         </div>
       </div>
 
-      <!-- MODAL GLOBAL DE AVISO DEL SISTEMA (Reemplaza a window.alert) -->
+      <!-- MODAL GLOBAL DE AVISO DEL SISTEMA -->
       <div
         class="modal fade"
         id="systemAlertModal"
@@ -217,16 +253,14 @@
         >
           <div class="modal-content custom-dark-modal p-2">
             <div class="modal-header border-0 pb-1">
-              <h5 class="modal-title fw-bold text-white m-0">
-                Aviso del Sistema
-              </h5>
+              <h5 class="modal-title fw-bold m-0">Aviso del Sistema</h5>
               <button
                 type="button"
                 class="btn-close"
                 data-bs-dismiss="modal"
               ></button>
             </div>
-            <div class="modal-body text-light py-3" id="sysAlertMessage"></div>
+            <div class="modal-body py-3" id="sysAlertMessage"></div>
             <div class="modal-footer border-0 pt-1">
               <button
                 type="button"
@@ -247,86 +281,152 @@
           left: 0;
           width: 100%;
           height: 72px;
-          z-index: 1030;
+          z-index: 1045;
           display: flex;
           align-items: center;
-          background: rgba(6, 9, 19, 0.92) !important;
-          backdrop-filter: blur(18px);
-          border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+          background: #506266 !important;
+          border-bottom: 3px solid #bcc499;
+          box-shadow: 0 4px 18px rgba(80, 98, 102, 0.2);
         }
-        .brand-emblem {
+        .btn-hamburger-mobile {
           width: 40px;
           height: 40px;
-          border-radius: 11px;
-          background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+          border-radius: 10px;
+          background: rgba(245, 221, 157, 0.14);
+          border: 1px solid rgba(245, 221, 157, 0.45);
+          color: #f5dd9d;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 0;
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+        .btn-hamburger-mobile:hover,
+        .btn-hamburger-mobile:active {
+          background: #f5dd9d;
+          color: #506266;
+        }
+        .brand-emblem {
+          width: 38px;
+          height: 38px;
+          border-radius: 10px;
+          background: #7b8f8a;
+          border: 1px solid #f5dd9d;
           display: flex;
           align-items: center;
           justify-content: center;
-          box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+          flex-shrink: 0;
         }
         .hotel-brand-title {
-          font-size: 1.15rem;
-          letter-spacing: 2px;
-          color: #ffffff;
+          font-size: 1.08rem;
+          letter-spacing: 1.8px;
+          color: #f5dd9d !important;
           font-weight: 800;
           line-height: 1.1;
         }
         .hotel-brand-subtitle {
-          font-size: 0.72rem;
-          color: #cbd5e1 !important;
+          font-size: 0.7rem;
+          color: #faf8f5 !important;
+          opacity: 0.9;
         }
         .user-badge {
-          background: rgba(255, 255, 255, 0.06);
+          background: rgba(255, 255, 255, 0.12);
           border-radius: 999px;
-          border: 1px solid rgba(255, 255, 255, 0.14);
+          border: 1px solid rgba(245, 221, 157, 0.45);
           display: inline-flex;
           align-items: center;
-          gap: 0.5rem;
+          gap: 0.45rem;
+        }
+        .user-badge span {
+          color: #ffffff !important;
+        }
+        .user-name-truncate {
+          max-width: 130px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
         }
         .status-dot {
           width: 8px;
           height: 8px;
           border-radius: 50%;
-          background: #34d399;
+          background: #f5dd9d;
+          flex-shrink: 0;
         }
         .btn-logout-custom {
-          background: rgba(239, 68, 68, 0.14);
-          border: 1px solid rgba(239, 68, 68, 0.35);
-          color: #fca5a5;
+          background: rgba(245, 221, 157, 0.15);
+          border: 1px solid rgba(245, 221, 157, 0.5);
+          color: #f5dd9d;
           border-radius: 10px;
-          padding: 0.45rem 0.95rem;
+          padding: 0.45rem 0.85rem;
           font-size: 0.82rem;
           font-weight: 600;
           display: inline-flex;
           align-items: center;
-          gap: 0.45rem;
+          gap: 0.4rem;
           transition: all 0.2s ease;
           cursor: pointer;
         }
         .btn-logout-custom:hover {
-          background: rgba(239, 68, 68, 0.28);
-          border-color: #ef4444;
-          color: #ffffff;
+          background: #f5dd9d;
+          border-color: #f5dd9d;
+          color: #506266;
         }
         .custom-dark-modal {
-          background: #0f172a !important;
-          border: 1px solid rgba(96, 165, 250, 0.3) !important;
-          border-radius: 16px !important;
-          color: #ffffff !important;
+          background: #faf8f5 !important;
+          border: 2px solid #92a68a !important;
+          border-radius: 18px !important;
+          color: #263336 !important;
+          box-shadow: 0 20px 45px rgba(80, 98, 102, 0.28) !important;
+        }
+        .custom-dark-modal .modal-title,
+        .custom-dark-modal .modal-body {
+          color: #263336 !important;
         }
         .custom-dark-modal .btn-close {
-          filter: invert(1) grayscale(100%) brightness(200%);
+          filter: none !important;
+          opacity: 0.7;
         }
       </style>
 
-      <!-- Librerías Markdown/Sanitize globales para que el Chat funcione en navegación SPA -->
       <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
       <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
       <script th:src="@{/js/spa-router.js}" defer></script>
     </div>
 
-    <!-- FRAGMENTO 2: SIDEBAR PERSISTENTE DE RECEPCIONISTA (SOLO VECTORES SVG) -->
+    <!-- FRAGMENTO 2: SIDEBAR PERSISTENTE DE RECEPCIONISTA -->
     <aside th:fragment="mi-sidebar">
+      <!-- Cabecera interna del menú Offcanvas (Solo visible en Móvil) -->
+      <div
+        class="d-flex d-lg-none justify-content-between align-items-center px-2 pb-3 mb-2 border-bottom border-secondary border-opacity-25"
+      >
+        <span
+          class="fw-bold small text-uppercase"
+          style="color: #506266; letter-spacing: 0.08em"
+          >Menú de Navegación</span
+        >
+        <button
+          type="button"
+          class="btn-icon-action btn-icon-edit"
+          onclick="window.closeMobileSidebar()"
+          aria-label="Cerrar menú"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
       <div class="sidebar-group-label">Operación Principal</div>
       <a th:href="@{/administracion/index}" class="nav-btn">
         <svg
@@ -356,21 +456,6 @@
         </svg>
         <span>Nueva Reservación</span>
       </a>
-      <a th:href="@{/administracion/asistente/chat}" class="nav-btn">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path
-            d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
-          />
-        </svg>
-        <span>Asistente IA Luchito</span>
-      </a>
-
       <div class="sidebar-group-label mt-2">Catálogos e Inventario</div>
       <a th:href="@{/administracion/hoteles}" class="nav-btn">
         <svg
@@ -416,7 +501,6 @@
         </svg>
         <span>Categorías y Tarifas</span>
       </a>
-
       <a th:href="@{/administracion/administradores}" class="nav-btn">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -424,8 +508,6 @@
           fill="none"
           stroke="currentColor"
           stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
         >
           <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
           <circle cx="8.5" cy="7" r="4" />
@@ -433,8 +515,6 @@
         </svg>
         <span>Administradores</span>
       </a>
-
-      <div class="sidebar-group-label">Huéspedes</div>
       <a th:href="@{/administracion/clientes}" class="nav-btn">
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -442,8 +522,6 @@
           fill="none"
           stroke="currentColor"
           stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
         >
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
           <circle cx="9" cy="7" r="4" />
@@ -544,10 +622,53 @@
       </a>
     </aside>
 
-    <!-- FRAGMENTO 3: SIDEBAR PERSISTENTE DE CLIENTE (SOLO VECTORES SVG) -->
+    <!-- FRAGMENTO 3: SIDEBAR PERSISTENTE DE CLIENTE -->
     <aside th:fragment="mi-sidebar-cliente">
+      <div
+        class="d-flex d-lg-none justify-content-between align-items-center px-2 pb-3 mb-2 border-bottom border-secondary border-opacity-25"
+      >
+        <span
+          class="fw-bold small text-uppercase"
+          style="color: #506266; letter-spacing: 0.08em"
+          >Menú del Huésped</span
+        >
+        <button
+          type="button"
+          class="btn-icon-action btn-icon-edit"
+          onclick="window.closeMobileSidebar()"
+          aria-label="Cerrar menú"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+          >
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
       <div class="sidebar-group-label">Mi Estancia</div>
       <a th:href="@{/cliente/index}" class="nav-btn">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M3 21h18" />
+          <path d="M5 21V7l8-4v18" />
+          <path d="M19 21V11l-6-4" />
+        </svg>
+        <span>Explorar Hoteles</span>
+      </a>
+      <a th:href="@{/cliente/reservaciones}" class="nav-btn">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox="0 0 24 24"

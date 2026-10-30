@@ -63,14 +63,28 @@ public class ClienteController {
 
     @GetMapping("/index")
     public String indexCliente(Model model, Authentication authentication) {
-        String email = authentication.getName();
-        List<Reservacion> reservaciones = reservacionRepository.findByUsuarioEmail(email);
-        model.addAttribute("reservaciones", reservaciones);
+        List<Hoteles> hotelesActivos = hotelesRepo.findByActivo(true);
+        List<Habitaciones> disponibles = habitacionesRepo.findHabitacionesDisponibles();
+
+        model.addAttribute("hoteles", hotelesActivos != null ? hotelesActivos : new ArrayList<>());
+        model.addAttribute("habitacionesDisponibles", disponibles != null ? disponibles : new ArrayList<>());
         return "index-cliente";
     }
 
+    @GetMapping("/reservaciones")
+    public String misReservacionesCliente(Model model, Authentication authentication) {
+        String email = authentication.getName();
+        List<Reservacion> reservaciones = reservacionRepository.findByUsuarioEmail(email);
+        model.addAttribute("reservaciones", reservaciones);
+        return "reservaciones-cliente";
+    }
+
     @GetMapping("/reservacion/nueva")
-    public String nuevaReservacionCliente(Model model, Authentication authentication) {
+    public String nuevaReservacionCliente(
+            @RequestParam(required = false) Integer idHabitacion,
+            Model model,
+            Authentication authentication) {
+
         String email = authentication.getName();
         Usuario usuario = usuarioRepository.findByEmail(email).orElse(null);
 
@@ -81,6 +95,24 @@ public class ClienteController {
         }
         form.setAdultos(1);
         form.setNinos(0);
+
+        // Si el cliente seleccionó una habitación disponible desde las tarjetas del
+        // hotel, precargamos todo:
+        if (idHabitacion != null) {
+            Habitaciones habSeleccionada = habitacionesRepo.findById(idHabitacion).orElse(null);
+            if (habSeleccionada != null) {
+                form.setHabitacion(habSeleccionada.getId_habitacion());
+                if (habSeleccionada.getHotel() != null) {
+                    form.setIdHotel(habSeleccionada.getHotel().getId());
+                }
+                if (habSeleccionada.getTipoHabitacion() != null) {
+                    form.setIdTipoHabitacion(habSeleccionada.getTipoHabitacion().getId_tipo());
+                    form.setTarifaNoche(habSeleccionada.getTipoHabitacion().getPrecioBase());
+                    form.setTotal(habSeleccionada.getTipoHabitacion().getPrecioBase());
+                    form.setPendiente(habSeleccionada.getTipoHabitacion().getPrecioBase());
+                }
+            }
+        }
 
         model.addAttribute("reservationForm", form);
         model.addAttribute("hoteles", hotelesRepo.findByActivo(true));

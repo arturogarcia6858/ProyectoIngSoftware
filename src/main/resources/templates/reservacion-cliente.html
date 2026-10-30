@@ -294,7 +294,7 @@
     </div>
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
-    <script>
+    <script th:inline="javascript">
       (function () {
         let listaHabitacionesPorHotel = [];
         const formatMoneda = new Intl.NumberFormat("es-MX", {
@@ -318,58 +318,112 @@
         const folioInput = document.getElementById("folioInput");
         const displayFolioBadge = document.getElementById("displayFolioBadge");
 
+        const esEdicion = /*[[${modoEdicion}]]*/ false;
+
+        // Obtenemos el ID de la habitación tanto del atributo Thymeleaf como del parámetro ?idHabitacion= de la URL
+        function obtenerIdHabitacionObjetivo() {
+          const urlParams = new URLSearchParams(window.location.search);
+          const fromUrl = urlParams.get("idHabitacion");
+          const fromAttr = roomNumberSelect
+            ? roomNumberSelect.getAttribute("data-current-room")
+            : "";
+          return fromUrl || fromAttr || "";
+        }
+
+        function obtenerIdDeObjetoHabitacion(hab) {
+          return hab.id_habitacion ?? hab.idHabitacion ?? hab.id ?? "";
+        }
+
+        function obtenerIdTipoDeObjetoHabitacion(hab) {
+          if (hab.idTipo != null) return hab.idTipo;
+          if (hab.id_tipo != null) return hab.id_tipo;
+          if (hab.tipoHabitacion) {
+            return (
+              hab.tipoHabitacion.id_tipo ?? hab.tipoHabitacion.idTipo ?? ""
+            );
+          }
+          if (hab.tipo) {
+            return hab.tipo.id_tipo ?? hab.tipo.idTipo ?? "";
+          }
+          return "";
+        }
+
         function configurarFechas() {
           const tzOffset = new Date().getTimezoneOffset() * 60000;
           const today = new Date(Date.now() - tzOffset)
             .toISOString()
             .split("T")[0];
-          if (arrivalDate && !arrivalDate.value)
+          const tomorrow = new Date(Date.now() - tzOffset + 86400000)
+            .toISOString()
+            .split("T")[0];
+
+          if (arrivalDate) {
+            if (!arrivalDate.value) {
+              arrivalDate.value = today;
+            }
             arrivalDate.setAttribute("min", today);
-          if (departureDate && !departureDate.value)
-            departureDate.setAttribute("min", today);
+          }
+
+          if (departureDate) {
+            if (!departureDate.value) {
+              departureDate.value = tomorrow;
+            }
+            departureDate.setAttribute(
+              "min",
+              arrivalDate ? arrivalDate.value : today,
+            );
+          }
 
           if (arrivalDate) {
             arrivalDate.addEventListener("change", function () {
               if (departureDate) {
                 departureDate.setAttribute("min", this.value);
-                if (departureDate.value && departureDate.value < this.value) {
-                  departureDate.value = this.value;
+                if (departureDate.value && departureDate.value <= this.value) {
+                  const nextDay = new Date(
+                    new Date(this.value + "T00:00:00").getTime() + 86400000,
+                  )
+                    .toISOString()
+                    .split("T")[0];
+                  departureDate.value = nextDay;
                 }
               }
               calcularTotales();
             });
           }
+
           if (departureDate) {
             departureDate.addEventListener("change", calcularTotales);
           }
         }
 
-        function filtrarHabitacionesPorTipo() {
+        function filtrarHabitacionesPorTipo(idHabitacionForzada = "") {
           const idTipoSeleccionado = roomType.value;
-          const idHabitacionActual =
-            roomNumberSelect.getAttribute("data-current-room") || "";
+          const idObjetivo =
+            idHabitacionForzada || obtenerIdHabitacionObjetivo();
+
           roomNumberSelect.innerHTML =
             '<option value="">Selecciona una habitación...</option>';
 
-          if (!idTipoSeleccionado) return;
+          if (!idTipoSeleccionado) {
+            roomDetailsLabel.textContent =
+              "Selecciona un hotel y categoría para ver los detalles.";
+            return;
+          }
 
           const filtradas = listaHabitacionesPorHotel.filter((hab) => {
-            const idHab = hab.idHabitacion || hab.id_habitacion || hab.id;
-            if (
-              idHabitacionActual &&
-              String(idHab) === String(idHabitacionActual)
-            )
+            const idHab = String(obtenerIdDeObjetoHabitacion(hab));
+            // Si es la habitación objetivo (de la tarjeta o edición), siempre incluirla
+            if (idObjetivo && idHab === String(idObjetivo)) {
               return true;
+            }
 
-            const coincideTipo =
-              hab.idTipo == idTipoSeleccionado ||
-              hab.id_tipo == idTipoSeleccionado ||
-              (hab.tipoHabitacion &&
-                (hab.tipoHabitacion.id_tipo == idTipoSeleccionado ||
-                  hab.tipoHabitacion.idTipo == idTipoSeleccionado));
-
+            const idTipoHab = String(obtenerIdTipoDeObjetoHabitacion(hab));
+            const coincideTipo = idTipoHab === String(idTipoSeleccionado);
             const esDisponible =
-              hab.estado === "Disponible" || hab.estatus === "Disponible";
+              hab.estado === "Disponible" ||
+              hab.estatus === "Disponible" ||
+              hab.disponible === true;
+
             return coincideTipo && esDisponible;
           });
 
@@ -381,39 +435,54 @@
 
           filtradas.forEach((hab) => {
             const option = document.createElement("option");
-            const idHab = hab.idHabitacion || hab.id_habitacion || hab.id;
+            const idHab = String(obtenerIdDeObjetoHabitacion(hab));
             option.value = idHab;
-            option.textContent =
-              "Habitación " +
-              hab.numero +
-              (idHabitacionActual &&
-              String(idHab) === String(idHabitacionActual)
+
+            const esObjetivo = idObjetivo && idHab === String(idObjetivo);
+            const sufijo = esObjetivo
+              ? esEdicion
                 ? " (Tu habitación actual)"
-                : "");
+                : " (Seleccionada)"
+              : "";
+
+            option.textContent = "Habitación " + hab.numero + sufijo;
+            if (esObjetivo) {
+              option.selected = true;
+            }
             roomNumberSelect.appendChild(option);
           });
 
-          if (idHabitacionActual) roomNumberSelect.value = idHabitacionActual;
+          if (idObjetivo) {
+            roomNumberSelect.value = String(idObjetivo);
+          }
         }
 
         function calcularTotales() {
           let noches = 1;
-          if (arrivalDate.value && departureDate.value) {
+          if (
+            arrivalDate &&
+            departureDate &&
+            arrivalDate.value &&
+            departureDate.value
+          ) {
             const f1 = new Date(arrivalDate.value + "T00:00:00");
             const f2 = new Date(departureDate.value + "T00:00:00");
             if (f2 > f1) {
               noches = Math.ceil(Math.abs(f2 - f1) / (1000 * 60 * 60 * 24));
             }
           }
-          nightsInput.value = noches;
+          if (nightsInput) nightsInput.value = noches;
 
           const opt = roomType.options[roomType.selectedIndex];
-          const tarifa = opt
-            ? parseFloat(opt.getAttribute("data-precio")) || 0
-            : 0;
-          const desc = opt ? opt.getAttribute("data-descripcion") : "";
+          const tarifa =
+            opt && opt.value
+              ? parseFloat(opt.getAttribute("data-precio")) || 0
+              : 0;
+          const desc =
+            opt && opt.value ? opt.getAttribute("data-descripcion") : "";
+
           roomDetailsLabel.textContent =
-            desc || "Selecciona una categoría para ver lo que incluye.";
+            desc || "Selecciona un hotel y categoría para ver los detalles.";
 
           const total = tarifa * noches;
           displayTarifa.textContent = formatMoneda.format(tarifa);
@@ -422,6 +491,7 @@
           hiddenTarifa.value = tarifa;
           hiddenTotal.value = total;
           if (
+            !esEdicion ||
             !hiddenPendiente.value ||
             parseFloat(hiddenPendiente.value) === 0
           ) {
@@ -432,46 +502,67 @@
           }
         }
 
-        function cargarHabitacionesDeHotel(idHotel, mantenerActual = false) {
-          if (!idHotel) return;
+        function cargarHabitacionesDeHotel(idHotel, mantenerSeleccion = false) {
+          if (!idHotel) {
+            roomNumberSelect.innerHTML =
+              '<option value="">Selecciona primero un hotel...</option>';
+            return;
+          }
+
+          const idObjetivo = mantenerSeleccion
+            ? obtenerIdHabitacionObjetivo()
+            : "";
+
           fetch(`/api/hotel/${idHotel}`)
             .then((r) => r.json())
             .then((habs) => {
-              listaHabitacionesPorHotel = habs;
-              const idHabitacionActual =
-                roomNumberSelect.getAttribute("data-current-room") || "";
-              if (mantenerActual && idHabitacionActual) {
-                const habActual = listaHabitacionesPorHotel.find(
+              listaHabitacionesPorHotel = Array.isArray(habs) ? habs : [];
+
+              if (idObjetivo) {
+                const habEncontrada = listaHabitacionesPorHotel.find(
                   (h) =>
-                    String(h.idHabitacion || h.id_habitacion || h.id) ===
-                    String(idHabitacionActual),
+                    String(obtenerIdDeObjetoHabitacion(h)) ===
+                    String(idObjetivo),
                 );
-                if (habActual && habActual.tipoHabitacion) {
-                  roomType.value = habActual.tipoHabitacion.id_tipo;
+                if (habEncontrada) {
+                  const idTipo = obtenerIdTipoDeObjetoHabitacion(habEncontrada);
+                  if (idTipo) {
+                    roomType.value = String(idTipo);
+                  }
                 }
               }
-              filtrarHabitacionesPorTipo();
+
+              filtrarHabitacionesPorTipo(idObjetivo);
               calcularTotales();
             })
-            .catch((e) => console.error(e));
+            .catch((e) =>
+              console.error("Error cargando habitaciones del hotel:", e),
+            );
         }
 
         hotelSelect.addEventListener("change", function () {
+          // Si cambia manualmente de hotel, limpiamos el atributo previo
+          roomNumberSelect.setAttribute("data-current-room", "");
           cargarHabitacionesDeHotel(this.value, false);
         });
 
         roomType.addEventListener("change", function () {
-          filtrarHabitacionesPorTipo();
+          filtrarHabitacionesPorTipo("");
           calcularTotales();
         });
 
+        // Inicialización inmediata (compatible con carga directa y con spa-router.js)
         configurarFechas();
+
         if (!folioInput.value) {
           const nuevoFolio =
             "FOLIO-" + Math.floor(100000 + Math.random() * 900000);
           folioInput.value = nuevoFolio;
           if (displayFolioBadge) displayFolioBadge.textContent = nuevoFolio;
         }
+
+        calcularTotales();
+
         if (hotelSelect.value) {
           cargarHabitacionesDeHotel(hotelSelect.value, true);
         }

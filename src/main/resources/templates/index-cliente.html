@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mi Portal de Huésped - Grand Aurora Hotels</title>
+    <title>Explorar Hoteles - Grand Aurora Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
@@ -15,327 +15,198 @@
         <div th:replace="~{fragments/header :: mi-sidebar-cliente}"></div>
 
         <main>
+          <!-- CATÁLOGO DE HOTELES (ARRIBA) -->
           <div class="main-card">
             <div
               class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
             >
               <div>
                 <span class="text-info small fw-bold text-uppercase"
-                  >Portal Exclusivo de Huésped</span
+                  >Reserva Directa por Sucursal</span
                 >
                 <h3 class="fw-bold m-0 text-white">
-                  Mis Reservaciones Activas
+                  Nuestros Hoteles y Habitaciones Disponibles
                 </h3>
-              </div>
-
-              <div class="d-flex align-items-center gap-3">
-                <a
-                  th:href="@{/cliente/reservacion/nueva}"
-                  class="btn btn-primary fw-semibold"
+                <small class="text-light"
+                  >Selecciona un hotel para desplegar sus habitaciones
+                  disponibles y reservar con un clic.</small
                 >
-                  + Nueva Reservación
-                </a>
-                <a
-                  th:href="@{/cliente/asistente/chat}"
-                  class="btn-ai-fullbot"
-                  title="Asistente IA Luchito"
+              </div>
+            </div>
+
+            <!-- Tarjetas de Hoteles Registrados (SIEMPRE ARRIBA) -->
+            <div class="row g-4 mb-4">
+              <div
+                class="col-12 col-md-6 col-xl-4"
+                th:each="h, iterStat : ${hoteles}"
+              >
+                <div class="hotel-showcase-card room-category-card">
+                  <div class="hotel-card-img-wrapper" style="height: 195px">
+                    <img
+                      th:src="${iterStat.index % 3 == 0 ? 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80' : (iterStat.index % 3 == 1 ? 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80')}"
+                      alt="Sucursal Hotelera"
+                    />
+                    <span class="hotel-city-badge" th:text="${h.ciudad}"
+                      >Ciudad</span
+                    >
+                  </div>
+
+                  <div
+                    class="p-4 d-flex flex-column flex-grow-1 justify-content-between"
+                  >
+                    <div>
+                      <h5 class="fw-bold text-white mb-1" th:text="${h.name}">
+                        Nombre del Hotel
+                      </h5>
+                      <p
+                        class="text-light small mb-2"
+                        style="opacity: 0.85"
+                        th:text="${h.direccion}"
+                      >
+                        Dirección
+                      </p>
+                      <div
+                        class="small text-info fw-semibold mb-3"
+                        th:text="${'Tel: ' + h.telefono}"
+                      >
+                        Teléfono
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="btn btn-primary w-100 fw-semibold d-flex align-items-center justify-content-center gap-2"
+                      th:attr="data-hotel-id=${h.id}, data-hotel-name=${h.name}"
+                      onclick="
+                        desplegarHabitacionesDeHotel(
+                          this.getAttribute('data-hotel-id'),
+                          this.getAttribute('data-hotel-name'),
+                        )
+                      "
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                      </svg>
+                      <span>Ver habitaciones disponibles</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL DESPLEGABLE DE HABITACIONES (SE MUESTRA ABAJO AL SELECCIONAR UN HOTEL) -->
+            <div
+              id="contenedorHabitacionesHotel"
+              class="mt-4 pt-4 border-top border-secondary border-opacity-25 d-none"
+            >
+              <div
+                class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2"
+              >
+                <div>
+                  <span class="text-info small fw-bold text-uppercase"
+                    >Disponibilidad Inmediata</span
+                  >
+                  <h4
+                    class="fw-bold text-white m-0"
+                    id="tituloHotelSeleccionado"
+                  >
+                    Habitaciones Disponibles
+                  </h4>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  onclick="cerrarPanelHabitacionesCliente()"
                 >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 740 740"
-                    class="robot-icon"
-                  >
-                    <g class="robot-antennas">
-                      <rect x="69" y="207" width="23" height="98" rx="11.5" />
-                      <rect x="648" y="207" width="23" height="98" rx="11.5" />
-                    </g>
-                    <path
-                      class="robot-ears"
-                      d="M121 283 C84 294 63 327 63 370 C63 413 84 446 121 457 C108 429 103 400 103 370 C103 340 109 309 121 283Z"
-                    />
-                    <path
-                      class="robot-ears"
-                      d="M619 283 C656 294 677 327 677 370 C677 413 656 446 619 457 C632 429 637 400 637 370 C637 340 631 309 619 283Z"
-                    />
-                    <path
-                      class="robot-head"
-                      d="M370 151 C225 151 115 249 115 370 C115 436 145 493 194 529 C193 550 185 569 175 582 C199 579 219 570 237 557 C276 578 322 590 370 590 C516 590 625 492 625 370 C625 249 516 151 370 151Z"
-                    />
-                    <path
-                      class="robot-face"
-                      d="M248 247 H492 C535 247 571 302 571 370 C571 438 535 493 492 493 H248 C205 493 169 438 169 370 C169 302 205 247 248 247Z"
-                    />
-                    <path
-                      class="robot-eye"
-                      d="M235 356 C243 337 258 326 276 326 C294 326 308 338 316 356 C319 364 312 370 304 367 C285 360 266 360 246 367 C238 370 231 365 235 356Z"
-                    />
-                    <path
-                      class="robot-eye"
-                      d="M424 356 C432 337 447 326 465 326 C483 326 497 338 505 356 C508 364 501 370 493 367 C474 360 455 360 435 367 C427 370 420 365 424 356Z"
-                    />
-                    <path
-                      class="robot-smile"
-                      d="M348 397 C361 414 380 414 393 397"
-                    />
-                  </svg>
-                </a>
+                  Cerrar listado
+                </button>
               </div>
-            </div>
 
-            <div
-              th:if="${exito}"
-              class="alert alert-success alert-dismissible fade show mb-3"
-              role="alert"
-            >
-              <strong th:text="${exito}"></strong>
-              <button
-                type="button"
-                class="btn-close btn-close-white"
-                data-bs-dismiss="alert"
-              ></button>
-            </div>
-            <div
-              th:if="${error}"
-              class="alert alert-danger alert-dismissible fade show mb-3"
-              role="alert"
-            >
-              <strong th:text="${error}"></strong>
-              <button
-                type="button"
-                class="btn-close btn-close-white"
-                data-bs-dismiss="alert"
-              ></button>
-            </div>
-
-            <!-- Tarjetas KPI con vectores SVG -->
-            <div class="kpi-grid">
-              <div class="kpi-card">
-                <div>
-                  <div class="kpi-label">Reservaciones Totales</div>
+              <div class="row g-3" id="gridHabitacionesCliente">
+                <div
+                  class="col-12 col-sm-6 col-md-4 col-xl-3 tarjeta-hab-cliente"
+                  th:each="hab : ${habitacionesDisponibles}"
+                  th:attr="data-hotel-id=${hab.hotel.id}"
+                >
                   <div
-                    class="kpi-value"
-                    th:text="${reservaciones != null ? reservaciones.size() : 0}"
+                    class="panel-card room-category-card justify-content-between"
                   >
-                    0
-                  </div>
-                </div>
-                <div class="kpi-icon">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <rect x="3" y="4" width="18" height="18" rx="2" />
-                    <line x1="16" y1="2" x2="16" y2="6" />
-                    <line x1="8" y1="2" x2="8" y2="6" />
-                    <line x1="3" y1="10" x2="21" y2="10" />
-                  </svg>
-                </div>
-              </div>
-              <div class="kpi-card">
-                <div>
-                  <div class="kpi-label">Huésped Titular</div>
-                  <div
-                    class="kpi-value fs-5 text-truncate"
-                    th:text="${usuario != null ? usuario.nombre : 'Huésped'}"
-                  >
-                    Nombre
-                  </div>
-                </div>
-                <div class="kpi-icon">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                    <circle cx="12" cy="7" r="4" />
-                  </svg>
-                </div>
-              </div>
-              <div class="kpi-card">
-                <div>
-                  <div class="kpi-label">Concierge Virtual IA</div>
-                  <div class="kpi-value fs-6 text-info">
-                    Luchito Disponible 24/7
-                  </div>
-                </div>
-                <div class="kpi-icon">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <path
-                      d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"
-                    />
-                  </svg>
-                </div>
-              </div>
-            </div>
+                    <div>
+                      <div
+                        class="d-flex justify-content-between align-items-center mb-2"
+                      >
+                        <span
+                          class="fw-bold text-info fs-5"
+                          th:text="${hab.numero}"
+                          >H1-101</span
+                        >
+                        <span class="badge bg-success-subtle">Disponible</span>
+                      </div>
+                      <h6
+                        class="fw-bold text-white mb-1"
+                        th:text="${hab.tipoHabitacion.nombre}"
+                      >
+                        Categoría
+                      </h6>
+                      <div
+                        class="small text-light mb-2"
+                        th:text="${'Piso ' + hab.piso + ' · Capacidad: ' + hab.tipoHabitacion.capacidad + ' pers.'}"
+                      >
+                        Piso 1
+                      </div>
+                      <p
+                        class="small text-light mb-0"
+                        style="opacity: 0.82; font-size: 0.78rem"
+                        th:text="${hab.tipoHabitacion.descripcion}"
+                      >
+                        Descripción de la habitación
+                      </p>
+                    </div>
 
-            <!-- Buscador Oscuro Unificado -->
-            <div class="row mb-3">
-              <div class="col-12 col-md-6 col-lg-4">
-                <div class="search-box-dark">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                  >
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
-                  <input
-                    type="text"
-                    id="clienteSearchInput"
-                    placeholder="Buscar por folio, hotel, habitación..."
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div class="table-responsive">
-              <table class="table table-hover align-middle" id="dataTable">
-                <thead>
-                  <tr>
-                    <th>FOLIO</th>
-                    <th>SUCURSAL (HOTEL)</th>
-                    <th>HABITACIÓN</th>
-                    <th>LLEGADA</th>
-                    <th>SALIDA</th>
-                    <th>TOTAL</th>
-                    <th>ESTATUS PAGO</th>
-                    <th class="text-center">ACCIONES</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr th:if="${#lists.isEmpty(reservaciones)}">
-                    <td colspan="8" class="text-center text-light py-5">
-                      No tienes reservaciones registradas todavía.
-                      <div class="mt-3">
-                        <a
-                          th:href="@{/cliente/reservacion/nueva}"
-                          class="btn btn-sm btn-primary"
-                          >Crear mi primera reservación</a
+                    <div
+                      class="mt-3 pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center"
+                    >
+                      <div>
+                        <span
+                          class="fw-bold text-success fs-6"
+                          th:text="${'$' + #numbers.formatDecimal(hab.tipoHabitacion.precioBase, 1, 'COMMA', 2, 'POINT')}"
+                          >$800.00</span
+                        >
+                        <small
+                          class="text-light d-block"
+                          style="font-size: 0.7rem"
+                          >MXN / noche</small
                         >
                       </div>
-                    </td>
-                  </tr>
+                      <a
+                        th:href="@{/cliente/reservacion/nueva(idHabitacion=${hab.id_habitacion})}"
+                        class="btn btn-sm btn-primary fw-semibold px-3"
+                      >
+                        Reservar
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-                  <tr class="data-row" th:each="res : ${reservaciones}">
-                    <td class="fw-bold text-info" th:text="${res.folio}">
-                      FOLIO-001
-                    </td>
-                    <td
-                      class="fw-semibold"
-                      th:text="${res.hotel != null ? res.hotel.name : 'Grand Aurora'}"
-                    >
-                      Hotel
-                    </td>
-                    <td>
-                      <span
-                        class="fw-bold"
-                        th:text="${res.habitacion != null ? res.habitacion.numero : 'N/A'}"
-                        >101</span
-                      >
-                      <small
-                        class="text-light d-block"
-                        th:if="${res.habitacion != null and res.habitacion.tipoHabitacion != null}"
-                        th:text="${res.habitacion.tipoHabitacion.nombre}"
-                        >Suite</small
-                      >
-                    </td>
-                    <td th:text="${res.fechaLlegada}">2026-10-26</td>
-                    <td th:text="${res.fechaSalida}">2026-10-28</td>
-                    <td
-                      class="fw-bold text-success"
-                      th:text="${res.total != null ? '$' + #numbers.formatDecimal(res.total, 1, 'COMMA', 2, 'POINT') : '$0.00'}"
-                    >
-                      $1,500.00
-                    </td>
-                    <td>
-                      <span
-                        class="badge border"
-                        th:classappend="${res.estatusPago == 'Pagado' ? 'bg-success-subtle' : (res.estatusPago == 'Parcial' ? 'bg-warning-subtle' : 'bg-danger-subtle')}"
-                        th:text="${res.estatusPago}"
-                        >Pendiente</span
-                      >
-                    </td>
-                    <td class="text-center">
-                      <div class="action-icons-group">
-                        <a
-                          th:href="@{/cliente/reservacion/editar/{id}(id=${res.folio})}"
-                          class="btn-icon-action btn-icon-edit"
-                          title="Editar reservación"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          >
-                            <path d="M12 20h9" />
-                            <path
-                              d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
-                            />
-                          </svg>
-                        </a>
-                        <a
-                          th:href="@{/cliente/reservacion/eliminar/{id}(id=${res.folio})}"
-                          class="btn-icon-action btn-icon-delete"
-                          title="Cancelar reservación"
-                          onclick="
-                            return confirm(
-                              '¿Deseas cancelar y eliminar esta reservación?',
-                            );
-                          "
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                          >
-                            <polyline points="3 6 5 6 21 6" />
-                            <path
-                              d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
-                            />
-                            <line x1="10" y1="11" x2="10" y2="17" />
-                            <line x1="14" y1="11" x2="14" y2="17" />
-                          </svg>
-                        </a>
-                      </div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <div
+                id="mensajeSinHabitacionesHotel"
+                class="text-center text-light py-4 d-none"
+              >
+                No hay habitaciones disponibles en esta sucursal en este
+                momento.
+              </div>
             </div>
           </div>
         </main>
@@ -344,20 +215,42 @@
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
     <script>
-      (function () {
-        const input = document.getElementById("clienteSearchInput");
-        if (!input) return;
-        input.addEventListener("keyup", function () {
-          const filter = this.value.toLowerCase();
-          document
-            .querySelectorAll("#dataTable tbody tr.data-row")
-            .forEach((row) => {
-              row.style.display = row.textContent.toLowerCase().includes(filter)
-                ? ""
-                : "none";
-            });
+      function desplegarHabitacionesDeHotel(hotelId, hotelName) {
+        const contenedor = document.getElementById(
+          "contenedorHabitacionesHotel",
+        );
+        const titulo = document.getElementById("tituloHotelSeleccionado");
+        const msgVacio = document.getElementById("mensajeSinHabitacionesHotel");
+        const tarjetas = document.querySelectorAll(".tarjeta-hab-cliente");
+
+        if (!contenedor) return;
+
+        titulo.textContent = "Habitaciones Disponibles — " + hotelName;
+        contenedor.classList.remove("d-none");
+
+        let visibles = 0;
+        tarjetas.forEach((card) => {
+          if (String(card.getAttribute("data-hotel-id")) === String(hotelId)) {
+            card.style.display = "";
+            visibles++;
+          } else {
+            card.style.display = "none";
+          }
         });
-      })();
+
+        if (msgVacio) {
+          msgVacio.classList.toggle("d-none", visibles > 0);
+        }
+
+        contenedor.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function cerrarPanelHabitacionesCliente() {
+        const contenedor = document.getElementById(
+          "contenedorHabitacionesHotel",
+        );
+        if (contenedor) contenedor.classList.add("d-none");
+      }
     </script>
   </body>
 </html>
