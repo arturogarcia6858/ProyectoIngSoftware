@@ -15,9 +15,11 @@ import com.proyecto_ing_software.proyecto.dto.EliminarReservacionRequest;
 import com.proyecto_ing_software.proyecto.models.Habitaciones;
 import com.proyecto_ing_software.proyecto.models.Hoteles;
 import com.proyecto_ing_software.proyecto.models.Reservacion;
+import com.proyecto_ing_software.proyecto.models.Usuario;
 import com.proyecto_ing_software.proyecto.repository.HabitacionesRepository;
 import com.proyecto_ing_software.proyecto.repository.HotelesRepository;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
+import com.proyecto_ing_software.proyecto.repository.UsuarioRepository;
 
 import jakarta.transaction.Transactional;
 
@@ -27,13 +29,15 @@ public class HotelReservationTool {
     private final ReservacionRepository reservacionRepository;
     private final HotelesRepository hotelesRepository;
     private final HabitacionesRepository habitacionesRepository;
+    private final UsuarioRepository usuarioRepository;
 
     public HotelReservationTool(ReservacionRepository reservacionRepository,
             HotelesRepository hotelesRepository,
-            HabitacionesRepository habitacionesRepository) {
+            HabitacionesRepository habitacionesRepository, UsuarioRepository usuarioRepository) {
         this.reservacionRepository = reservacionRepository;
         this.hotelesRepository = hotelesRepository;
         this.habitacionesRepository = habitacionesRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @Transactional
@@ -119,6 +123,13 @@ public class HotelReservationTool {
             int noches = (int) ChronoUnit.DAYS.between(llegada, salida);
             double tarifaNoche = habitacion.getTipoHabitacion().getPrecioBase();
             double total = noches * tarifaNoche;
+            Usuario usuario = null;
+            if (request.idUsuario() != null) {
+                usuario = usuarioRepository.findById(request.idUsuario().longValue()).orElse(null);
+            }
+            if (usuario == null && request.correoHuesped() != null) {
+                usuario = usuarioRepository.findByEmail(request.correoHuesped()).orElse(null);
+            }
 
             // Generar folio único
             String folio = "RES-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
@@ -142,6 +153,8 @@ public class HotelReservationTool {
                     .pendiente(total)
                     .estatusPago("Pendiente")
                     .notasPeticiones(request.notasPeticiones())
+                    .correoHuesped(usuario.getEmail())
+                    .usuario(usuario)
                     .build();
 
             reservacionRepository.saveAndFlush(reservacion);

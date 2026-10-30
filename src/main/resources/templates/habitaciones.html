@@ -3,141 +3,166 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HOTEL - Habitaciones Físicas</title>
-
+    <title>Inventario de Habitaciones - Grand Aurora Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
   <body>
-    <!-- Alerta si ocurre un duplicado u otro error -->
-
     <div class="full-page-container">
-      <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
-        <div
-          class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3"
-        >
-          <div>
-            <div class="hotel-brand-title">HOTEL</div>
-            <div class="hotel-brand-subtitle">Sistema de Gestión Hotelera</div>
-          </div>
-          <span class="badge bg-light text-dark fw-semibold px-3 py-2 border"
-            >👤 Arturo</span
-          >
-        </div>
-      </header>
+      <div th:replace="~{fragments/header :: mi-header}"></div>
 
       <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar}"></div>
+
         <main>
           <div class="main-card">
             <div
               class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
             >
-              <div class="d-flex align-items-center gap-3">
-                <a th:href="@{index}" class="btn btn-outline-secondary btn-sm">
-                  ← Regresar
-                </a>
-                <h3 class="fw-bold m-0" style="color: #1e293b">
-                  Inventario de Habitaciones
+              <div>
+                <span class="text-info small fw-bold text-uppercase"
+                  >Control de Espacios</span
+                >
+                <h3 class="fw-bold m-0 text-white">
+                  Inventario de Habitaciones Físicas
                 </h3>
               </div>
               <a
-                th:href="@{/habitaciones/nueva}"
+                th:href="@{/administracion/habitaciones/nueva}"
                 class="btn btn-primary fw-semibold shadow-sm"
-                >+ Nueva Habitación</a
               >
+                + Nueva Habitación
+              </a>
             </div>
+
             <div
               class="alert alert-success alert-dismissible fade show shadow-sm mb-3"
               role="alert"
               th:if="${exito}"
             >
-              <div>
-                <strong>✅ Éxito:</strong>
-                <span th:text="${exito}">Guardado correctamente</span>
-              </div>
+              <span th:text="${exito}"></span>
               <button
                 type="button"
-                class="btn-close"
+                class="btn-close btn-close-white"
                 data-bs-dismiss="alert"
-                aria-label="Close"
               ></button>
             </div>
 
             <div class="row mb-3">
               <div class="col-12 col-md-6 col-lg-4">
-                <div class="input-group shadow-sm">
-                  <span
-                    class="input-group-text bg-light border-end-0 text-muted"
-                    >🔍</span
+                <div class="search-box-dark">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
                   >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
                   <input
                     type="text"
                     id="searchInput"
-                    class="form-control border-start-0 ps-0 bg-light"
-                    placeholder="Buscar por número o estado..."
+                    placeholder="Buscar por número, hotel o estado..."
                   />
                 </div>
               </div>
             </div>
 
             <div class="table-responsive">
-              <table
-                class="table table-hover align-middle border"
-                id="dataTable"
-              >
-                <thead class="table-light">
+              <table class="table table-hover align-middle" id="dataTable">
+                <thead>
                   <tr>
                     <th>Sucursal (Hotel)</th>
                     <th>Número</th>
                     <th>Piso</th>
-                    <th>Tipo</th>
+                    <th>Categoría</th>
                     <th>Estado</th>
                     <th class="text-center">Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr class="data-row" th:each="hab : ${listaHabitaciones}">
-                    <!-- Usamos la navegación del objeto JPA -->
-                    <td th:text="${hab.hotel.name}">Hotel Centro</td>
-                    <td
-                      class="fw-bold fs-5 text-primary"
-                      th:text="${hab.numero}"
-                    >
+                    <td class="fw-semibold" th:text="${hab.hotel.name}">
+                      Hotel Centro
+                    </td>
+                    <td class="fw-bold text-info" th:text="${hab.numero}">
                       101
                     </td>
-                    <td th:text="${hab.piso}">1</td>
+                    <td th:text="${'Piso ' + hab.piso}">Piso 1</td>
                     <td th:text="${hab.tipoHabitacion.nombre}">Sencilla</td>
                     <td>
-                      <!-- Insignia dinámica basada en el estado (Libre/Ocupada/Mantenimiento) -->
                       <span
                         class="badge border"
-                        th:classappend="${hab.estado == 'Disponible' ? 'bg-success-subtle text-success border-success-subtle' : (hab.estado == 'Ocupada' ? 'bg-danger-subtle text-danger border-danger-subtle' : 'bg-warning-subtle text-warning-emphasis border-warning-subtle')}"
+                        th:classappend="${hab.estado == 'Disponible' ? 'bg-success-subtle' : (hab.estado == 'Ocupada' ? 'bg-danger-subtle' : 'bg-warning-subtle')}"
                         th:text="${hab.estado}"
                         >Disponible</span
                       >
                     </td>
                     <td class="text-center">
-                      <div class="btn-group">
+                      <div class="action-icons-group">
                         <a
-                          th:href="@{/habitaciones/editar/{id}(id=${hab.id_habitacion})}"
-                          class="btn btn-sm btn-outline-primary"
-                          >Editar</a
+                          th:href="@{/administracion/habitaciones/editar/{id}(id=${hab.id_habitacion})}"
+                          class="btn-icon-action btn-icon-edit"
+                          title="Editar habitación"
                         >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <path d="M12 20h9" />
+                            <path
+                              d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
+                            />
+                          </svg>
+                        </a>
                         <a
-                          th:href="@{/habitaciones/eliminar/{id}(id=${hab.id_habitacion})}"
-                          class="btn btn-sm btn-outline-danger"
+                          th:href="@{/administracion/habitaciones/eliminar/{id}(id=${hab.id_habitacion})}"
+                          class="btn-icon-action btn-icon-delete"
+                          title="Eliminar habitación"
                           onclick="
                             return confirm(
                               '¿Eliminar esta habitación del inventario?',
                             );
                           "
-                          >Borrar</a
                         >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <polyline points="3 6 5 6 21 6" />
+                            <path
+                              d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                            />
+                            <line x1="10" y1="11" x2="10" y2="17" />
+                            <line x1="14" y1="11" x2="14" y2="17" />
+                          </svg>
+                        </a>
                       </div>
                     </td>
                   </tr>
-                  <tr id="emptyMessageRow" th:if="${listaHabitaciones.empty}">
-                    <td colspan="6" class="text-center text-muted py-4">
+                  <tr
+                    id="emptyMessageRow"
+                    th:if="${#lists.isEmpty(listaHabitaciones)}"
+                  >
+                    <td colspan="6" class="text-center text-light py-5">
                       No hay habitaciones registradas.
                     </td>
                   </tr>
@@ -151,17 +176,18 @@
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
     <script>
-      document
-        .getElementById("searchInput")
-        .addEventListener("keyup", function () {
+      (function () {
+        const s = document.getElementById("searchInput");
+        if (!s) return;
+        s.addEventListener("keyup", function () {
           const filter = this.value.toLowerCase();
-          const rows = document.querySelectorAll(".data-row");
-          rows.forEach((row) => {
+          document.querySelectorAll(".data-row").forEach((row) => {
             row.style.display = row.textContent.toLowerCase().includes(filter)
               ? ""
               : "none";
           });
         });
+      })();
     </script>
   </body>
 </html>

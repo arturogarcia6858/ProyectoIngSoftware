@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión de Administradores - Grand Aurora Hotels</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
+  </head>
+  <body>
+    <div class="full-page-container">
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
+      <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar}"></div>
+
+        <main>
+          <div class="main-card">
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
+            >
+              <div>
+                <span class="text-info small fw-bold text-uppercase"
+                  >Seguridad y Control de Acceso</span
+                >
+                <h3 class="fw-bold m-0 text-white">
+                  Personal Administrativo y Recepcionistas
+                </h3>
+              </div>
+              <a
+                th:href="@{/administracion/administradores/nuevo}"
+                class="btn btn-primary fw-semibold shadow-sm"
+              >
+                + Nuevo Administrador
+              </a>
+            </div>
+
+            <div
+              class="alert alert-danger alert-dismissible fade show shadow-sm mb-3"
+              role="alert"
+              th:if="${error}"
+            >
+              <span th:text="${error}"></span>
+              <button
+                type="button"
+                class="btn-close btn-close-white"
+                data-bs-dismiss="alert"
+              ></button>
+            </div>
+
+            <div
+              class="alert alert-success alert-dismissible fade show shadow-sm mb-3"
+              role="alert"
+              th:if="${exito}"
+            >
+              <span th:text="${exito}"></span>
+              <button
+                type="button"
+                class="btn-close btn-close-white"
+                data-bs-dismiss="alert"
+              ></button>
+            </div>
+
+            <!-- Buscador Oscuro -->
+            <div class="row mb-3">
+              <div class="col-12 col-md-6 col-lg-4">
+                <div class="search-box-dark">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Buscar por nombre o correo..."
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle" id="dataTable">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nombre Completo</th>
+                    <th>Correo Electrónico</th>
+                    <th>Rol Asignado</th>
+                    <th>Estado de Cuenta</th>
+                    <th class="text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="data-row" th:each="adm : ${listaAdministradores}">
+                    <td class="fw-bold text-info" th:text="${adm.idUsuario}">
+                      1
+                    </td>
+                    <td>
+                      <span
+                        class="fw-semibold text-white"
+                        th:text="${adm.nombre}"
+                        >Nombre Admin</span
+                      >
+                      <span
+                        th:if="${usuario != null and usuario.email == adm.email}"
+                        class="badge bg-success-subtle ms-2"
+                        style="font-size: 0.68rem !important"
+                        >Sesión Actual</span
+                      >
+                    </td>
+                    <td th:text="${adm.email}">admin@hotel.com</td>
+                    <td>
+                      <span
+                        class="badge border border-info text-info"
+                        style="background: rgba(56, 189, 248, 0.12)"
+                      >
+                        Recepcionista / Admin
+                      </span>
+                    </td>
+                    <td>
+                      <span
+                        class="badge bg-success-subtle"
+                        th:if="${adm.activo}"
+                        >Verificado / Activo</span
+                      >
+                      <span
+                        class="badge bg-warning-subtle"
+                        th:unless="${adm.activo}"
+                        >Inactivo / Pendiente</span
+                      >
+                    </td>
+                    <td class="text-center">
+                      <div class="action-icons-group">
+                        <a
+                          th:href="@{/administracion/administradores/editar/{id}(id=${adm.idUsuario})}"
+                          class="btn-icon-action btn-icon-edit"
+                          title="Editar administrador"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <path d="M12 20h9" />
+                            <path
+                              d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
+                            />
+                          </svg>
+                        </a>
+                        <a
+                          th:if="${usuario == null or usuario.email != adm.email}"
+                          th:href="@{/administracion/administradores/eliminar/{id}(id=${adm.idUsuario})}"
+                          class="btn-icon-action btn-icon-delete"
+                          title="Eliminar administrador"
+                          onclick="
+                            return confirm(
+                              '¿Estás seguro de eliminar permanentemente esta cuenta de administrador?',
+                            );
+                          "
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <polyline points="3 6 5 6 21 6" />
+                            <path
+                              d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"
+                            />
+                            <line x1="10" y1="11" x2="10" y2="17" />
+                            <line x1="14" y1="11" x2="14" y2="17" />
+                          </svg>
+                        </a>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr
+                    id="emptyMessageRow"
+                    th:if="${#lists.isEmpty(listaAdministradores)}"
+                  >
+                    <td colspan="6" class="text-center text-light py-5">
+                      No hay administradores registrados.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+    <script>
+      (function () {
+        const s = document.getElementById("searchInput");
+        if (!s) return;
+        s.addEventListener("keyup", function () {
+          const filter = this.value.toLowerCase();
+          document.querySelectorAll(".data-row").forEach((row) => {
+            row.style.display = row.textContent.toLowerCase().includes(filter)
+              ? ""
+              : "none";
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

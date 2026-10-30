@@ -3,65 +3,45 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HOTEL - Disponibilidad por Piso y Hotel</title>
-
+    <title>Disponibilidad por Piso - Grand Aurora Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
   <body>
     <div class="full-page-container">
-      <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
-        <div
-          class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3"
-        >
-          <div>
-            <div class="hotel-brand-title">HOTEL</div>
-            <div class="hotel-brand-subtitle">Sistema de Gestión Hotelera</div>
-          </div>
-          <span class="badge bg-light text-dark fw-semibold px-3 py-2 border"
-            >👤 Arturo</span
-          >
-        </div>
-      </header>
+      <div th:replace="~{fragments/header :: mi-header}"></div>
 
       <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar}"></div>
+
         <main>
           <div class="main-card">
-            <!-- Encabezado con Botón Regresar y Título -->
-            <div
-              class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
-            >
-              <div class="d-flex align-items-center gap-3">
-                <a th:href="@{/index}" class="btn btn-outline-secondary btn-sm"
-                  >← Regresar</a
-                >
-                <h3 class="fw-bold m-0" style="color: #1e293b">
-                  Consulta: Habitaciones Disponibles por Piso y Hotel
-                </h3>
-              </div>
+            <div class="mb-4">
+              <span class="text-info small fw-bold text-uppercase"
+                >Distribución Vertical</span
+              >
+              <h3 class="fw-bold m-0 text-white">
+                Habitaciones Disponibles por Piso y Sucursal
+              </h3>
             </div>
 
-            <!-- Formularios de Filtro (Hotel + Piso) y Búsqueda Rápida -->
             <div class="row mb-4 g-3 align-items-end">
               <div class="col-12 col-xl-8">
                 <form
                   id="filterForm"
                   method="get"
-                  th:action="@{/consultas/habitaciones-disponibles-piso}"
+                  th:action="@{/administracion/consultas/habitaciones-disponibles-piso}"
                   class="row g-3"
                 >
-                  <!-- Selector de Sucursal / Hotel -->
                   <div class="col-12 col-md-6">
-                    <label
-                      for="hotelSelect"
-                      class="form-label fw-semibold text-secondary small"
-                      >Seleccionar Hotel / Sucursal:</label
+                    <label for="hotelSelect" class="form-label"
+                      >Seleccionar Sucursal:</label
                     >
                     <select
                       id="hotelSelect"
                       name="hotelId"
-                      class="form-select shadow-sm"
-                      onchange="this.form.submit()"
+                      class="form-select"
+                      onchange="this.form.requestSubmit()"
                     >
                       <option value="">-- Todos los hoteles --</option>
                       <option
@@ -73,18 +53,15 @@
                     </select>
                   </div>
 
-                  <!-- Selector de Piso (1 a 5) -->
                   <div class="col-12 col-md-6">
-                    <label
-                      for="pisoSelect"
-                      class="form-label fw-semibold text-secondary small"
-                      >Seleccionar Piso:</label
+                    <label for="pisoSelect" class="form-label"
+                      >Seleccionar Nivel / Piso:</label
                     >
                     <select
                       id="pisoSelect"
                       name="piso"
-                      class="form-select shadow-sm"
-                      onchange="this.form.submit()"
+                      class="form-select"
+                      onchange="this.form.requestSubmit()"
                     >
                       <option value="">-- Todos los pisos --</option>
                       <option
@@ -122,46 +99,56 @@
                 </form>
               </div>
 
-              <!-- Búsqueda rápida en texto -->
               <div class="col-12 col-xl-4 ms-auto">
-                <label
-                  for="searchInput"
-                  class="form-label fw-semibold text-secondary small"
+                <label for="searchInput" class="form-label"
                   >Búsqueda rápida:</label
                 >
-                <div class="input-group shadow-sm">
-                  <span
-                    class="input-group-text bg-light border-end-0 text-muted"
-                    >🔍</span
+                <div class="col-12 col-xl-4 ms-auto">
+                  <label for="searchInput" class="form-label"
+                    >Búsqueda rápida:</label
                   >
-                  <input
-                    type="text"
-                    id="searchInput"
-                    class="form-control border-start-0 ps-0 bg-light"
-                    placeholder="Buscar por número o tipo..."
-                  />
+                  <div class="search-box-dark">
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="16"
+                      height="16"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input
+                      type="text"
+                      id="searchInput"
+                      placeholder="Buscar por número o categoría..."
+                    />
+                  </div>
                 </div>
               </div>
             </div>
 
-            <!-- Tabla de Resultados -->
             <div class="table-responsive">
-              <table class="table table-hover align-middle border">
-                <thead class="table-light">
+              <table class="table table-hover align-middle">
+                <thead>
                   <tr>
-                    <th>Hotel (Sucursal)</th>
+                    <th>Sucursal (Hotel)</th>
                     <th>Habitación</th>
                     <th>Piso</th>
-                    <th>Tipo de Habitación</th>
+                    <th>Categoría</th>
                     <th>Capacidad</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr class="data-row" th:each="hab : ${habitaciones}">
                     <td th:text="${hab.hotel != null ? hab.hotel.name : 'N/A'}">
-                      Hotel Centro
+                      Hotel
                     </td>
-                    <td class="fw-bold text-primary" th:text="${hab.numero}">
+                    <td class="fw-bold text-info" th:text="${hab.numero}">
                       101
                     </td>
                     <td class="fw-semibold" th:text="${'Piso ' + hab.piso}">
@@ -175,22 +162,17 @@
                     <td
                       th:text="${hab.tipoHabitacion != null and hab.tipoHabitacion.capacidad != null ? hab.tipoHabitacion.capacidad + ' pers.' : 'N/A'}"
                     >
-                      1 pers.
+                      2 pers.
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(habitaciones)}">
+                    <td colspan="5" class="text-center text-muted py-5">
+                      No hay habitaciones disponibles en el piso y hotel
+                      seleccionados.
                     </td>
                   </tr>
                 </tbody>
               </table>
-            </div>
-
-            <!-- Mensaje cuando no hay registros -->
-            <div
-              th:if="${#lists.isEmpty(habitaciones)}"
-              class="text-center text-muted py-5"
-            >
-              <p class="fs-5 m-0">
-                No hay habitaciones disponibles en el piso y hotel
-                seleccionados.
-              </p>
             </div>
           </div>
         </main>
@@ -199,18 +181,18 @@
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
     <script>
-      // Búsqueda rápida en tiempo real sobre la tabla
-      document
-        .getElementById("searchInput")
-        .addEventListener("keyup", function () {
+      (function () {
+        const s = document.getElementById("searchInput");
+        if (!s) return;
+        s.addEventListener("keyup", function () {
           const filter = this.value.toLowerCase().trim();
-          const rows = document.querySelectorAll(".data-row");
-
-          rows.forEach((row) => {
-            const textContent = row.textContent.toLowerCase();
-            row.style.display = textContent.includes(filter) ? "" : "none";
+          document.querySelectorAll(".data-row").forEach((row) => {
+            row.style.display = row.textContent.toLowerCase().includes(filter)
+              ? ""
+              : "none";
           });
         });
+      })();
     </script>
   </body>
 </html>

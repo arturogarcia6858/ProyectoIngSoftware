@@ -2,41 +2,34 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
-    <title>HOTEL - Conteo de Habitaciones por Hotel</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Conteo por Sucursal - Grand Aurora Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
   <body>
     <div class="full-page-container">
-      <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
-        <div
-          class="container-fluid d-flex justify-content-between align-items-center"
-        >
-          <div>
-            <div class="hotel-brand-title">HOTEL</div>
-            <div class="hotel-brand-subtitle">Sistema de Gestión Hotelera</div>
-          </div>
-          <span class="badge bg-light text-dark fw-semibold px-3 py-2 border"
-            >👤 Arturo</span
-          >
-        </div>
-      </header>
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
       <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar}"></div>
+
         <main>
           <div class="main-card">
-            <div class="d-flex align-items-center gap-3 mb-4">
-              <a th:href="@{/index}" class="btn btn-outline-secondary btn-sm">
-                ← Regresar
-              </a>
-              <h3 class="fw-bold m-0" style="color: #1e293b">
-                Consulta: Hoteles Activos y Total de Habitaciones
+            <div class="mb-4">
+              <span class="text-info small fw-bold text-uppercase"
+                >Capacidad Instalada</span
+              >
+              <h3 class="fw-bold m-0 text-white">
+                Hoteles Activos y Total de Habitaciones
               </h3>
             </div>
+
             <div class="table-responsive">
-              <table class="table table-hover align-middle border">
-                <thead class="table-light">
+              <table class="table table-hover align-middle">
+                <thead>
                   <tr>
-                    <th>Nombre del Hotel</th>
+                    <th>Nombre de la Sucursal</th>
                     <th>Ciudad</th>
                     <th>Estado Operativo</th>
                     <th class="text-center">Total Habitaciones Registradas</th>
@@ -44,25 +37,20 @@
                 </thead>
                 <tbody>
                   <tr th:each="row : ${listaConteo}">
-                    <td class="fw-semibold text-dark" th:text="${row[0]}">
+                    <td class="fw-semibold" th:text="${row[0]}">
                       Hotel Centro
                     </td>
                     <td th:text="${row[1]}">CDMX</td>
-                    <td>
-                      <span
-                        class="badge bg-success-subtle text-success border border-success-subtle"
-                        >Activo</span
-                      >
-                    </td>
+                    <td><span class="badge bg-success-subtle">Activo</span></td>
                     <td
-                      class="text-center fw-bold text-primary fs-5"
+                      class="text-center fw-bold text-info fs-5"
                       th:text="${row[2]}"
                     >
                       12
                     </td>
                   </tr>
                   <tr th:if="${#lists.isEmpty(listaConteo)}">
-                    <td colspan="4" class="text-center text-muted py-4">
+                    <td colspan="4" class="text-center text-muted py-5">
                       No hay hoteles activos registrados.
                     </td>
                   </tr>

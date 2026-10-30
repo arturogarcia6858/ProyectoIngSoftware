@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acceso Restringido - Grand Aurora Hotels</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
+  </head>
+  <body
+    class="public-portal-body d-flex align-items-center justify-content-center"
+    style="min-height: 100vh"
+  >
+    <div class="blob-container">
+      <div class="bg-blob blob-1"></div>
+      <div class="bg-blob blob-2"></div>
+    </div>
+
+    <div
+      class="login-glass-card p-5 text-center spa-view-enter"
+      style="max-width: 440px"
+    >
+      <div
+        style="font-size: 4rem; font-weight: 800; line-height: 1"
+        class="text-gradient-aurora mb-2"
+      >
+        403
+      </div>
+      <h4 class="fw-bold text-white mb-2">Acceso No Autorizado</h4>
+      <p class="text-secondary small mb-4">
+        No cuentas con los permisos necesarios para visualizar esta sección o el
+        recurso solicitado no se encuentra disponible.
+      </p>
+      <div class="d-grid gap-2">
+        <a th:href="@{/login}" class="btn btn-primary py-2 fw-semibold"
+          >Ir al Portal Principal</a
+        >
+        <button onclick="history.back()" class="btn btn-outline-secondary py-2">
+          ← Regresar
+        </button>
+      </div>
+    </div>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+  </body>
+</html>

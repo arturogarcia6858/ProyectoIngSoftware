@@ -2,65 +2,53 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
-    <title>HOTEL - Búsqueda por Rango de Precio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Búsqueda por Rango de Precio - Grand Aurora Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
   <body>
     <div class="full-page-container">
-      <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
-        <div
-          class="container-fluid d-flex justify-content-between align-items-center"
-        >
-          <div>
-            <div class="hotel-brand-title">HOTEL</div>
-            <div class="hotel-brand-subtitle">Sistema de Gestión Hotelera</div>
-          </div>
-          <span class="badge bg-light text-dark fw-semibold px-3 py-2 border"
-            >👤 Arturo</span
-          >
-        </div>
-      </header>
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
       <div class="app-body">
+        <!-- Sidebar de opciones siempre visible -->
+        <div th:replace="~{fragments/header :: mi-sidebar}"></div>
+
         <main>
           <div class="main-card">
-            <div class="d-flex align-items-center gap-3 mb-4">
-              <a th:href="@{/index}" class="btn btn-outline-secondary btn-sm"
-                >← Regresar</a
+            <div class="mb-4">
+              <span class="text-info small fw-bold text-uppercase"
+                >Filtro Financiero</span
               >
-              <h3 class="fw-bold m-0" style="color: #1e293b">
+              <h3 class="fw-bold m-0 text-white">
                 Consulta: Habitaciones por Rango de Precio
               </h3>
             </div>
 
-            <!-- Mensaje de error enviado desde el Controlador o JavaScript -->
             <div
               id="errorAlertJS"
               class="alert alert-danger d-none mb-3"
               role="alert"
             >
-              ⚠️ El precio mínimo no puede ser mayor que el precio máximo.
+              El precio mínimo no puede ser mayor que el precio máximo.
             </div>
             <div
               th:if="${error}"
               class="alert alert-danger mb-3"
               role="alert"
               th:text="${error}"
-            >
-              ⚠️ Error de validación.
-            </div>
+            ></div>
 
             <form
               id="priceForm"
-              th:action="@{/consultas/precio-rango}"
+              th:action="@{/administracion/consultas/precio-rango}"
               method="get"
               class="filter-card"
             >
               <div class="row g-3 align-items-end">
                 <div class="col-md-4">
-                  <label class="form-label fw-semibold text-muted small"
-                    >Precio Mínimo ($)</label
-                  >
+                  <label class="form-label">Precio Mínimo ($ MXN)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -68,14 +56,13 @@
                     name="precioMin"
                     class="form-control"
                     th:value="${precioMin}"
+                    placeholder="Ej. 500"
                     required
                     min="0"
                   />
                 </div>
                 <div class="col-md-4">
-                  <label class="form-label fw-semibold text-muted small"
-                    >Precio Máximo ($)</label
-                  >
+                  <label class="form-label">Precio Máximo ($ MXN)</label>
                   <input
                     type="number"
                     step="0.01"
@@ -83,6 +70,7 @@
                     name="precioMax"
                     class="form-control"
                     th:value="${precioMax}"
+                    placeholder="Ej. 3500"
                     required
                     min="0"
                   />
@@ -92,7 +80,7 @@
                     type="submit"
                     class="btn btn-primary w-100 fw-semibold"
                   >
-                    🔍 Filtrar Precios
+                    Filtrar Precios
                   </button>
                 </div>
               </div>
@@ -102,12 +90,12 @@
               class="table-responsive"
               th:if="${busquedaRealizada != null and busquedaRealizada == true and error == null}"
             >
-              <table class="table table-hover align-middle border">
-                <thead class="table-light">
+              <table class="table table-hover align-middle">
+                <thead>
                   <tr>
-                    <th>Hotel</th>
+                    <th>Sucursal</th>
                     <th>Habitación</th>
-                    <th>Tipo</th>
+                    <th>Categoría</th>
                     <th>Capacidad</th>
                     <th>Precio Base</th>
                   </tr>
@@ -115,7 +103,7 @@
                 <tbody>
                   <tr th:each="hab : ${listaHabitaciones}">
                     <td th:text="${hab.hotel.name}">Hotel</td>
-                    <td class="fw-bold text-primary" th:text="${hab.numero}">
+                    <td class="fw-bold text-info" th:text="${hab.numero}">
                       101
                     </td>
                     <td th:text="${hab.tipoHabitacion.nombre}">Suite</td>
@@ -124,13 +112,13 @@
                     </td>
                     <td
                       class="text-success fw-bold"
-                      th:text="${'$' + #numbers.formatDecimal(hab.tipoHabitacion.precioBase, 1, 'COMMA', 2, 'POINT') + ' mxn'}"
+                      th:text="${'$' + #numbers.formatDecimal(hab.tipoHabitacion.precioBase, 1, 'COMMA', 2, 'POINT') + ' MXN'}"
                     >
                       $0.00
                     </td>
                   </tr>
                   <tr th:if="${#lists.isEmpty(listaHabitaciones)}">
-                    <td colspan="5" class="text-center text-muted py-4">
+                    <td colspan="5" class="text-center text-light py-5">
                       No se encontraron habitaciones en ese rango de precios.
                     </td>
                   </tr>
@@ -139,7 +127,7 @@
             </div>
 
             <div
-              class="text-center text-muted py-5"
+              class="text-center text-light py-5"
               th:unless="${busquedaRealizada}"
             >
               <p class="mb-0">
@@ -150,31 +138,28 @@
         </main>
       </div>
     </div>
-    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
 
-    <!-- Script de Validación en Frontend -->
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
     <script>
-      document
-        .getElementById("priceForm")
-        .addEventListener("submit", function (event) {
+      (function () {
+        const form = document.getElementById("priceForm");
+        if (!form) return;
+        form.addEventListener("submit", function (event) {
           const minInput = document.getElementById("precioMin");
           const maxInput = document.getElementById("precioMax");
           const alertBox = document.getElementById("errorAlertJS");
-
           const minVal = parseFloat(minInput.value);
           const maxVal = parseFloat(maxInput.value);
 
           if (!isNaN(minVal) && !isNaN(maxVal) && minVal > maxVal) {
-            event.preventDefault(); // Detiene el envío del formulario
+            event.preventDefault();
+            event.stopPropagation();
             alertBox.classList.remove("d-none");
-            minInput.classList.add("is-invalid");
-            maxInput.classList.add("is-invalid");
           } else {
             alertBox.classList.add("d-none");
-            minInput.classList.remove("is-invalid");
-            maxInput.classList.remove("is-invalid");
           }
         });
+      })();
     </script>
   </body>
 </html>

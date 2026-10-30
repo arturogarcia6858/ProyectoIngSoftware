@@ -75,6 +75,15 @@ public class Reservacion {
     @JoinColumn(name = "id_habitacion", nullable = false)
     private Habitaciones habitacion;
 
+    /**
+     * NUEVO: Relación opcional con el usuario.
+     * Si el cliente se registró y reservó en línea, apunta a su ID.
+     * Si la reserva la hizo el recepcionista en mostrador/teléfono, queda en null.
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_usuario", nullable = true)
+    private Usuario usuario;
+
     @Column(name = "notas_peticiones", columnDefinition = "TEXT")
     private String notasPeticiones;
 

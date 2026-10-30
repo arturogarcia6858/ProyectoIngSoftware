@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registro de Huésped - Grand Aurora Hotels</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
+  </head>
+  <body class="public-portal-body">
+    <div class="blob-container">
+      <div class="bg-blob blob-1"></div>
+      <div class="bg-blob blob-2"></div>
+      <div class="bg-blob blob-3"></div>
+      <div class="bg-blob blob-4"></div>
+    </div>
+
+    <nav class="public-navbar">
+      <div
+        class="container d-flex flex-wrap justify-content-between align-items-center gap-3"
+      >
+        <a
+          th:href="@{/inicio}"
+          class="d-flex align-items-center gap-3 text-decoration-none"
+        >
+          <div
+            style="
+              width: 40px;
+              height: 40px;
+              border-radius: 12px;
+              background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              font-size: 1.2rem;
+            "
+          >
+            🏨
+          </div>
+          <div>
+            <div
+              class="fw-bold text-white"
+              style="letter-spacing: 1.5px; font-size: 1.05rem"
+            >
+              GRAND AURORA
+            </div>
+            <div class="text-secondary" style="font-size: 0.7rem">
+              Colección de Hoteles &amp; Suites
+            </div>
+          </div>
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+          <a th:href="@{/inicio}" class="public-tab-pill"
+            >✨ Explorar Hoteles</a
+          >
+          <a th:href="@{/login}" class="public-tab-pill">🔐 Iniciar Sesión</a>
+          <a th:href="@{/registro/cliente}" class="public-tab-pill active"
+            >👤 Crear Cuenta</a
+          >
+        </div>
+      </div>
+    </nav>
+
+    <div
+      class="container d-flex align-items-center justify-content-center"
+      style="min-height: 100vh; padding-top: 85px; padding-bottom: 40px"
+    >
+      <div class="login-glass-card p-4 p-md-5 spa-view-enter">
+        <div class="login-avatar-container mb-3">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            width="34"
+            height="34"
+            fill="currentColor"
+          >
+            <path
+              d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"
+            />
+          </svg>
+        </div>
+
+        <h3 class="text-center text-white fw-bold mb-1">Crear Cuenta</h3>
+        <p class="text-center text-secondary small mb-4">
+          Únete a Grand Aurora Hotels
+        </p>
+
+        <div
+          th:if="${error}"
+          class="alert alert-danger text-center py-2 fs-6 mb-3"
+        >
+          <span th:text="${error}"></span>
+        </div>
+        <div
+          th:if="${exito}"
+          class="alert alert-success text-center py-2 fs-6 mb-3"
+        >
+          <span th:text="${exito}"></span>
+        </div>
+
+        <form
+          th:action="@{/api/auth/register}"
+          method="post"
+          data-no-spa="true"
+        >
+          <div class="mb-3">
+            <label for="nombre" class="form-label">Nombre completo</label>
+            <input
+              type="text"
+              class="form-control"
+              id="nombre"
+              name="nombre"
+              placeholder="Ej. Juan Pérez"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label for="email" class="form-label">Correo electrónico</label>
+            <input
+              type="email"
+              class="form-control"
+              id="email"
+              name="email"
+              placeholder="correo@ejemplo.com"
+              required
+            />
+          </div>
+
+          <div class="mb-4">
+            <label for="password" class="form-label">Contraseña</label>
+            <input
+              type="password"
+              class="form-control"
+              id="password"
+              name="password"
+              placeholder="Mínimo 6 caracteres"
+              required
+              minlength="6"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-login-custom w-100 py-3 fw-bold text-uppercase"
+          >
+            Registrarme →
+          </button>
+        </form>
+
+        <div
+          class="text-center mt-4 pt-3 border-top border-secondary border-opacity-25"
+        >
+          <span class="text-secondary small"
+            >¿Ya tienes cuenta verificada?</span
+          >
+          <a
+            th:href="@{/login}"
+            class="text-info fw-bold text-decoration-none ms-1"
+            >Inicia sesión aquí</a
+          >
+        </div>
+      </div>
+    </div>
+
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+  </body>
+</html>

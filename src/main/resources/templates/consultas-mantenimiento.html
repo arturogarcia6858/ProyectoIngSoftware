@@ -2,41 +2,34 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
   <head>
     <meta charset="UTF-8" />
-    <title>HOTEL - Habitaciones en Mantenimiento</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Habitaciones en Mantenimiento - Grand Aurora Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
   <body>
     <div class="full-page-container">
-      <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
-        <div
-          class="container-fluid d-flex justify-content-between align-items-center"
-        >
-          <div>
-            <div class="hotel-brand-title">HOTEL</div>
-            <div class="hotel-brand-subtitle">Sistema de Gestión Hotelera</div>
-          </div>
-          <span class="badge bg-light text-dark fw-semibold px-3 py-2 border"
-            >👤 Arturo</span
-          >
-        </div>
-      </header>
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
       <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar}"></div>
+
         <main>
           <div class="main-card">
-            <div class="d-flex align-items-center gap-3 mb-4">
-              <a th:href="@{/index}" class="btn btn-outline-secondary btn-sm">
-                ← Regresar
-              </a>
-              <h3 class="fw-bold m-0" style="color: #1e293b">
-                Consulta: Habitaciones en Mantenimiento
+            <div class="mb-4">
+              <span class="text-warning small fw-bold text-uppercase"
+                >Reporte Técnico</span
+              >
+              <h3 class="fw-bold m-0 text-white">
+                Habitaciones en Mantenimiento
               </h3>
             </div>
+
             <div class="table-responsive">
-              <table class="table table-hover align-middle border">
-                <thead class="table-light">
+              <table class="table table-hover align-middle">
+                <thead>
                   <tr>
-                    <th>Hotel</th>
+                    <th>Sucursal (Hotel)</th>
                     <th>No. Habitación</th>
                     <th>Piso</th>
                     <th>Categoría</th>
@@ -48,26 +41,20 @@
                     th:each="hab : ${listaMantenimiento}"
                     th:if="${hab.hotel.activo}"
                   >
-                    <td
-                      class="fw-semibold text-dark"
-                      th:text="${hab.hotel.name}"
-                    >
+                    <td class="fw-semibold" th:text="${hab.hotel.name}">
                       Hotel Centro
                     </td>
-                    <td class="fw-bold text-primary" th:text="${hab.numero}">
+                    <td class="fw-bold text-info" th:text="${hab.numero}">
                       202
                     </td>
-                    <td th:text="${hab.piso}">2</td>
+                    <td th:text="${'Piso ' + hab.piso}">Piso 2</td>
                     <td th:text="${hab.tipoHabitacion.nombre}">Doble</td>
                     <td>
-                      <span
-                        class="badge border bg-warning-subtle text-warning-emphasis border-warning-subtle"
-                        >Mantenimiento</span
-                      >
+                      <span class="badge bg-warning-subtle">Mantenimiento</span>
                     </td>
                   </tr>
                   <tr th:if="${#lists.isEmpty(listaMantenimiento)}">
-                    <td colspan="5" class="text-center text-muted py-4">
+                    <td colspan="5" class="text-center text-muted py-5">
                       Excelente noticia: No hay habitaciones en mantenimiento
                       actualmente.
                     </td>

@@ -29,9 +29,10 @@ import com.proyecto_ing_software.proyecto.repository.HotelesRepository;
 import com.proyecto_ing_software.proyecto.repository.PagosRepo;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
 import com.proyecto_ing_software.proyecto.repository.TiposHabitacionRepository;
+import com.proyecto_ing_software.proyecto.repository.UsuarioRepository;
 
 @Controller
-public class Controller_gui {
+public class ControllerAdmin {
 
     @Autowired
     private ReservacionRepository reservacionRepo;
@@ -48,18 +49,27 @@ public class Controller_gui {
     @Autowired
     private PagosRepo pagoRepo;
 
-    @GetMapping("/")
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private com.proyecto_ing_software.proyecto.repository.RolRepository rolRepository;
+
+    @Autowired
+    private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+
+    @GetMapping("/administracion")
     public String inicio() {
-        return "redirect:/index";
+        return "redirect:/administracion/index";
     }
 
-    @GetMapping("/index")
+    @GetMapping("/administracion/index")
     public String index(Model model) {
         model.addAttribute("reservations", reservacionRepo.findAll());
         return "index";
     }
 
-    @GetMapping("/reservacion")
+    @GetMapping("/administracion/reservacion")
     public String showCreateForm(Model model) {
         ReservacionFormDTO reservationForm = new ReservacionFormDTO();
         model.addAttribute("reservationForm", reservationForm);
@@ -71,7 +81,7 @@ public class Controller_gui {
         return "reservacion";
     }
 
-    @GetMapping("/reservacion/editar/{folio}")
+    @GetMapping("/administracion/reservacion/editar/{folio}")
     public String showEditForm(@PathVariable String folio, Model model) {
         // 1. Buscar la reservación existente
         Reservacion reservacion = reservacionRepo.findByFolio(folio);
@@ -124,7 +134,7 @@ public class Controller_gui {
         return "reservacion";
     }
 
-    @PostMapping("/reservacion/guardar")
+    @PostMapping("/administracion/reservacion/guardar")
     public String guardarReservacion(@ModelAttribute("reservationForm") ReservacionFormDTO form) {
         // 1. Buscar si ya existe una reservación con ese folio
         Reservacion reservacion = reservacionRepo.findByFolio(form.getFolio());
@@ -219,10 +229,10 @@ public class Controller_gui {
             }
         }
 
-        return "redirect:/index";
+        return "redirect:/administracion/index";
     }
 
-    @GetMapping("/reservacion/eliminar/{folio}")
+    @GetMapping("/administracion/reservacion/eliminar/{folio}")
     public String deleteReservation(@PathVariable String folio) {
         // 1. Buscar la reservación por su folio
         Reservacion reservacion = reservacionRepo.findByFolio(folio);
@@ -232,34 +242,34 @@ public class Controller_gui {
         reservacionRepo.delete(reservacion);
 
         // 3. Redireccionar al listado principal
-        return "redirect:/index";
+        return "redirect:/administracion/index";
     }
 
-    @GetMapping("/hoteles")
+    @GetMapping("/administracion/hoteles")
     public String hoteles(Model model) {
         model.addAttribute("listaHoteles", hotelesRepo.findAll());
         return "hoteles";
     }
 
-    @GetMapping("/habitaciones")
+    @GetMapping("/administracion/habitaciones")
     public String habitaciones(Model model) {
         model.addAttribute("listaHabitaciones", habitacionesRepo.findAllActiveHotelsHabitaciones());
         return "habitaciones";
     }
 
-    @GetMapping("/tipos-habitacion")
+    @GetMapping("/administracion/tipos-habitacion")
     public String tipos_habitaciones(Model model) {
         model.addAttribute("listaTipos", tiposRepo.findAll());
         return "tipos_habitaciones";
     }
 
-    @GetMapping("/hoteles/nuevo")
+    @GetMapping("/administracion/hoteles/nuevo")
     public String nuevo_hotel(Model model) {
         model.addAttribute("hotel", new Hoteles());
         return "nuevo-hotel";
     }
 
-    @PostMapping("/hoteles/guardar")
+    @PostMapping("hoteles/guardar")
     public String guardarHotel(@ModelAttribute Hoteles hotel, RedirectAttributes redirectAttributes, Model model) {
         System.out.println("hotel: " + hotel.getName());
 
@@ -311,10 +321,10 @@ public class Controller_gui {
         // Éxito: aquí sí usamos redirectAttributes porque redireccionamos a otra URL
         hotelesRepo.save(hotel);
         redirectAttributes.addFlashAttribute("exito", "Hotel guardado correctamente.");
-        return "redirect:/hoteles";
+        return "redirect:/administracion/hoteles";
     }
 
-    @GetMapping("/hoteles/eliminar/{idHotel}")
+    @GetMapping("/administracion/hoteles/eliminar/{idHotel}")
     public String eliminarHotel(@PathVariable int idHotel, RedirectAttributes redirectAttributes, Model model) {
         boolean tieneHabitaciones = habitacionesRepo.existsByHotelIdEspecifico(idHotel);
         if (tieneHabitaciones) {
@@ -324,10 +334,10 @@ public class Controller_gui {
             hotelesRepo.deleteById(idHotel);
             model.addAttribute("exito", "El hotel se ha eliminado correctamente.");
         }
-        return "redirect:/hoteles";
+        return "redirect:/administracion/hoteles";
     }
 
-    @GetMapping("/hoteles/editar/{idHotel}")
+    @GetMapping("/administracion/hoteles/editar/{idHotel}")
     public String editarHotel(@PathVariable Integer idHotel, Model model) {
         // Primero encontrarlo
         Hoteles hotelEncontrado = hotelesRepo.findById(idHotel).orElse(null);
@@ -335,7 +345,7 @@ public class Controller_gui {
         return ("nuevo-hotel");
     }
 
-    @GetMapping("/habitaciones/nueva")
+    @GetMapping("/administracion/habitaciones/nueva")
     public String nuevaHabitacion(Model model) {
         model.addAttribute("habitacion", new Habitaciones());
         model.addAttribute("listaHoteles", hotelesRepo.findByActivo(true));
@@ -345,7 +355,7 @@ public class Controller_gui {
         return "nueva-habitacion";
     }
 
-    @PostMapping("/habitaciones/guardar")
+    @PostMapping("/administracion/habitaciones/guardar")
     public String guardarHabitacion(@ModelAttribute Habitaciones habitacion, Model model) {
         try {
             // 1. Obtenemos el ID del hotel asociado a la habitación
@@ -375,10 +385,10 @@ public class Controller_gui {
         }
         model.addAttribute("exito",
                 "Habitación registrada exitosamente");
-        return "redirect:/habitaciones";
+        return "redirect:/administracion/habitaciones";
     }
 
-    @GetMapping("/habitaciones/editar/{idHotel}")
+    @GetMapping("/administracion/habitaciones/editar/{idHotel}")
     public String editarHabitacion(@PathVariable Integer idHotel, Model model) {
         Habitaciones habitacion = habitacionesRepo.findById(idHotel).orElse(null);
         model.addAttribute("habitacion", habitacion);
@@ -389,25 +399,25 @@ public class Controller_gui {
         return "nueva-habitacion";
     }
 
-    @GetMapping("/habitaciones/eliminar/{idHotel}")
+    @GetMapping("/administracion/habitaciones/eliminar/{idHotel}")
     public String eliminarHabitacion(@PathVariable Integer idHotel) {
         habitacionesRepo.deleteById(idHotel);
-        return "redirect:/habitaciones";
+        return "redirect:/administracion/habitaciones";
     }
 
-    @GetMapping("/tipos/nuevo")
+    @GetMapping("/administracion/tipos/nuevo")
     public String nuevoTipoHabitacion(Model model) {
         model.addAttribute("tipo", new Tipos_Habitacion());
         return "nuevo-tipo";
     }
 
-    @PostMapping("/tipos/guardar")
+    @PostMapping("/administracion/tipos/guardar")
     public String guardarTipo(@ModelAttribute Tipos_Habitacion tipoNuevo) {
         tiposRepo.save(tipoNuevo);
-        return "redirect:/tipos-habitacion";
+        return "redirect:/administracion/tipos-habitacion";
     }
 
-    @GetMapping("/tipos/eliminar/{id}")
+    @GetMapping("/administracion/tipos/eliminar/{id}")
     public String eliminarTipoHabitacion(@PathVariable("id") Integer idTipo, RedirectAttributes redirectAttributes) {
 
         // 1. Validamos si está siendo utilizado por alguna habitación
@@ -425,24 +435,24 @@ public class Controller_gui {
                     .addFlashAttribute("exito", "El tipo de habitación se ha eliminado correctamente.");
         }
 
-        return "redirect:/tipos-habitacion";
+        return "redirect:/administracion/tipos-habitacion";
     }
 
-    @GetMapping("/tipos/editar/{idHotel}")
+    @GetMapping("/administracion/tipos/editar/{idHotel}")
     public String editarTipo(@PathVariable Integer idHotel, Model model) {
         Tipos_Habitacion tipoNuevo = tiposRepo.findById(idHotel).orElse(null);
         model.addAttribute("tipo", tipoNuevo);
         return "nuevo-tipo";
     }
 
-    @GetMapping("/habitaciones/disponibles")
+    @GetMapping("/administracion/habitaciones/disponibles")
     public String consultarHabitacionesDisponibles(Model model) {
         // Obtenemos los resultados filtrados desde la base de datos
         model.addAttribute("listaDisponibles", habitacionesRepo.findHabitacionesDisponibles());
         return "consultas-disponibles"; // Nombre de la vista HTML
     }
 
-    @GetMapping("/consultas/habitaciones-por-hotel")
+    @GetMapping("/administracion/consultas/habitaciones-por-hotel")
     public String verHabitacionesPorHotelAndTipo(
             @RequestParam(required = false) Long hotelId,
             @RequestParam(required = false) String estado,
@@ -484,7 +494,7 @@ public class Controller_gui {
         return "consultas-habitaciones-hotel";
     }
 
-    @GetMapping("/consultas/precio-rango")
+    @GetMapping("/administracion/consultas/precio-rango")
     public String consultarPorRangoPrecio(
             @RequestParam(value = "precioMin", required = false) Double precioMin,
             @RequestParam(value = "precioMax", required = false) Double precioMax,
@@ -497,7 +507,7 @@ public class Controller_gui {
                 model.addAttribute("busquedaRealizada", false);
                 model.addAttribute("precioMin", precioMin);
                 model.addAttribute("precioMax", precioMax);
-                return "consultas/precio-rango"; // Nombre de tu plantilla Thymeleaf
+                return "consultas-precio-rango"; // Nombre de tu plantilla Thymeleaf
             }
 
             List<Habitaciones> habitaciones = habitacionesRepo.findByPrecioRango(precioMin, precioMax);
@@ -510,19 +520,19 @@ public class Controller_gui {
         return "consultas-precio-rango";
     }
 
-    @GetMapping("/consultas/hoteles-conteo")
+    @GetMapping("/administracion/consultas/hoteles-conteo")
     public String consultarHotelesConteo(Model model) {
         model.addAttribute("listaConteo", hotelesRepo.findHotelesConConteoHabitaciones());
         return "consultas-hoteles-conteo";
     }
 
-    @GetMapping("/consultas/mantenimiento")
+    @GetMapping("/administracion/consultas/mantenimiento")
     public String consultarMantenimiento(Model model) {
         model.addAttribute("listaMantenimiento", habitacionesRepo.findByEstado("Mantenimiento"));
         return "consultas-mantenimiento";
     }
 
-    @GetMapping("/consultas/habitaciones-disponibles-piso")
+    @GetMapping("/administracion/consultas/habitaciones-disponibles-piso")
     public String verHabitacionesDisponiblesPorPiso(
             @RequestParam(required = false) Long hotelId,
             @RequestParam(required = false) Integer piso,
@@ -566,8 +576,235 @@ public class Controller_gui {
         return "consultas-habitaciones-piso";
     }
 
-    @GetMapping("/asistente/chat")
+    @GetMapping("/administracion/asistente/chat")
     public String mostrarVistaChat() {
         return "asistente"; // Nombre del archivo HTML en templates
+    }
+
+    // =========================================================================
+    // CRUD DE ADMINISTRADORES / RECEPCIONISTAS (EXCLUSIVO PERFIL RECEPCIONISTA)
+    // =========================================================================
+
+    @GetMapping("/administracion/administradores")
+    public String listarAdministradores(Model model) {
+        List<com.proyecto_ing_software.proyecto.models.Usuario> listaAdmins = usuarioRepository
+                .findByRolNombre("ROLE_RECEPCIONISTA");
+        model.addAttribute("listaAdministradores", listaAdmins);
+        return "administradores";
+    }
+
+    @GetMapping("/administracion/administradores/nuevo")
+    public String nuevoAdministrador(Model model) {
+        com.proyecto_ing_software.proyecto.models.Usuario admin = new com.proyecto_ing_software.proyecto.models.Usuario();
+        admin.setActivo(true);
+        model.addAttribute("adminUser", admin);
+        return "nuevo-administrador";
+    }
+
+    @GetMapping("/administracion/administradores/editar/{id}")
+    public String editarAdministrador(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        com.proyecto_ing_software.proyecto.models.Usuario admin = usuarioRepository.findById(id).orElse(null);
+        if (admin == null) {
+            redirectAttributes.addFlashAttribute("error", "El administrador solicitado no existe.");
+            return "redirect:/administracion/administradores";
+        }
+        model.addAttribute("adminUser", admin);
+        return "nuevo-administrador";
+    }
+
+    @PostMapping("/administracion/administradores/guardar")
+    public String guardarAdministrador(
+            @ModelAttribute("adminUser") com.proyecto_ing_software.proyecto.models.Usuario formAdmin,
+            @RequestParam(value = "rawPassword", required = false) String rawPassword,
+            RedirectAttributes redirectAttributes,
+            Model model) {
+
+        boolean esNuevo = (formAdmin.getIdUsuario() == null);
+
+        // 1. Validar duplicidad de correo electrónico
+        if (esNuevo) {
+            if (usuarioRepository.existsByEmail(formAdmin.getEmail())) {
+                model.addAttribute("error", "Error: Ya existe una cuenta registrada con este correo electrónico.");
+                model.addAttribute("adminUser", formAdmin);
+                return "nuevo-administrador";
+            }
+            if (rawPassword == null || rawPassword.trim().length() < 6) {
+                model.addAttribute("error", "Error: La contraseña debe tener al menos 6 caracteres.");
+                model.addAttribute("adminUser", formAdmin);
+                return "nuevo-administrador";
+            }
+        } else {
+            if (usuarioRepository.existsByEmailAndIdUsuarioNot(formAdmin.getEmail(), formAdmin.getIdUsuario())) {
+                model.addAttribute("error", "Error: El correo electrónico ingresado ya pertenece a otro usuario.");
+                model.addAttribute("adminUser", formAdmin);
+                return "nuevo-administrador";
+            }
+        }
+
+        com.proyecto_ing_software.proyecto.models.Rol rolAdmin = rolRepository.findByNombre("ROLE_RECEPCIONISTA")
+                .orElseThrow(() -> new RuntimeException("Error: No existe ROLE_RECEPCIONISTA en la base de datos."));
+
+        if (esNuevo) {
+            com.proyecto_ing_software.proyecto.models.Usuario nuevo = new com.proyecto_ing_software.proyecto.models.Usuario();
+            nuevo.setNombre(formAdmin.getNombre());
+            nuevo.setEmail(formAdmin.getEmail());
+            nuevo.setPassword(passwordEncoder.encode(rawPassword.trim()));
+            nuevo.setActivo(formAdmin.getActivo() != null ? formAdmin.getActivo() : true);
+            nuevo.setRol(rolAdmin);
+            usuarioRepository.save(nuevo);
+            redirectAttributes.addFlashAttribute("exito", "Administrador registrado exitosamente.");
+        } else {
+            com.proyecto_ing_software.proyecto.models.Usuario existente = usuarioRepository
+                    .findById(formAdmin.getIdUsuario()).orElseThrow();
+            existente.setNombre(formAdmin.getNombre());
+            existente.setEmail(formAdmin.getEmail());
+            existente.setActivo(formAdmin.getActivo() != null ? formAdmin.getActivo() : true);
+            existente.setRol(rolAdmin);
+
+            // Si escribieron una nueva contraseña en la edición, la ciframos y actualizamos
+            if (rawPassword != null && !rawPassword.trim().isEmpty()) {
+                if (rawPassword.trim().length() < 6) {
+                    model.addAttribute("error", "Error: La nueva contraseña debe tener al menos 6 caracteres.");
+                    model.addAttribute("adminUser", formAdmin);
+                    return "nuevo-administrador";
+                }
+                existente.setPassword(passwordEncoder.encode(rawPassword.trim()));
+            }
+            usuarioRepository.save(existente);
+            redirectAttributes.addFlashAttribute("exito", "Datos del administrador actualizados correctamente.");
+        }
+
+        return "redirect:/administracion/administradores";
+    }
+
+    @GetMapping("/administracion/administradores/eliminar/{id}")
+    public String eliminarAdministrador(
+            @PathVariable Long id,
+            org.springframework.security.core.Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+
+        com.proyecto_ing_software.proyecto.models.Usuario target = usuarioRepository.findById(id).orElse(null);
+        if (target == null) {
+            redirectAttributes.addFlashAttribute("error", "El administrador no fue encontrado.");
+            return "redirect:/administracion/administradores";
+        }
+
+        // Evitar que el administrador en sesión borre su propia cuenta activa
+        if (authentication != null && target.getEmail().equalsIgnoreCase(authentication.getName())) {
+            redirectAttributes.addFlashAttribute("error",
+                    "Por seguridad, no puedes eliminar tu propia cuenta en sesión.");
+            return "redirect:/administracion/administradores";
+        }
+
+        usuarioRepository.deleteById(id);
+        redirectAttributes.addFlashAttribute("exito", "Cuenta de administrador eliminada correctamente.");
+        return "redirect:/administracion/administradores";
+    }
+
+    // =========================================================================
+    // CRUD DE CLIENTES / HUÉSPEDES (EXCLUSIVO PERFIL RECEPCIONISTA)
+    // =========================================================================
+
+    @GetMapping("/administracion/clientes")
+    public String listarClientes(Model model) {
+        List<com.proyecto_ing_software.proyecto.models.Usuario> listaClientes = usuarioRepository
+                .findByRolNombre("ROLE_HUESPED");
+        model.addAttribute("listaClientes", listaClientes);
+        return "clientes";
+    }
+
+    @GetMapping("/administracion/clientes/nuevo")
+    public String nuevoCliente(Model model) {
+        com.proyecto_ing_software.proyecto.models.Usuario cliente = new com.proyecto_ing_software.proyecto.models.Usuario();
+        cliente.setActivo(true);
+        model.addAttribute("clienteUser", cliente);
+        return "nuevo-cliente";
+    }
+
+    @GetMapping("/administracion/clientes/editar/{id}")
+    public String editarCliente(@PathVariable Long id, Model model, RedirectAttributes redirectAttributes) {
+        com.proyecto_ing_software.proyecto.models.Usuario cliente = usuarioRepository.findById(id).orElse(null);
+        if (cliente == null) {
+            redirectAttributes.addFlashAttribute("error", "El cliente solicitado no existe.");
+            return "redirect:/administracion/clientes";
+        }
+        model.addAttribute("clienteUser", cliente);
+        return "nuevo-cliente";
+    }
+
+    @PostMapping("/administracion/clientes/guardar")
+    public String guardarCliente(
+            @ModelAttribute("clienteUser") com.proyecto_ing_software.proyecto.models.Usuario formCliente,
+            @RequestParam(value = "rawPassword", required = false) String rawPassword,
+            RedirectAttributes redirectAttributes,
+            Model model) {
+
+        boolean esNuevo = (formCliente.getIdUsuario() == null);
+
+        if (esNuevo) {
+            if (usuarioRepository.existsByEmail(formCliente.getEmail())) {
+                model.addAttribute("error", "Error: Ya existe un cliente registrado con este correo electrónico.");
+                model.addAttribute("clienteUser", formCliente);
+                return "nuevo-cliente";
+            }
+            if (rawPassword == null || rawPassword.trim().length() < 6) {
+                model.addAttribute("error", "Error: La contraseña debe tener al menos 6 caracteres.");
+                model.addAttribute("clienteUser", formCliente);
+                return "nuevo-cliente";
+            }
+        } else {
+            if (usuarioRepository.existsByEmailAndIdUsuarioNot(formCliente.getEmail(), formCliente.getIdUsuario())) {
+                model.addAttribute("error", "Error: El correo electrónico ingresado ya pertenece a otro usuario.");
+                model.addAttribute("clienteUser", formCliente);
+                return "nuevo-cliente";
+            }
+        }
+
+        com.proyecto_ing_software.proyecto.models.Rol rolHuesped = rolRepository.findByNombre("ROLE_HUESPED")
+                .orElseThrow(() -> new RuntimeException("Error: No existe el rol ROLE_HUESPED en la base de datos."));
+
+        if (esNuevo) {
+            com.proyecto_ing_software.proyecto.models.Usuario nuevo = new com.proyecto_ing_software.proyecto.models.Usuario();
+            nuevo.setNombre(formCliente.getNombre());
+            nuevo.setEmail(formCliente.getEmail());
+            nuevo.setPassword(passwordEncoder.encode(rawPassword.trim()));
+            nuevo.setActivo(formCliente.getActivo() != null ? formCliente.getActivo() : true);
+            nuevo.setRol(rolHuesped);
+            usuarioRepository.save(nuevo);
+            redirectAttributes.addFlashAttribute("exito", "Cliente registrado exitosamente.");
+        } else {
+            com.proyecto_ing_software.proyecto.models.Usuario existente = usuarioRepository
+                    .findById(formCliente.getIdUsuario()).orElseThrow();
+            existente.setNombre(formCliente.getNombre());
+            existente.setEmail(formCliente.getEmail());
+            existente.setActivo(formCliente.getActivo() != null ? formCliente.getActivo() : true);
+            existente.setRol(rolHuesped);
+
+            if (rawPassword != null && !rawPassword.trim().isEmpty()) {
+                if (rawPassword.trim().length() < 6) {
+                    model.addAttribute("error", "Error: La nueva contraseña debe tener al menos 6 caracteres.");
+                    model.addAttribute("clienteUser", formCliente);
+                    return "nuevo-cliente";
+                }
+                existente.setPassword(passwordEncoder.encode(rawPassword.trim()));
+            }
+            usuarioRepository.save(existente);
+            redirectAttributes.addFlashAttribute("exito", "Datos del cliente actualizados correctamente.");
+        }
+
+        return "redirect:/administracion/clientes";
+    }
+
+    @GetMapping("/administracion/clientes/eliminar/{id}")
+    public String eliminarCliente(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+        com.proyecto_ing_software.proyecto.models.Usuario target = usuarioRepository.findById(id).orElse(null);
+        if (target == null) {
+            redirectAttributes.addFlashAttribute("error", "El cliente no fue encontrado.");
+            return "redirect:/administracion/clientes";
+        }
+
+        usuarioRepository.deleteById(id);
+        redirectAttributes.addFlashAttribute("exito", "Cuenta de cliente eliminada correctamente.");
+        return "redirect:/administracion/clientes";
     }
 }

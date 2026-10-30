@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Explorar Hoteles - Grand Aurora Hotels</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
+  </head>
+  <body>
+    <div class="full-page-container">
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
+      <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar-cliente}"></div>
+
+        <main>
+          <!-- CATÁLOGO DE HOTELES (ARRIBA) -->
+          <div class="main-card">
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
+            >
+              <div>
+                <span class="text-info small fw-bold text-uppercase"
+                  >Reserva Directa por Sucursal</span
+                >
+                <h3 class="fw-bold m-0 text-white">
+                  Nuestros Hoteles y Habitaciones Disponibles
+                </h3>
+                <small class="text-light"
+                  >Selecciona un hotel para desplegar sus habitaciones
+                  disponibles y reservar con un clic.</small
+                >
+              </div>
+            </div>
+
+            <!-- Tarjetas de Hoteles Registrados (SIEMPRE ARRIBA) -->
+            <div class="row g-4 mb-4">
+              <div
+                class="col-12 col-md-6 col-xl-4"
+                th:each="h, iterStat : ${hoteles}"
+              >
+                <div class="hotel-showcase-card room-category-card">
+                  <div class="hotel-card-img-wrapper" style="height: 195px">
+                    <img
+                      th:src="${iterStat.index % 3 == 0 ? 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80' : (iterStat.index % 3 == 1 ? 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80')}"
+                      alt="Sucursal Hotelera"
+                    />
+                    <span class="hotel-city-badge" th:text="${h.ciudad}"
+                      >Ciudad</span
+                    >
+                  </div>
+
+                  <div
+                    class="p-4 d-flex flex-column flex-grow-1 justify-content-between"
+                  >
+                    <div>
+                      <h5 class="fw-bold text-white mb-1" th:text="${h.name}">
+                        Nombre del Hotel
+                      </h5>
+                      <p
+                        class="text-light small mb-2"
+                        style="opacity: 0.85"
+                        th:text="${h.direccion}"
+                      >
+                        Dirección
+                      </p>
+                      <div
+                        class="small text-info fw-semibold mb-3"
+                        th:text="${'Tel: ' + h.telefono}"
+                      >
+                        Teléfono
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      class="btn btn-primary w-100 fw-semibold d-flex align-items-center justify-content-center gap-2"
+                      th:attr="data-hotel-id=${h.id}, data-hotel-name=${h.name}"
+                      onclick="
+                        desplegarHabitacionesDeHotel(
+                          this.getAttribute('data-hotel-id'),
+                          this.getAttribute('data-hotel-name'),
+                        )
+                      "
+                    >
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="16"
+                        height="16"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                      </svg>
+                      <span>Ver habitaciones disponibles</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL DESPLEGABLE DE HABITACIONES (SE MUESTRA ABAJO AL SELECCIONAR UN HOTEL) -->
+            <div
+              id="contenedorHabitacionesHotel"
+              class="mt-4 pt-4 border-top border-secondary border-opacity-25 d-none"
+            >
+              <div
+                class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2"
+              >
+                <div>
+                  <span class="text-info small fw-bold text-uppercase"
+                    >Disponibilidad Inmediata</span
+                  >
+                  <h4
+                    class="fw-bold text-white m-0"
+                    id="tituloHotelSeleccionado"
+                  >
+                    Habitaciones Disponibles
+                  </h4>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  onclick="cerrarPanelHabitacionesCliente()"
+                >
+                  Cerrar listado
+                </button>
+              </div>
+
+              <div class="row g-3" id="gridHabitacionesCliente">
+                <div
+                  class="col-12 col-sm-6 col-md-4 col-xl-3 tarjeta-hab-cliente"
+                  th:each="hab : ${habitacionesDisponibles}"
+                  th:attr="data-hotel-id=${hab.hotel.id}"
+                >
+                  <div
+                    class="panel-card room-category-card justify-content-between"
+                  >
+                    <div>
+                      <div
+                        class="d-flex justify-content-between align-items-center mb-2"
+                      >
+                        <span
+                          class="fw-bold text-info fs-5"
+                          th:text="${hab.numero}"
+                          >H1-101</span
+                        >
+                        <span class="badge bg-success-subtle">Disponible</span>
+                      </div>
+                      <h6
+                        class="fw-bold text-white mb-1"
+                        th:text="${hab.tipoHabitacion.nombre}"
+                      >
+                        Categoría
+                      </h6>
+                      <div
+                        class="small text-light mb-2"
+                        th:text="${'Piso ' + hab.piso + ' · Capacidad: ' + hab.tipoHabitacion.capacidad + ' pers.'}"
+                      >
+                        Piso 1
+                      </div>
+                      <p
+                        class="small text-light mb-0"
+                        style="opacity: 0.82; font-size: 0.78rem"
+                        th:text="${hab.tipoHabitacion.descripcion}"
+                      >
+                        Descripción de la habitación
+                      </p>
+                    </div>
+
+                    <div
+                      class="mt-3 pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center"
+                    >
+                      <div>
+                        <span
+                          class="fw-bold text-success fs-6"
+                          th:text="${'$' + #numbers.formatDecimal(hab.tipoHabitacion.precioBase, 1, 'COMMA', 2, 'POINT')}"
+                          >$800.00</span
+                        >
+                        <small
+                          class="text-light d-block"
+                          style="font-size: 0.7rem"
+                          >MXN / noche</small
+                        >
+                      </div>
+                      <a
+                        th:href="@{/cliente/reservacion/nueva(idHabitacion=${hab.id_habitacion})}"
+                        class="btn btn-sm btn-primary fw-semibold px-3"
+                      >
+                        Reservar
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div
+                id="mensajeSinHabitacionesHotel"
+                class="text-center text-light py-4 d-none"
+              >
+                No hay habitaciones disponibles en esta sucursal en este
+                momento.
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+    <script>
+      function desplegarHabitacionesDeHotel(hotelId, hotelName) {
+        const contenedor = document.getElementById(
+          "contenedorHabitacionesHotel",
+        );
+        const titulo = document.getElementById("tituloHotelSeleccionado");
+        const msgVacio = document.getElementById("mensajeSinHabitacionesHotel");
+        const tarjetas = document.querySelectorAll(".tarjeta-hab-cliente");
+
+        if (!contenedor) return;
+
+        titulo.textContent = "Habitaciones Disponibles — " + hotelName;
+        contenedor.classList.remove("d-none");
+
+        let visibles = 0;
+        tarjetas.forEach((card) => {
+          if (String(card.getAttribute("data-hotel-id")) === String(hotelId)) {
+            card.style.display = "";
+            visibles++;
+          } else {
+            card.style.display = "none";
+          }
+        });
+
+        if (msgVacio) {
+          msgVacio.classList.toggle("d-none", visibles > 0);
+        }
+
+        contenedor.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function cerrarPanelHabitacionesCliente() {
+        const contenedor = document.getElementById(
+          "contenedorHabitacionesHotel",
+        );
+        if (contenedor) contenedor.classList.add("d-none");
+      }
+    </script>
+  </body>
+</html>

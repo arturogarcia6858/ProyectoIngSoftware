@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.proyecto_ing_software.proyecto.models.Habitaciones;
 import com.proyecto_ing_software.proyecto.models.Tipos_Habitacion;
 import com.proyecto_ing_software.proyecto.repository.HabitacionesRepository;
-import com.proyecto_ing_software.proyecto.repository.HotelesRepository;
 import com.proyecto_ing_software.proyecto.repository.TiposHabitacionRepository;
 
 @RestController
@@ -24,9 +23,6 @@ public class Controller {
     private HabitacionesRepository habitacionesRepo;
     @Autowired
     private TiposHabitacionRepository tiposHabitacionRepo;
-
-    @Autowired
-    private HotelesRepository hotelesRepo;
 
     @GetMapping("/hotel/{idHotel}")
     public ResponseEntity<List<Habitaciones>> getHabitacionesPorHotel(@PathVariable Integer idHotel) {

@@ -3,73 +3,71 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HOTEL - Habitaciones Disponibles</title>
+    <title>Habitaciones Disponibles - Grand Aurora Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
   <body>
     <div class="full-page-container">
-      <header class="hotel-banner text-white px-4 py-3 shadow-sm sticky-top">
-        <div
-          class="container-fluid d-flex flex-wrap justify-content-between align-items-center gap-3"
-        >
-          <div>
-            <div class="hotel-brand-title">HOTEL</div>
-            <div class="hotel-brand-subtitle">Sistema de Gestión Hotelera</div>
-          </div>
-          <span class="badge bg-light text-dark fw-semibold px-3 py-2 border"
-            >👤 Arturo</span
-          >
-        </div>
-      </header>
+      <div th:replace="~{fragments/header :: mi-header}"></div>
 
       <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar}"></div>
+
         <main>
           <div class="main-card">
-            <!-- Cabecera simétrica con botón de regresar y título -->
             <div
               class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
             >
-              <div class="d-flex align-items-center gap-3">
-                <a th:href="@{/index}" class="btn btn-outline-secondary btn-sm">
-                  ← Regresar
-                </a>
-                <h3 class="fw-bold m-0" style="color: #1e293b">
-                  Consulta: Habitaciones Disponibles
+              <div>
+                <span class="text-info small fw-bold text-uppercase"
+                  >Disponibilidad en Tiempo Real</span
+                >
+                <h3 class="fw-bold m-0 text-white">
+                  Habitaciones Disponibles Ahora
                 </h3>
               </div>
+              <span
+                class="badge bg-success-subtle px-3 py-2"
+                th:text="${(listaDisponibles != null ? listaDisponibles.size() : 0) + ' disponibles'}"
+                >0</span
+              >
             </div>
 
-            <!-- Buscador rápido en tiempo real -->
             <div class="row mb-3">
               <div class="col-12 col-md-6 col-lg-4">
-                <div class="input-group shadow-sm">
-                  <span
-                    class="input-group-text bg-light border-end-0 text-muted"
-                    >🔍</span
+                <div class="search-box-dark">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
                   >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
                   <input
                     type="text"
                     id="searchInput"
-                    class="form-control border-start-0 ps-0 bg-light"
-                    placeholder="Filtrar por hotel o tipo..."
+                    placeholder="Filtrar por hotel, piso o categoría..."
                   />
                 </div>
               </div>
             </div>
 
-            <!-- Tabla de Resultados -->
             <div class="table-responsive">
-              <table
-                class="table table-hover align-middle border"
-                id="dataTable"
-              >
-                <thead class="table-light">
+              <table class="table table-hover align-middle" id="dataTable">
+                <thead>
                   <tr>
-                    <th>Hotel</th>
+                    <th>Sucursal (Hotel)</th>
                     <th>Habitación</th>
                     <th>Piso</th>
-                    <th>Tipo</th>
+                    <th>Categoría</th>
                     <th>Capacidad</th>
                     <th>Precio Base</th>
                     <th>Estado</th>
@@ -77,40 +75,33 @@
                 </thead>
                 <tbody>
                   <tr class="data-row" th:each="hab : ${listaDisponibles}">
-                    <td
-                      class="fw-semibold text-dark"
-                      th:text="${hab.hotel.name}"
-                    >
-                      Hotel Paraíso
+                    <td class="fw-semibold" th:text="${hab.hotel.name}">
+                      Hotel
                     </td>
-                    <td class="fw-bold text-primary" th:text="${hab.numero}">
+                    <td class="fw-bold text-info" th:text="${hab.numero}">
                       101
                     </td>
-                    <td th:text="${hab.piso}">1</td>
+                    <td th:text="${'Piso ' + hab.piso}">Piso 1</td>
                     <td th:text="${hab.tipoHabitacion.nombre}">Sencilla</td>
                     <td th:text="${hab.tipoHabitacion.capacidad + ' personas'}">
                       2 personas
                     </td>
                     <td
                       class="text-success fw-bold"
-                      th:text="${'$' + #numbers.formatDecimal(hab.tipoHabitacion.precioBase, 1, 'COMMA', 2, 'POINT') + ' mxn'}"
+                      th:text="${'$' + #numbers.formatDecimal(hab.tipoHabitacion.precioBase, 1, 'COMMA', 2, 'POINT') + ' MXN'}"
                     >
                       $850.00
                     </td>
                     <td>
                       <span
-                        class="badge border bg-success-subtle text-success border-success-subtle"
+                        class="badge bg-success-subtle"
                         th:text="${hab.estado}"
                         >Disponible</span
                       >
                     </td>
                   </tr>
-                  <!-- Mensaje de control de errores / lista vacía especificado en los criterios -->
-                  <tr
-                    id="emptyMessageRow"
-                    th:if="${#lists.isEmpty(listaDisponibles)}"
-                  >
-                    <td colspan="7" class="text-center text-muted py-4">
+                  <tr th:if="${#lists.isEmpty(listaDisponibles)}">
+                    <td colspan="7" class="text-center text-muted py-5">
                       No existen habitaciones disponibles actualmente.
                     </td>
                   </tr>
@@ -124,18 +115,18 @@
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
     <script>
-      // Filtro en tiempo real para la tabla de consultas
-      document
-        .getElementById("searchInput")
-        .addEventListener("keyup", function () {
+      (function () {
+        const s = document.getElementById("searchInput");
+        if (!s) return;
+        s.addEventListener("keyup", function () {
           const filter = this.value.toLowerCase();
-          const rows = document.querySelectorAll(".data-row");
-          rows.forEach((row) => {
+          document.querySelectorAll(".data-row").forEach((row) => {
             row.style.display = row.textContent.toLowerCase().includes(filter)
               ? ""
               : "none";
           });
         });
+      })();
     </script>
   </body>
 </html>
