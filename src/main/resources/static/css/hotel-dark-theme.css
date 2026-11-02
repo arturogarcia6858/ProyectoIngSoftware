@@ -759,7 +759,7 @@ aside:not(.chat-sidebar) {
 .chat-sidebar {
     background-color: #F3EFE6;
     border-right: 1px solid var(--border-color);
-    width: 290px;
+    width: 330px;
     flex-shrink: 0;
     height: 100% !important;
     display: flex !important;
@@ -1822,5 +1822,31 @@ body.en-vista-chat .boton-luchito-fijo-global {
         height: 74px !important;
         right: 12px !important;
         bottom: 12px !important;
+    }
+}
+
+/* Estilo del botón de envío cuando se convierte en "Cancelar / Detener petición" */
+.chat-send-btn.is-streaming {
+    background: #b91c1c !important;
+    border: 1px solid #ef4444 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 12px rgba(185, 28, 28, 0.35) !important;
+    animation: stopBtnPulse 1.8s infinite;
+}
+
+.chat-send-btn.is-streaming:hover {
+    background: #991b1b !important;
+    transform: scale(1.05);
+}
+
+@keyframes stopBtnPulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45);
+    }
+
+    50% {
+        box-shadow: 0 0 0 6px rgba(220, 38, 38, 0);
     }
 }

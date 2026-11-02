@@ -4,8 +4,10 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.proyecto_ing_software.proyecto.dto.ReservacionFormDTO;
+import com.proyecto_ing_software.proyecto.models.ConversacionUsuario;
 import com.proyecto_ing_software.proyecto.models.Habitaciones;
 import com.proyecto_ing_software.proyecto.models.Hoteles;
 import com.proyecto_ing_software.proyecto.models.Pago;
@@ -24,6 +27,8 @@ import com.proyecto_ing_software.proyecto.models.PagoTarjeta;
 import com.proyecto_ing_software.proyecto.models.PagoTransferencia;
 import com.proyecto_ing_software.proyecto.models.Reservacion;
 import com.proyecto_ing_software.proyecto.models.Tipos_Habitacion;
+import com.proyecto_ing_software.proyecto.models.Usuario;
+import com.proyecto_ing_software.proyecto.repository.ConversacionUsuarioRepository;
 import com.proyecto_ing_software.proyecto.repository.HabitacionesRepository;
 import com.proyecto_ing_software.proyecto.repository.HotelesRepository;
 import com.proyecto_ing_software.proyecto.repository.PagosRepo;
@@ -57,6 +62,9 @@ public class ControllerAdmin {
 
     @Autowired
     private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private ConversacionUsuarioRepository conversacionUsuarioRepository;
 
     @GetMapping("/administracion")
     public String inicio() {
@@ -577,8 +585,33 @@ public class ControllerAdmin {
     }
 
     @GetMapping("/administracion/asistente/chat")
-    public String mostrarVistaChat() {
-        return "asistente"; // Nombre del archivo HTML en templates
+    public String mostrarVistaChat(@RequestParam(required = false) String chatId,
+            Authentication auth,
+            Model model) {
+        String email = auth.getName();
+        Usuario usuario = usuarioRepository.findByEmail(email).orElseThrow();
+
+        if (chatId == null || chatId.isEmpty()) {
+            chatId = UUID.randomUUID().toString();
+            ConversacionUsuario nuevaConv = new ConversacionUsuario(
+                    chatId,
+                    usuario,
+                    "Chat (" + chatId.substring(0, 8) + "...)");
+            conversacionUsuarioRepository.save(nuevaConv);
+        } else {
+            boolean esSuyo = conversacionUsuarioRepository.existsByConversationIdAndUsuarioEmail(chatId, email);
+            if (!esSuyo) {
+                return "redirect:/administracion/asistente/chat";
+            }
+        }
+
+        List<ConversacionUsuario> misConversaciones = conversacionUsuarioRepository
+                .findByUsuarioEmailOrderByFechaCreacionDesc(email);
+
+        model.addAttribute("chatIdActual", chatId);
+        model.addAttribute("conversaciones", misConversaciones);
+
+        return "asistente";
     }
 
     // =========================================================================

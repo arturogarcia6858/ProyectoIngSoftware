@@ -13,4 +13,7 @@ public interface ConversacionUsuarioRepository extends JpaRepository<Conversacio
 
     // Verifica que un chat realmente le pertenezca a ese usuario por seguridad
     boolean existsByConversationIdAndUsuarioEmail(String conversationId, String email);
+
+    List<ConversacionUsuario> findByConversationId(String id);
+
 }
