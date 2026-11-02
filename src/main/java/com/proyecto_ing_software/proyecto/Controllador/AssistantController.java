@@ -1,11 +1,12 @@
 package com.proyecto_ing_software.proyecto.Controllador;
 
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -22,7 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.proyecto_ing_software.proyecto.config.ClientResolver;
 import com.proyecto_ing_software.proyecto.models.ConversacionUsuario;
-import com.proyecto_ing_software.proyecto.models.Reservacion;
 import com.proyecto_ing_software.proyecto.models.Usuario;
 import com.proyecto_ing_software.proyecto.repository.ConversacionUsuarioRepository;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
@@ -84,22 +84,45 @@ public class AssistantController {
     @PostMapping(value = "/chat/stream", produces = "text/plain;charset=UTF-8")
     public Flux<String> streamConAsistente(@RequestBody ChatRequest request, Authentication authentication) {
         String conversationId = request.chatId() != null ? request.chatId() : "default-chat";
+
+        if (request.prompt() != null && !request.prompt().isBlank()) {
+            List<ConversacionUsuario> conversaciones = conversacionUsuarioRepository
+                    .findByConversationId(conversationId);
+            if (conversaciones != null && !conversaciones.isEmpty()) {
+                ConversacionUsuario conv = conversaciones.get(0);
+                // Si el título empieza con "Chat (", significa que es nuevo y hay que cambiarlo
+                if (conv.getTitulo() != null && conv.getTitulo().startsWith("Chat (")) {
+                    String nuevoTitulo = request.prompt().trim();
+                    if (nuevoTitulo.length() > 35) {
+                        nuevoTitulo = nuevoTitulo.substring(0, 32) + "...";
+                    }
+                    conv.setTitulo(nuevoTitulo);
+                    conversacionUsuarioRepository.save(conv);
+                }
+            }
+        }
+
+        // 1. Generamos el contexto técnico (calendario + rol)
         StringBuilder contextoUsuario = construirContexto(authentication, conversationId, request.prompt());
 
-        return clientResolver.resolve(request.model())
-                .prompt()
-                .system(contextoUsuario.toString())
-                .user(request.prompt())
+        // 2. Obtenemos el cliente del modelo (Gemini u Ollama)
+        ChatClient clienteActivo = clientResolver.resolve(request.model());
+
+        // 3. Enviamos el prompt limpio del usuario al modelo,
+        // inyectando el contexto de fechas y rol como una directiva de sistema temporal
+        // para este turno,
+        // evitando así que se contamine la burbuja visual del chat en la interfaz.
+        return clienteActivo.prompt()
+                .system(sp -> sp.text(contextoUsuario.toString())) // Contexto oculto solo para la IA
+                .user(request.prompt()) // Mensaje limpio y real del usuario
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
                 .stream()
                 .content()
                 .onErrorResume(ex -> {
                     ex.printStackTrace();
-                    // Fallback síncrono si el stream de Ollama/Gemini se corta por chunking
                     try {
-                        String syncResponse = clientResolver.resolve(request.model())
-                                .prompt()
-                                .system(contextoUsuario.toString())
+                        String syncResponse = clienteActivo.prompt()
+                                .system(sp -> sp.text(contextoUsuario.toString()))
                                 .user(request.prompt())
                                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
                                 .call()
@@ -114,51 +137,79 @@ public class AssistantController {
                 });
     }
 
-    private StringBuilder construirContexto(Authentication authentication, String conversationId, String promptText) {
-        StringBuilder contextoUsuario = new StringBuilder();
-        if (authentication == null) {
-            return contextoUsuario;
+    private StringBuilder construirContexto(Authentication authentication, String conversationId,
+            String promptUsuario) {
+        StringBuilder sb = new StringBuilder();
+
+        // 1. FECHA ACTUAL Y CALENDARIO DE LOS PRÓXIMOS 14 DÍAS
+        LocalDate hoy = LocalDate.now();
+        java.util.Locale localeMx = new java.util.Locale("es", "MX");
+        java.time.format.DateTimeFormatter formatoDia = java.time.format.DateTimeFormatter
+                .ofPattern("EEEE d 'de' MMMM 'de' yyyy", localeMx);
+
+        sb.append("=================================================================\n");
+        sb.append("FECHA ACTUAL DEL SERVIDOR (HOY): ").append(hoy).append(" (").append(hoy.format(formatoDia))
+                .append(")\n");
+        sb.append("MAÑANA ES: ").append(hoy.plusDays(1)).append(" (").append(hoy.plusDays(1).format(formatoDia))
+                .append(")\n");
+        sb.append("PASADO MAÑANA ES: ").append(hoy.plusDays(2)).append(" (").append(hoy.plusDays(2).format(formatoDia))
+                .append(")\n");
+        sb.append(
+                "CALENDARIO EXACTO DE LOS PRÓXIMOS 14 DÍAS (Úsalo cuando digan 'hoy', 'mañana', 'el viernes', 'el sábado', etc.):\n");
+
+        for (int i = 0; i <= 14; i++) {
+            LocalDate fecha = hoy.plusDays(i);
+            String nombreDia = fecha.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, localeMx);
+            String etiqueta = (i == 0) ? " [HOY]" : (i == 1) ? " [MAÑANA]" : (i == 2) ? " [PASADO MAÑANA]" : "";
+            sb.append(" - ").append(nombreDia.toUpperCase()).append(etiqueta)
+                    .append(" = ").append(fecha).append("\n");
+        }
+        sb.append(
+                "REGLA ESTRICTA DE FECHAS: NUNCA inventes fechas de otros meses. Usa SIEMPRE las fechas YYYY-MM-DD de esta lista.\n");
+        sb.append("=================================================================\n\n");
+
+        // 2. IDENTIFICAR USUARIO Y ROL EN SESIÓN
+        Usuario usuario = null;
+        if (authentication != null && authentication.isAuthenticated()) {
+            usuario = usuarioRepository.findByEmail(authentication.getName()).orElse(null);
         }
 
-        String email = authentication.getName();
-        Usuario usuario = usuarioRepository.findByEmail(email).orElse(null);
-        List<Reservacion> reservaciones = reservacionRepository.findByUsuarioEmail(email);
-
-        if (usuario != null) {
-            String tituloMensaje = promptText != null ? promptText.trim() : "Nueva Conversación";
-            if (tituloMensaje.length() > 32) {
-                tituloMensaje = tituloMensaje.substring(0, 32) + "...";
-            }
-
-            ConversacionUsuario conv = conversacionUsuarioRepository.findById(conversationId).orElse(null);
-            if (conv == null) {
-                conv = new ConversacionUsuario(conversationId, usuario, tituloMensaje);
-                conversacionUsuarioRepository.save(conv);
-            } else if (conv.getTitulo() == null || conv.getTitulo().startsWith("Chat (")
-                    || conv.getTitulo().equals("Nueva Conversación")) {
-                conv.setTitulo(tituloMensaje);
-                if (conv.getFechaCreacion() == null) {
-                    conv.setFechaCreacion(LocalDateTime.now());
-                }
-                conversacionUsuarioRepository.save(conv);
-            }
-
-            contextoUsuario.append(String.format(
-                    "Estás atendiendo al usuario '%s' (id_usuario: %d, correo: %s). " +
-                            "Si solicita crear una reservación, usa automáticamente su id_usuario (%d), nombre y correo. ",
-                    usuario.getNombre(), usuario.getIdUsuario(), usuario.getEmail(), usuario.getIdUsuario()));
-
-            if (reservaciones == null || reservaciones.isEmpty()) {
-                contextoUsuario.append("Actualmente no tiene reservaciones registradas.");
-            } else {
-                contextoUsuario.append("Sus reservaciones activas son: ");
-                for (Reservacion r : reservaciones) {
-                    contextoUsuario.append(String.format("[Folio: %s, Llegada: %s, Salida: %s, Estatus: %s] ",
-                            r.getFolio(), r.getFechaLlegada(), r.getFechaSalida(), r.getEstatusPago()));
-                }
-            }
+        boolean esRecepcionista = false;
+        if (usuario != null && usuario.getRol() != null && usuario.getRol().getNombre() != null) {
+            String nombreRol = usuario.getRol().getNombre().toUpperCase();
+            esRecepcionista = nombreRol.contains("RECEPCIONISTA") || nombreRol.contains("ADMIN");
+        } else if (authentication != null) {
+            esRecepcionista = authentication.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().toUpperCase().contains("RECEPCIONISTA")
+                            || a.getAuthority().toUpperCase().contains("ADMIN"));
         }
-        return contextoUsuario;
+
+        if (esRecepcionista) {
+            sb.append("ROL DEL USUARIO EN SESIÓN: RECEPCIONISTA\n");
+            sb.append("INSTRUCCIONES OBLIGATORIAS PARA EL ROL RECEPCIONISTA:\n");
+            sb.append("1. Estás asistiendo al recepcionista del hotel (")
+                    .append(usuario != null ? usuario.getNombre() : "Recepcionista").append(").\n");
+            sb.append("2. NUNCA uses el nombre ni el correo del recepcionista para registrar una reservación.\n");
+            sb.append("3. Para crear una reservación, DEBES PEDIRLE AL RECEPCIONISTA TODOS LOS DATOS DEL CLIENTE:\n");
+            sb.append("   - Nombre completo del cliente (nombreHuesped)\n");
+            sb.append("   - Correo electrónico del cliente (correoHuesped)\n");
+            sb.append("   - Teléfono del cliente (telefonoHuesped)\n");
+            sb.append("   - Hotel, número de habitación, fecha de llegada, fecha de salida, adultos y niños.\n");
+            sb.append("4. En el campo idUsuario envía null cuando seas RECEPCIONISTA.\n");
+        } else if (usuario != null) {
+            sb.append("ROL DEL USUARIO EN SESIÓN: HUESPED (CLIENTE LOGUEADO)\n");
+            sb.append("DATOS DEL CLIENTE EN SESIÓN:\n");
+            sb.append("- idUsuario: ").append(usuario.getIdUsuario()).append("\n");
+            sb.append("- nombreHuesped: ").append(usuario.getNombre()).append("\n");
+            sb.append("- correoHuesped: ").append(usuario.getEmail()).append("\n");
+            sb.append("INSTRUCCIONES OBLIGATORIAS PARA EL ROL HUESPED:\n");
+            sb.append("1. NO le pidas su nombre ni su correo electrónico, toma automáticamente nombreHuesped='")
+                    .append(usuario.getNombre()).append("', correoHuesped='").append(usuario.getEmail())
+                    .append("' e idUsuario=").append(usuario.getIdUsuario()).append(".\n");
+            sb.append("2. Solo pídele los datos que falten (como teléfono, hotel, habitación y fechas).\n");
+        }
+
+        return sb;
     }
 
     @GetMapping("/chat/conversations")
@@ -190,6 +241,7 @@ public class AssistantController {
         }
 
         String email = authentication.getName();
+        System.out.println("Correo conversaciones: " + email);
 
         if (!conversacionUsuarioRepository.existsByConversationIdAndUsuarioEmail(chatId, email)) {
             return ResponseEntity.ok(Collections.emptyList());
@@ -224,6 +276,8 @@ public class AssistantController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         String email = authentication.getName();
+
+        System.out.println("Correo: " + email + "UID: " + chatId + "/n");
 
         if (!conversacionUsuarioRepository.existsByConversationIdAndUsuarioEmail(chatId, email)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();

@@ -449,7 +449,8 @@
     upgradeConfirmAttributes(document);
     updateSidebarActiveState(window.location.href);
     window.prepararTablasResponsivas(document);
-    window.prepararTablasResponsivas(currentAppBody);
-    window.anclarBotonChatEnEsquina();
+    if (typeof window.anclarBotonChatEnEsquina === "function") {
+      window.anclarBotonChatEnEsquina();
+    }
   });
 })();

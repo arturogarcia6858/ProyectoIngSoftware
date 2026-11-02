@@ -104,8 +104,6 @@ public class HotelReservationTool {
             }
 
             // VALIDACIÓN INTELIGENTE DE CRUCE DE FECHAS
-            // Evaluamos si ya existe una reservación activa para esta habitación que se
-            // traslape con el periodo solicitado
             List<Reservacion> reservacionesActivas = reservacionRepository.findAll();
             boolean tieneCruceFechas = reservacionesActivas.stream()
                     .filter(res -> res.getHabitacion() != null
@@ -123,13 +121,20 @@ public class HotelReservationTool {
             int noches = (int) ChronoUnit.DAYS.between(llegada, salida);
             double tarifaNoche = habitacion.getTipoHabitacion().getPrecioBase();
             double total = noches * tarifaNoche;
+
+            // Primero buscamos por el correo del huésped proporcionado
             Usuario usuario = null;
-            if (request.idUsuario() != null) {
+            if (request.correoHuesped() != null && !request.correoHuesped().isBlank()) {
+                usuario = usuarioRepository.findByEmail(request.correoHuesped().trim()).orElse(null);
+            }
+            // Si no se encontró por correo y viene idUsuario, buscamos por ID
+            if (usuario == null && request.idUsuario() != null) {
                 usuario = usuarioRepository.findById(request.idUsuario().longValue()).orElse(null);
             }
-            if (usuario == null && request.correoHuesped() != null) {
-                usuario = usuarioRepository.findByEmail(request.correoHuesped()).orElse(null);
-            }
+
+            String correoFinal = (usuario != null && usuario.getEmail() != null)
+                    ? usuario.getEmail()
+                    : request.correoHuesped().trim();
 
             // Generar folio único
             String folio = "RES-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
@@ -139,7 +144,7 @@ public class HotelReservationTool {
                     .folio(folio)
                     .nombreHuesped(request.nombreHuesped())
                     .telefonoHuesped(request.telefonoHuesped())
-                    .correoHuesped(request.correoHuesped())
+                    .correoHuesped(correoFinal)
                     .fechaLlegada(llegada)
                     .fechaSalida(salida)
                     .noches(noches)
@@ -153,7 +158,6 @@ public class HotelReservationTool {
                     .pendiente(total)
                     .estatusPago("Pendiente")
                     .notasPeticiones(request.notasPeticiones())
-                    .correoHuesped(usuario.getEmail())
                     .usuario(usuario)
                     .build();
 

@@ -362,7 +362,43 @@
         }
       }
 
+      // ============================================================================
+      // 1. ENVÍO EN STREAMING CON BOTÓN DE CANCELAR PETICIÓN (AbortController)
+      // ============================================================================
+      var currentStreamController = null;
+      var isStreamingResponse = false;
+
+      var ICONO_ENVIAR_SVG = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+          <path fill-rule="evenodd" d="M8 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L7.5 2.707V14.5a.5.5 0 0 0 .5.5z" />
+        </svg>
+      `;
+
+      var ICONO_CANCELAR_SVG = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <rect x="3" y="3" width="10" height="10" rx="2" />
+        </svg>
+      `;
+
+      function cancelarPeticionAsistente() {
+        if (currentStreamController) {
+          currentStreamController.abort();
+          currentStreamController = null;
+        }
+      }
+
       async function enviarMensajeStream() {
+        // Si ya está respondiendo el asistente y el usuario presiona el botón, cancelamos la petición
+        if (isStreamingResponse) {
+          cancelarPeticionAsistente();
+          return;
+        }
+
+        // Si el micrófono seguía encendido al dar Enviar, lo detenemos y limpiamos su memoria
+        if (grabandoAudio && reconocimientoVoz) {
+          detenerDictadoVoz();
+        }
+
         const inputField = document.getElementById("promptInput");
         const modelSelect = document.getElementById("modelSelect");
         const chatContainer = document.getElementById("chatContainer");
@@ -374,23 +410,43 @@
         if (!promptText) return;
         if (!currentChatId) crearNuevoChat();
 
-        const btnActual = document.getElementById(`chat-btn-${currentChatId}`);
-        if (btnActual) {
-          const spanTitulo = btnActual.querySelector(".chat-title-text");
-          if (spanTitulo && spanTitulo.innerText === "Nueva Conversación") {
-            spanTitulo.innerText =
-              promptText.length > 32
-                ? promptText.substring(0, 32) + "..."
-                : promptText;
-          }
+        if (currentChatId) {
+          const shortId = currentChatId.substring(0, 8);
+          const nuevoTituloVisual =
+            promptText.length > 28
+              ? promptText.substring(0, 28) + "..."
+              : promptText;
+
+          // Escanea todos los elementos buscando el texto "Chat (e7355429...)" exacto y lo reemplaza en vivo
+          document
+            .querySelectorAll(".app-body aside *, .sidebar *")
+            .forEach((el) => {
+              el.childNodes.forEach((nodo) => {
+                if (
+                  nodo.nodeType === Node.TEXT_NODE &&
+                  nodo.nodeValue.includes("Chat (" + shortId)
+                ) {
+                  nodo.nodeValue = nuevoTituloVisual;
+                }
+              });
+            });
         }
 
         if (chatContainer.querySelector(".text-center")) {
           chatContainer.innerHTML = "";
         }
 
-        sendBtn.disabled = true;
+        // Limpiar el input y la memoria del dictado
         inputField.value = "";
+        inputField.style.height = "auto";
+        textoConfirmadoVoz = "";
+
+        // Transformar el botón de Enviar en botón de Cancelar Petición
+        isStreamingResponse = true;
+        currentStreamController = new AbortController();
+        sendBtn.classList.add("is-streaming");
+        sendBtn.innerHTML = ICONO_CANCELAR_SVG;
+        sendBtn.title = "Cancelar petición al asistente";
 
         const userDiv = document.createElement("div");
         userDiv.className = "message-bubble user-message shadow-sm";
@@ -400,7 +456,7 @@
         const assistantDiv = document.createElement("div");
         assistantDiv.className =
           "message-bubble assistant-message shadow-sm markdown-content";
-        assistantDiv.innerHTML = `<strong>Asistente:</strong><br><span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span><em>Espere un momento...</em>`;
+        assistantDiv.innerHTML = `<strong>Asistente:</strong><br><span class="spinner-border spinner-border-sm me-2" role="status"></span><em>Espere un momento...</em>`;
         chatContainer.appendChild(assistantDiv);
         chatContainer.scrollTop = chatContainer.scrollHeight;
 
@@ -415,6 +471,7 @@
               model: selectedModel,
               chatId: currentChatId,
             }),
+            signal: currentStreamController.signal,
           });
 
           if (!response.ok)
@@ -436,95 +493,155 @@
             chatContainer.scrollTop = chatContainer.scrollHeight;
           }
         } catch (error) {
-          console.error(error);
-          if (!accumulatedMarkdown) {
-            // Fallback al endpoint síncrono /api/hoteles/chat si el stream falla
-            try {
-              const fallbackResp = await fetch("/api/hoteles/chat", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  prompt: promptText,
-                  model: selectedModel,
-                  chatId: currentChatId,
-                }),
-              });
-              if (fallbackResp.ok) {
-                const text = await fallbackResp.text();
-                assistantDiv.innerHTML = `<strong>Asistente:</strong><br><div class="texto-respuesta">${renderMarkdownSafe(text)}</div>`;
-              } else {
-                throw new Error("Fallback failed");
+          if (error.name === "AbortError") {
+            if (accumulatedMarkdown) {
+              const divTextoRespuesta =
+                assistantDiv.querySelector(".texto-respuesta");
+              if (divTextoRespuesta) {
+                divTextoRespuesta.innerHTML =
+                  renderMarkdownSafe(accumulatedMarkdown) +
+                  `<p class="small text-muted mt-2 mb-0"><em>[Respuesta detenida por el usuario]</em></p>`;
               }
-            } catch (e2) {
-              assistantDiv.innerHTML = `<strong>Asistente:</strong><br><span class="text-danger">Ocurrió un error al procesar tu solicitud. Verifica que el modelo seleccionado esté en ejecución.</span>`;
+            } else {
+              assistantDiv.innerHTML = `<strong>Asistente:</strong><br><em class="text-muted">Petición cancelada por el usuario.</em>`;
             }
+          } else {
+            console.error(error);
+            assistantDiv.innerHTML = `<strong>Asistente:</strong><br><span class="text-danger">Ocurrió un error al procesar tu solicitud.</span>`;
           }
         } finally {
-          sendBtn.disabled = false;
+          // Restaurar el botón a su estado original de Enviar
+          isStreamingResponse = false;
+          currentStreamController = null;
+          sendBtn.classList.remove("is-streaming");
+          sendBtn.innerHTML = ICONO_ENVIAR_SVG;
+          sendBtn.title = "Enviar mensaje";
           inputField.focus();
         }
       }
 
-      var mediaRecorder = null;
-      var fragmentosAudio = [];
+      // ============================================================================
+      // 2. DICTADO POR VOZ SIN EFECTO "MEMORIA" AL BORRAR O EDITAR CON EL TECLADO
+      // ============================================================================
+      var reconocimientoVoz = null;
       var grabandoAudio = false;
+      var textoConfirmadoVoz = "";
+      var actualizandoDesdeVoz = false;
+
+      // Si el usuario borra o escribe con el teclado mientras el micrófono está activo,
+      // actualizamos la base para que NUNCA vuelva a poner lo que ya había borrado.
+      if (promptInput) {
+        promptInput.addEventListener("input", function () {
+          if (!actualizandoDesdeVoz) {
+            textoConfirmadoVoz = this.value;
+          }
+        });
+      }
+
+      function detenerDictadoVoz() {
+        grabandoAudio = false;
+        const micBtn = document.getElementById("micBtn");
+        if (micBtn) {
+          micBtn.classList.remove("is-listening");
+          micBtn.title = "Dictar por voz";
+        }
+        if (reconocimientoVoz) {
+          try {
+            reconocimientoVoz.onresult = null;
+            reconocimientoVoz.onend = null;
+            reconocimientoVoz.abort();
+          } catch (e) {}
+          reconocimientoVoz = null;
+        }
+      }
 
       async function toggleDictadoVoz() {
         const micBtn = document.getElementById("micBtn");
         const promptInput = document.getElementById("promptInput");
 
-        if (grabandoAudio && mediaRecorder) {
-          mediaRecorder.stop();
-          grabandoAudio = false;
-          micBtn.classList.remove("is-listening");
-          micBtn.title = "Transcribiendo audio...";
+        const SpeechRecognition =
+          window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+          window.alert(
+            "Tu navegador no soporta dictado por voz directo. Usa Google Chrome o Microsoft Edge.",
+          );
+          return;
+        }
+
+        // Si ya está grabando, lo detenemos limpiamente
+        if (grabandoAudio) {
+          detenerDictadoVoz();
           return;
         }
 
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            audio: true,
-          });
-          fragmentosAudio = [];
-          mediaRecorder = new MediaRecorder(stream);
+          reconocimientoVoz = new SpeechRecognition();
+          reconocimientoVoz.lang = "es-MX";
+          reconocimientoVoz.continuous = true;
+          reconocimientoVoz.interimResults = true;
 
-          mediaRecorder.ondataavailable = (e) => {
-            if (e.data.size > 0) fragmentosAudio.push(e.data);
+          // Tomamos únicamente lo que esté escrito en este preciso momento en la caja
+          textoConfirmadoVoz = promptInput.value.trim();
+
+          reconocimientoVoz.onstart = () => {
+            grabandoAudio = true;
+            micBtn.classList.add("is-listening");
+            micBtn.title = "Escuchando... Toca para detener";
           };
 
-          mediaRecorder.onstop = async () => {
-            stream.getTracks().forEach((track) => track.stop());
-            const audioBlob = new Blob(fragmentosAudio, { type: "audio/webm" });
-            const formData = new FormData();
-            formData.append("audio", audioBlob, "dictado.webm");
+          reconocimientoVoz.onresult = (event) => {
+            let nuevoFinal = "";
+            let nuevoInterino = "";
 
-            try {
-              const respuesta = await fetch("/api/transcribir", {
-                method: "POST",
-                body: formData,
-              });
-              const data = await respuesta.json();
-              if (data.texto) {
-                const previo = promptInput.value.trim();
-                promptInput.value = previo
-                  ? previo + " " + data.texto.trim()
-                  : data.texto.trim();
-                promptInput.dispatchEvent(new Event("input"));
-                promptInput.focus();
+            // IMPORTANTE: Empezamos desde event.resultIndex (solo el fragmento nuevo actual)
+            // para no repetir frases anteriores que el usuario ya haya borrado
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              const fragmento = event.results[i][0].transcript;
+              if (event.results[i].isFinal) {
+                nuevoFinal += fragmento + " ";
+              } else {
+                nuevoInterino += fragmento;
               }
-            } catch (err) {
-              console.error("Error enviando audio al servidor:", err);
-            } finally {
-              micBtn.title = "Dictar por voz";
+            }
+
+            if (nuevoFinal) {
+              textoConfirmadoVoz = (
+                textoConfirmadoVoz.trim() +
+                " " +
+                nuevoFinal.trim()
+              ).trim();
+            }
+
+            actualizandoDesdeVoz = true;
+            promptInput.value = (
+              textoConfirmadoVoz +
+              (nuevoInterino ? " " + nuevoInterino.trim() : "")
+            ).trim();
+            promptInput.dispatchEvent(new Event("input"));
+            actualizandoDesdeVoz = false;
+          };
+
+          reconocimientoVoz.onerror = (event) => {
+            detenerDictadoVoz();
+            if (event.error === "not-allowed") {
+              window.alert(
+                "Permiso de micrófono denegado. Habilita el micrófono en la barra de direcciones.",
+              );
             }
           };
 
-          mediaRecorder.start();
-          grabandoAudio = true;
-          micBtn.classList.add("is-listening");
-          micBtn.title = "Detener grabación";
-        } catch (error) {
-          alert("Verifica que diste permiso al micrófono en el navegador.");
+          reconocimientoVoz.onend = () => {
+            grabandoAudio = false;
+            micBtn.classList.remove("is-listening");
+            micBtn.title = "Dictar por voz";
+            reconocimientoVoz = null;
+          };
+
+          reconocimientoVoz.start();
+        } catch (err) {
+          console.error("Error al iniciar dictado:", err);
+          detenerDictadoVoz();
         }
       }
 
