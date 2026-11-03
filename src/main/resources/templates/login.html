@@ -192,24 +192,53 @@
                 <div
                   class="d-flex justify-content-between align-items-center mb-2"
                 >
-                  <h5 class="fw-bold text-white m-0" id="dynRoomTitle">
+                  <!-- Usamos tus variables de color CSS correctas -->
+                  <h5
+                    class="fw-bold m-0"
+                    id="dynRoomTitle"
+                    style="color: #263336"
+                  >
                     Suite Presidencial
                   </h5>
-                  <div>
-                    <span class="fs-5 fw-bold text-info" id="dynRoomPrice"
+                  <div class="text-end">
+                    <span
+                      class="fs-5 fw-bold"
+                      id="dynRoomPrice"
+                      style="color: #506266"
                       >$3,200.00</span
                     >
-                    <small class="text-light"> MXN / noche</small>
+                    <small
+                      class="d-block"
+                      style="color: #7b8f8a; font-size: 0.75rem"
+                    >
+                      MXN / noche</small
+                    >
                   </div>
                 </div>
                 <p
-                  class="text-light small mb-0"
-                  style="opacity: 0.9; min-height: 42px"
+                  class="small mb-3"
+                  style="color: #506266; opacity: 0.9; min-height: 42px"
                   id="dynRoomDesc"
                 >
                   Suite de lujo para familias o grupos, incluye cama King, sala
                   de estar y balcón.
                 </p>
+
+                <!-- NUEVO BOTÓN DE INFO -->
+                <div
+                  class="d-flex justify-content-end mt-2 pt-2 border-top border-secondary border-opacity-25"
+                >
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    id="btnInfoHabitacionDinamica"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalInfoHabitacion"
+                    onclick="cargarDatosModalHabitacion(this)"
+                  >
+                    Info de la habitación
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -269,21 +298,30 @@
                       Dirección completa de la sucursal
                     </p>
                   </div>
+                  <!-- CÓDIGO MODIFICADO -->
                   <div
                     class="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center"
                   >
-                    <span
-                      class="small text-info fw-semibold"
-                      th:text="${'Tel: ' + h.telefono}"
-                      >5512345678</span
-                    >
-                    <button
-                      type="button"
-                      class="btn btn-sm btn-primary"
-                      onclick="cambiarTabPublico('login')"
-                    >
-                      Reservar
-                    </button>
+                    <div class="d-flex gap-2">
+                      <!-- Botón que abre el modal y pasa los datos -->
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-light"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalInfoHotel"
+                        th:attr="data-nombre=${h.name}, data-ciudad=${h.ciudad}, data-direccion=${h.direccion}, data-telefono=${h.telefono}, data-correo=${h.email}, data-img=${iterStat.index % 3 == 0 ? 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80' : (iterStat.index % 3 == 1 ? 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80')}"
+                        onclick="cargarDatosModalHotel(this)"
+                      >
+                        Info
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary"
+                        onclick="cambiarTabPublico('login')"
+                      >
+                        Reservar
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -492,6 +530,23 @@
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
     <script th:inline="javascript">
+      function cargarDatosModalHotel(btn) {
+        // Obtenemos los datos del botón
+        const nombre = btn.getAttribute("data-nombre");
+        const ciudad = btn.getAttribute("data-ciudad");
+        const direccion = btn.getAttribute("data-direccion");
+        const telefono = btn.getAttribute("data-telefono");
+        const email = btn.getAttribute("data-correo");
+        const img = btn.getAttribute("data-img");
+
+        // Inyectamos los datos en el modal
+        document.getElementById("modalNombreHotel").textContent = nombre;
+        document.getElementById("modalCiudadHotel").textContent = ciudad;
+        document.getElementById("modalDireccionHotel").textContent = direccion;
+        document.getElementById("modalTelefonoHotel").textContent = telefono;
+        document.getElementById("modalCorreoHotel").textContent = email;
+        document.getElementById("modalImgHotel").src = img;
+      }
       function cambiarTabPublico(tabName, pushUrl = true) {
         document
           .querySelectorAll(".portal-section")
@@ -625,6 +680,19 @@
             priceEl.textContent = cat.precio;
             descEl.textContent = cat.descripcion;
 
+            // -- NUEVO: Actualizar los datos del botón --
+            const btnInfo = document.getElementById(
+              "btnInfoHabitacionDinamica",
+            );
+            if (btnInfo) {
+              btnInfo.setAttribute("data-nombre", cat.nombre);
+              btnInfo.setAttribute("data-capacidad", cat.capacidad);
+              btnInfo.setAttribute("data-precio", cat.precio);
+              btnInfo.setAttribute("data-descripcion", cat.descripcion);
+              btnInfo.setAttribute("data-img", cat.img);
+            }
+            // ------------------------------------------
+
             imgEl.style.opacity = "1";
             if (textWrap) textWrap.style.opacity = "1";
           }, 280);
@@ -638,9 +706,243 @@
           setInterval(() => {
             indexActual = (indexActual + 1) % categorias.length;
             pintarCategoria(categorias[indexActual]);
-          }, 3800);
+          }, 5000);
         }
       })();
+
+      function cargarDatosModalHabitacion(btn) {
+        document.getElementById("modalNombreHab").textContent =
+          btn.getAttribute("data-nombre");
+        document.getElementById("modalCapacidadHab").textContent =
+          btn.getAttribute("data-capacidad");
+        document.getElementById("modalPrecioHab").textContent =
+          btn.getAttribute("data-precio");
+        document.getElementById("modalDescHab").textContent =
+          btn.getAttribute("data-descripcion");
+        document.getElementById("modalImgHab").src =
+          btn.getAttribute("data-img");
+      }
     </script>
+
+    <!-- MODAL DE INFORMACIÓN DEL HOTEL (ESTILO BOUTIQUE ORGÁNICO) -->
+    <div
+      class="modal fade"
+      id="modalInfoHotel"
+      tabindex="-1"
+      aria-labelledby="modalInfoHotelLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div
+          class="modal-content border-0 shadow-lg"
+          style="
+            background-color: #faf8f5;
+            border-radius: 18px;
+            overflow: hidden;
+          "
+        >
+          <!-- Encabezado con color Hueso/Salvia -->
+          <div
+            class="modal-header border-bottom"
+            style="
+              background-color: #f3efe6;
+              border-color: rgba(123, 143, 138, 0.28) !important;
+            "
+          >
+            <h5
+              class="modal-title fw-bold"
+              id="modalInfoHotelLabel"
+              style="color: #506266; font-size: 1.1rem; letter-spacing: 0.03em"
+            >
+              Detalles de la Sucursal
+            </h5>
+            <!-- Botón de cerrar nativo de Bootstrap adaptado a texto oscuro -->
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+              style="
+                filter: invert(0.4) sepia(0.1) saturate(1) hue-rotate(130deg);
+              "
+            ></button>
+          </div>
+
+          <div class="modal-body p-0">
+            <!-- Imagen dinámica (Se mantiene igual) -->
+            <img
+              id="modalImgHotel"
+              src=""
+              alt="Hotel Grand Aurora"
+              class="w-100"
+              style="height: 220px; object-fit: cover"
+            />
+
+            <div class="p-4">
+              <!-- Etiqueta de Ciudad usando el estilo success-subtle de tu CSS para tonos Salvia -->
+              <span id="modalCiudadHotel" class="badge bg-success-subtle mb-3"
+                >Ciudad</span
+              >
+
+              <!-- Título del Hotel usando el texto principal oscuro -->
+              <h4
+                id="modalNombreHotel"
+                class="fw-bold mb-3"
+                style="color: #263336"
+              >
+                Nombre del Hotel
+              </h4>
+
+              <!-- Detalles usando tu color secundario/muted -->
+              <div class="mb-2" style="color: #506266; font-size: 0.95rem">
+                <strong style="color: #263336">📍 Dirección:</strong>
+                <span id="modalDireccionHotel"></span>
+              </div>
+              <div style="color: #506266; font-size: 0.95rem">
+                <strong style="color: #263336">📞 Teléfono:</strong>
+                <span id="modalTelefonoHotel"></span>
+              </div>
+              <div style="color: #506266; font-size: 0.95rem">
+                <strong style="color: #263336">✉️ Correo:</strong>
+                <span id="modalCorreoHotel"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer usando tus clases de botones nativas -->
+          <div
+            class="modal-footer border-top"
+            style="
+              background-color: #faf8f5;
+              border-color: rgba(123, 143, 138, 0.28) !important;
+            "
+          >
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cerrar
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-bs-dismiss="modal"
+              onclick="cambiarTabPublico('login')"
+            >
+              Ir a Reservar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL DE INFORMACIÓN DE HABITACIÓN -->
+    <div
+      class="modal fade"
+      id="modalInfoHabitacion"
+      tabindex="-1"
+      aria-labelledby="modalInfoHabitacionLabel"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div
+          class="modal-content border-0 shadow-lg"
+          style="
+            background-color: #faf8f5;
+            border-radius: 18px;
+            overflow: hidden;
+          "
+        >
+          <div
+            class="modal-header border-bottom"
+            style="
+              background-color: #f3efe6;
+              border-color: rgba(123, 143, 138, 0.28) !important;
+            "
+          >
+            <h5
+              class="modal-title fw-bold"
+              id="modalInfoHabitacionLabel"
+              style="color: #506266; font-size: 1.1rem; letter-spacing: 0.03em"
+            >
+              Detalles de Categoría
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+              style="
+                filter: invert(0.4) sepia(0.1) saturate(1) hue-rotate(130deg);
+              "
+            ></button>
+          </div>
+
+          <div class="modal-body p-0">
+            <img
+              id="modalImgHab"
+              src=""
+              alt="Habitación"
+              class="w-100"
+              style="height: 240px; object-fit: cover"
+            />
+
+            <div class="p-4">
+              <span id="modalCapacidadHab" class="badge bg-warning-subtle mb-3"
+                >4 personas</span
+              >
+
+              <div
+                class="d-flex justify-content-between align-items-center mb-3"
+              >
+                <h4
+                  id="modalNombreHab"
+                  class="fw-bold m-0"
+                  style="color: #263336"
+                >
+                  Nombre Habitación
+                </h4>
+                <span
+                  id="modalPrecioHab"
+                  class="fs-5 fw-bold"
+                  style="color: #506266"
+                  >$0.00</span
+                >
+              </div>
+
+              <div style="color: #506266; font-size: 0.95rem">
+                <strong style="color: #263336">Descripción:</strong>
+                <p id="modalDescHab" class="mt-1 mb-0"></p>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="modal-footer border-top"
+            style="
+              background-color: #faf8f5;
+              border-color: rgba(123, 143, 138, 0.28) !important;
+            "
+          >
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cerrar
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              data-bs-dismiss="modal"
+              onclick="cambiarTabPublico('login')"
+            >
+              Reservar ahora
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </body>
 </html>

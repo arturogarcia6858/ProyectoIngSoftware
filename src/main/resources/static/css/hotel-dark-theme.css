@@ -1850,3 +1850,314 @@ body.en-vista-chat .boton-luchito-fijo-global {
         box-shadow: 0 0 0 6px rgba(220, 38, 38, 0);
     }
 }
+
+/* Fondo difuminado (blur) para ventanas emergentes de información de hoteles */
+.modal-backdrop.show.blur-backdrop {
+    opacity: 1 !important;
+    background-color: rgba(38, 51, 54, 0.65) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+}
+
+.btn-info-hotel {
+    background: transparent;
+    border: 2px solid #7B8F8A;
+    color: #506266;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-info-hotel:hover {
+    background: #7B8F8A;
+    color: #FAF8F5;
+}
+
+/* Difuminar el fondo oscuro detrás del modal */
+.modal-backdrop.show {
+    opacity: 0.5 !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+}
+/* ==========================================================================
+   ANIMACIÓN DE CARGA: ARDILLA EN RUEDA (PROCESANDO EN CHAT IA)
+   ========================================================================== */
+.squirrel-loader-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.15rem 0;
+    --anim-speed: 0.65s;
+    --wheel-speed: 1.35s;
+}
+
+.squirrel-loader-svg {
+    width: 72px;
+    height: 72px;
+    overflow: visible;
+    display: block;
+    flex-shrink: 0;
+}
+
+.wheel-spinning-group {
+    transform-origin: 60px 58px;
+    animation: wheelRotateCCW var(--wheel-speed) linear infinite;
+}
+
+.wheel-speed-lines {
+    stroke-dasharray: 18 8;
+    animation: speedStreakPulse calc(var(--anim-speed) * 1.1) ease-in-out infinite;
+}
+
+.squirrel-main-group {
+    transform-origin: 60px 66px;
+    animation: squirrelGallopBody var(--anim-speed) ease-in-out infinite;
+}
+
+.squirrel-tail-group {
+    transform-origin: 73px 64px;
+    animation: squirrelTailWave var(--anim-speed) ease-in-out infinite;
+}
+
+.sq-leg-front-1 {
+    transform-origin: 45px 66px;
+    animation: frontLegsRunA var(--anim-speed) ease-in-out infinite;
+}
+
+.sq-leg-front-2 {
+    transform-origin: 48px 67px;
+    animation: frontLegsRunB var(--anim-speed) ease-in-out infinite;
+}
+
+.sq-leg-back-1 {
+    transform-origin: 72px 70px;
+    animation: backLegsRunA var(--anim-speed) ease-in-out infinite;
+}
+
+.sq-leg-back-2 {
+    transform-origin: 69px 71px;
+    animation: backLegsRunB var(--anim-speed) ease-in-out infinite;
+}
+
+.wheel-ground-shadow {
+    transform-origin: 60px 111px;
+    animation: wheelShadowPulse var(--anim-speed) ease-in-out infinite;
+}
+
+@keyframes wheelRotateCCW {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(-360deg); }
+}
+
+@keyframes speedStreakPulse {
+    0%, 100% { opacity: 0.85; stroke-dashoffset: 0; }
+    50% { opacity: 0.35; stroke-dashoffset: 12; }
+}
+
+@keyframes squirrelGallopBody {
+    0%, 100% { transform: translateY(0px) rotate(-3deg); }
+    50% { transform: translateY(-4.5px) rotate(4deg); }
+}
+
+@keyframes squirrelTailWave {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    50% { transform: rotate(9deg) scale(1.03); }
+}
+
+@keyframes frontLegsRunA {
+    0%, 100% { transform: rotate(-28deg) translateX(-2px); }
+    50% { transform: rotate(26deg) translateX(3px); }
+}
+
+@keyframes frontLegsRunB {
+    0%, 100% { transform: rotate(24deg) translateX(2px); }
+    50% { transform: rotate(-26deg) translateX(-2px); }
+}
+
+@keyframes backLegsRunA {
+    0%, 100% { transform: rotate(28deg); }
+    50% { transform: rotate(-30deg); }
+}
+
+@keyframes backLegsRunB {
+    0%, 100% { transform: rotate(-24deg); }
+    50% { transform: rotate(26deg); }
+}
+
+@keyframes wheelShadowPulse {
+    0%, 100% { transform: scaleX(1); opacity: 0.32; }
+    50% { transform: scaleX(0.86); opacity: 0.18; }
+}
+/* ==========================================================================
+   ANIMACIÓN DE CARGA: ARDILLA EN RUEDA (PROCESANDO EN CHAT IA)
+   ========================================================================== */
+.squirrel-loader-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.15rem 0;
+    --anim-speed: 0.65s;
+    --wheel-speed: 1.35s;
+}
+
+.squirrel-loader-svg {
+    width: 72px;
+    height: 72px;
+    overflow: visible;
+    display: block;
+    flex-shrink: 0;
+}
+
+.wheel-spinning-group {
+    transform-origin: 60px 58px;
+    animation: wheelRotateCCW var(--wheel-speed) linear infinite;
+}
+
+.wheel-speed-lines {
+    stroke-dasharray: 18 8;
+    animation: speedStreakPulse calc(var(--anim-speed) * 1.1) ease-in-out infinite;
+}
+
+.squirrel-main-group {
+    transform-origin: 60px 66px;
+    animation: squirrelGallopBody var(--anim-speed) ease-in-out infinite;
+}
+
+.squirrel-tail-group {
+    transform-origin: 73px 64px;
+    animation: squirrelTailWave var(--anim-speed) ease-in-out infinite;
+}
+
+.sq-leg-front-1 {
+    transform-origin: 45px 66px;
+    animation: frontLegsRunA var(--anim-speed) ease-in-out infinite;
+}
+
+.sq-leg-front-2 {
+    transform-origin: 48px 67px;
+    animation: frontLegsRunB var(--anim-speed) ease-in-out infinite;
+}
+
+.sq-leg-back-1 {
+    transform-origin: 72px 70px;
+    animation: backLegsRunA var(--anim-speed) ease-in-out infinite;
+}
+
+.sq-leg-back-2 {
+    transform-origin: 69px 71px;
+    animation: backLegsRunB var(--anim-speed) ease-in-out infinite;
+}
+
+.wheel-ground-shadow {
+    transform-origin: 60px 111px;
+    animation: wheelShadowPulse var(--anim-speed) ease-in-out infinite;
+}
+
+@keyframes wheelRotateCCW {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(-360deg);
+    }
+}
+
+@keyframes speedStreakPulse {
+
+    0%,
+    100% {
+        opacity: 0.85;
+        stroke-dashoffset: 0;
+    }
+
+    50% {
+        opacity: 0.35;
+        stroke-dashoffset: 12;
+    }
+}
+
+@keyframes squirrelGallopBody {
+
+    0%,
+    100% {
+        transform: translateY(0px) rotate(-3deg);
+    }
+
+    50% {
+        transform: translateY(-4.5px) rotate(4deg);
+    }
+}
+
+@keyframes squirrelTailWave {
+
+    0%,
+    100% {
+        transform: rotate(0deg) scale(1);
+    }
+
+    50% {
+        transform: rotate(9deg) scale(1.03);
+    }
+}
+
+@keyframes frontLegsRunA {
+
+    0%,
+    100% {
+        transform: rotate(-28deg) translateX(-2px);
+    }
+
+    50% {
+        transform: rotate(26deg) translateX(3px);
+    }
+}
+
+@keyframes frontLegsRunB {
+
+    0%,
+    100% {
+        transform: rotate(24deg) translateX(2px);
+    }
+
+    50% {
+        transform: rotate(-26deg) translateX(-2px);
+    }
+}
+
+@keyframes backLegsRunA {
+
+    0%,
+    100% {
+        transform: rotate(28deg);
+    }
+
+    50% {
+        transform: rotate(-30deg);
+    }
+}
+
+@keyframes backLegsRunB {
+
+    0%,
+    100% {
+        transform: rotate(-24deg);
+    }
+
+    50% {
+        transform: rotate(26deg);
+    }
+}
+
+@keyframes wheelShadowPulse {
+
+    0%,
+    100% {
+        transform: scaleX(1);
+        opacity: 0.32;
+    }
+
+    50% {
+        transform: scaleX(0.86);
+        opacity: 0.18;
+    }
+}
