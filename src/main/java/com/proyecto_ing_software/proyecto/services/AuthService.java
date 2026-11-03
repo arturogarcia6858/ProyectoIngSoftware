@@ -74,7 +74,7 @@ public class AuthService {
         Usuario usuario = usuarioRepository.findAll().stream()
                 .filter(u -> token.equals(u.getTokenVerificacion()))
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("Token de verificación inválido o expirado."));
+                .orElseThrow(() -> new RuntimeException("Token de verificación"));
 
         usuario.setActivo(true);
         usuario.setTokenVerificacion(null);
