@@ -35,6 +35,7 @@ import com.proyecto_ing_software.proyecto.repository.PagosRepo;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
 import com.proyecto_ing_software.proyecto.repository.TiposHabitacionRepository;
 import com.proyecto_ing_software.proyecto.repository.UsuarioRepository;
+import com.proyecto_ing_software.proyecto.services.EmailService;
 
 @Controller
 @RequestMapping("/cliente")
@@ -60,6 +61,9 @@ public class ClienteController {
 
     @Autowired
     private PagosRepo pagoRepo;
+
+    @Autowired
+    private EmailService emailService;
 
     @GetMapping("/index")
     public String indexCliente(Model model, Authentication authentication) {
@@ -239,6 +243,7 @@ public class ClienteController {
         }
 
         reservacionRepository.save(reservacion);
+        emailService.enviarCorreoConfirmacion(reservacion.getCorreoHuesped(), reservacion);
 
         if (form.getMetodoPago() != null && !form.getMetodoPago().isEmpty() && form.getMonto() != null
                 && form.getMonto() > 0) {

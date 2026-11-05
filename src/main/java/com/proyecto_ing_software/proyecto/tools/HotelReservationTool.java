@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.proyecto_ing_software.proyecto.dto.ActualizarReservacionRequest;
@@ -20,6 +21,7 @@ import com.proyecto_ing_software.proyecto.repository.HabitacionesRepository;
 import com.proyecto_ing_software.proyecto.repository.HotelesRepository;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
 import com.proyecto_ing_software.proyecto.repository.UsuarioRepository;
+import com.proyecto_ing_software.proyecto.services.EmailService;
 
 import jakarta.transaction.Transactional;
 
@@ -39,6 +41,9 @@ public class HotelReservationTool {
         this.habitacionesRepository = habitacionesRepository;
         this.usuarioRepository = usuarioRepository;
     }
+
+    @Autowired
+    private EmailService emailService;
 
     @Transactional
     @Tool(description = "Crea una nueva reservación de hotel en el sistema cuando el usuario proporciona todos los datos necesarios (nombre, teléfono, correo, hotel, habitación, fechas de llegada y salida, adultos y niños). Verifica disponibilidad por fechas, evita cruces y calcula costos automáticamente.")
@@ -161,6 +166,7 @@ public class HotelReservationTool {
                     .usuario(usuario)
                     .build();
 
+            emailService.enviarCorreoConfirmacion(request.correoHuesped(), reservacion);
             reservacionRepository.saveAndFlush(reservacion);
 
             // Actualizar el estado físico de la habitación a Ocupada

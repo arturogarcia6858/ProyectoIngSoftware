@@ -33,6 +33,8 @@ public class SecurityConfig {
                         // Rutas exclusivas del cliente/huésped
                         .requestMatchers("/cliente/**").hasRole("HUESPED")
 
+                        .requestMatchers("/recepcion/**").hasRole("ADMINISTRADOR")
+
                         // Rutas públicas
                         .requestMatchers("/", "/inicio", "/api/auth/register", "/api/auth/verificar", "/api/auth/login",
                                 "/login", "/registro/cliente", "/css/**", "/js/**", "/images/**", "/api/hotel/**")
@@ -42,11 +44,16 @@ public class SecurityConfig {
                 .formLogin(form -> form
                         .loginPage("/login")
                         .successHandler((request, response, authentication) -> {
-                            boolean esRecepcionista = authentication.getAuthorities().stream()
+                            boolean esAdmin = authentication.getAuthorities().stream()
                                     .anyMatch(a -> a.getAuthority().equals("ROLE_RECEPCIONISTA"));
 
-                            if (esRecepcionista) {
+                            boolean esRecepcionistaMostrador = authentication.getAuthorities().stream()
+                                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMINISTRADOR"));
+
+                            if (esAdmin) {
                                 response.sendRedirect("/administracion/index");
+                            } else if (esRecepcionistaMostrador) {
+                                response.sendRedirect("/recepcion/index");
                             } else {
                                 response.sendRedirect("/cliente/index");
                             }

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Directorio de Reservaciones - Grand Aurora Hotels</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
+  </head>
+  <body>
+    <div class="full-page-container">
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
+      <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar-recepcion}"></div>
+
+        <main>
+          <div class="main-card">
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
+            >
+              <div>
+                <span class="text-info small fw-bold text-uppercase"
+                  >Consulta General</span
+                >
+                <h3 class="fw-bold m-0 text-white">
+                  Directorio de Reservaciones
+                </h3>
+              </div>
+              <a
+                th:href="@{/recepcion/reservacion/nueva}"
+                class="btn btn-primary fw-semibold"
+                >+ Nueva Reservación</a
+              >
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-12 col-md-6 col-lg-4">
+                <div class="search-box-dark">
+                  <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Buscar por folio, huésped, habitación..."
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table
+                class="table table-hover align-middle"
+                id="reservationsTable"
+              >
+                <thead>
+                  <tr>
+                    <th>Folio</th>
+                    <th>Huésped</th>
+                    <th>Sucursal / Cuarto</th>
+                    <th>Llegada / Salida</th>
+                    <th>Estancia</th>
+                    <th>Pago</th>
+                    <th class="text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="data-row" th:each="res : ${reservations}">
+                    <td class="fw-bold text-info" th:text="${res.folio}"></td>
+                    <td>
+                      <div
+                        class="fw-semibold"
+                        th:text="${res.nombreHuesped}"
+                      ></div>
+                      <small
+                        class="text-muted"
+                        th:text="${res.telefonoHuesped}"
+                      ></small>
+                    </td>
+                    <td>
+                      <span
+                        class="fw-bold"
+                        th:text="${res.habitacion.numero}"
+                      ></span>
+                      <small
+                        class="d-block text-muted"
+                        th:text="${res.hotel.name}"
+                      ></small>
+                    </td>
+                    <td
+                      th:text="${res.fechaLlegada + ' → ' + res.fechaSalida}"
+                    ></td>
+                    <td>
+                      <span
+                        class="badge"
+                        th:classappend="${res.estatusEstancia == 'Hospedado' ? 'bg-success-subtle' : (res.estatusEstancia == 'Cancelada' ? 'bg-danger-subtle' : 'bg-warning-subtle')}"
+                        th:text="${res.estatusEstancia != null ? res.estatusEstancia : 'Confirmada'}"
+                      ></span>
+                    </td>
+                    <td>
+                      <span
+                        class="badge"
+                        th:classappend="${res.estatusPago == 'Pagado' ? 'bg-success-subtle' : 'bg-warning-subtle'}"
+                        th:text="${res.estatusPago}"
+                      ></span>
+                    </td>
+                    <td class="text-center">
+                      <form
+                        th:if="${res.estatusEstancia == null or res.estatusEstancia == 'Confirmada'}"
+                        th:action="@{/recepcion/reservacion/cancelar/{folio}(folio=${res.folio})}"
+                        method="post"
+                      >
+                        <button
+                          type="submit"
+                          class="btn btn-sm btn-outline-secondary"
+                        >
+                          Cancelar
+                        </button>
+                      </form>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <script>
+            (function () {
+              const s = document.getElementById("searchInput");
+              if (!s) return;
+              s.addEventListener("keyup", function () {
+                const f = this.value.toLowerCase();
+                document
+                  .querySelectorAll("#reservationsTable tbody tr.data-row")
+                  .forEach((r) => {
+                    r.style.display = r.textContent.toLowerCase().includes(f)
+                      ? ""
+                      : "none";
+                  });
+              });
+            })();
+          </script>
+        </main>
+      </div>
+    </div>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+  </body>
+</html>

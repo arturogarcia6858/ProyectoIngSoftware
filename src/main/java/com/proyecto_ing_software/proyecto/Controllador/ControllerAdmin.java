@@ -35,6 +35,7 @@ import com.proyecto_ing_software.proyecto.repository.PagosRepo;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
 import com.proyecto_ing_software.proyecto.repository.TiposHabitacionRepository;
 import com.proyecto_ing_software.proyecto.repository.UsuarioRepository;
+import com.proyecto_ing_software.proyecto.services.EmailService;
 
 @Controller
 public class ControllerAdmin {
@@ -65,6 +66,9 @@ public class ControllerAdmin {
 
     @Autowired
     private ConversacionUsuarioRepository conversacionUsuarioRepository;
+
+    @Autowired
+    private EmailService emailService;
 
     @GetMapping("/administracion")
     public String inicio() {
@@ -203,6 +207,7 @@ public class ControllerAdmin {
 
         // 5. Guardar la reservación primero para tenerla persistida
         reservacionRepo.save(reservacion);
+        emailService.enviarCorreoConfirmacion(reservacion.getCorreoHuesped(), reservacion);
 
         // 6. === PROCESAMIENTO DE PAGOS POLIMÓRFICOS ===
         if (form.getMetodoPago() != null && !form.getMetodoPago().isEmpty() && form.getMonto() != null
