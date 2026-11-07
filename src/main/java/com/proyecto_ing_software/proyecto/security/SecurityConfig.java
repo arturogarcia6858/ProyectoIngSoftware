@@ -22,18 +22,22 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        System.out.println("INICIO DE SESIÓN");
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        // Rutas exclusivas del recepcionista / administrador (evalúa primero para
-                        // blindar)
+                        // Rutas exclusivas del administrador (ROLE_RECEPCIONISTA)
                         .requestMatchers("/administracion/**", "/hoteles/guardar", "/api/auth/registrar/admin/**")
                         .hasRole("RECEPCIONISTA")
 
+                        // Rutas exclusivas del recepcionista de mostrador (ROLE_ADMINISTRADOR)
+                        .requestMatchers("/recepcion/**").hasRole("ADMINISTRADOR")
+
+                        // NUEVO: Rutas exclusivas del Gerente General (ROLE_GERENTE)
+                        .requestMatchers("/gerencia/**").hasRole("GERENTE")
+
                         // Rutas exclusivas del cliente/huésped
                         .requestMatchers("/cliente/**").hasRole("HUESPED")
-
-                        .requestMatchers("/recepcion/**").hasRole("ADMINISTRADOR")
 
                         // Rutas públicas
                         .requestMatchers("/", "/inicio", "/api/auth/register", "/api/auth/verificar", "/api/auth/login",
@@ -50,10 +54,15 @@ public class SecurityConfig {
                             boolean esRecepcionistaMostrador = authentication.getAuthorities().stream()
                                     .anyMatch(a -> a.getAuthority().equals("ROLE_ADMINISTRADOR"));
 
+                            boolean esGerente = authentication.getAuthorities().stream()
+                                    .anyMatch(a -> a.getAuthority().equals("ROLE_GERENTE"));
+
                             if (esAdmin) {
                                 response.sendRedirect("/administracion/index");
                             } else if (esRecepcionistaMostrador) {
                                 response.sendRedirect("/recepcion/index");
+                            } else if (esGerente) {
+                                response.sendRedirect("/gerencia/dashboard");
                             } else {
                                 response.sendRedirect("/cliente/index");
                             }

@@ -35,6 +35,7 @@
     const esAdmin = pathname.startsWith("/administracion");
     const esRecepcion = pathname.startsWith("/recepcion");
     const esCliente = pathname.startsWith("/cliente");
+    const esGerencia = pathname.startsWith("/gerencia");
     const enChat = pathname.includes("/asistente/chat");
 
     document.body.classList.toggle("en-vista-chat", enChat);
@@ -43,7 +44,7 @@
       .querySelectorAll(".app-body .btn-ai-fullbot, .main-card .btn-ai-fullbot, .boton-luchito-pantalla")
       .forEach((btnInterno) => btnInterno.remove());
 
-    if (!esAdmin && !esRecepcion && !esCliente) return;
+    if (!esAdmin && !esRecepcion && !esCliente &&!esGerencia) return;
 
     // 2. Crear o reutilizar el dibujo flotante puro directamente en el <body>
     let botonGlobal = document.getElementById("btnLuchitoGlobalBody");
@@ -134,6 +135,8 @@
       ? "/administracion/asistente/chat"
       : esRecepcion
       ? "/recepcion/asistente/chat"
+      :esGerencia
+      ?"/gerencia/asistente/chat/"
       : "/cliente/asistente/chat";
   };
 
@@ -248,6 +251,7 @@
     if (pathname.startsWith("/administracion")) return "/administracion";
     if (pathname.startsWith("/recepcion")) return "/recepcion";
     if (pathname.startsWith("/cliente")) return "/cliente";
+    if (pathname.startsWith("/gerencia")) return "/gerencia";
     return null;
   }
 

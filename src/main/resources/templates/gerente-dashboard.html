@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Ejecutivo de Gerencia - Grand Aurora Hotels</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="full-page-container">
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
+      <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar-gerente}"></div>
+
+        <main>
+          <div class="main-card">
+            <!-- Encabezado y Filtros Dinámicos -->
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
+            >
+              <div>
+                <span class="text-info small fw-bold text-uppercase"
+                  >Inteligencia de Negocios · Revenue Management</span
+                >
+                <h3
+                  class="fw-bold m-0 text-white"
+                  th:text="${'Tablero Ejecutivo de Resultados (' + anioSel + ')'}"
+                >
+                  Tablero Ejecutivo
+                </h3>
+              </div>
+
+              <form
+                th:action="@{/gerencia/dashboard}"
+                method="get"
+                class="d-flex flex-wrap align-items-center gap-2"
+              >
+                <select
+                  name="anio"
+                  class="form-select form-select-sm"
+                  style="width: auto; min-width: 120px"
+                  onchange="this.form.requestSubmit()"
+                >
+                  <option
+                    th:each="a : ${aniosDisponibles}"
+                    th:value="${a}"
+                    th:text="${'Año ' + a}"
+                    th:selected="${a == anioSel}"
+                  ></option>
+                </select>
+
+                <select
+                  name="idHotel"
+                  class="form-select form-select-sm"
+                  style="width: auto; min-width: 210px"
+                  onchange="this.form.requestSubmit()"
+                >
+                  <option value="">Todas las Sucursales (Global)</option>
+                  <option
+                    th:each="h : ${hoteles}"
+                    th:value="${h.id}"
+                    th:text="${h.name}"
+                    th:selected="${idHotelSel != null and idHotelSel == h.id}"
+                  ></option>
+                </select>
+              </form>
+            </div>
+
+            <!-- 4 KPIs EJECUTIVOS HOTELEROS CON VECTORES SVG -->
+            <div class="kpi-grid">
+              <!-- KPI 1: Ingresos Totales y Noches -->
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Ingresos Efectivos del Periodo</div>
+                  <div
+                    class="kpi-value"
+                    th:text="${'$' + #numbers.formatDecimal(kpiIngresos, 1, 'COMMA', 2, 'POINT')}"
+                  >
+                    $0.00
+                  </div>
+                  <small
+                    class="text-muted"
+                    th:text="${kpiReservasEfectivas + ' reservas · ' + kpiNochesVendidas + ' noches'}"
+                  ></small>
+                </div>
+                <div class="kpi-icon">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <line x1="12" y1="1" x2="12" y2="23" />
+                    <path
+                      d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+                    />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- KPI 2: ADR (Tarifa Promedio Diaria) -->
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">ADR (Tarifa Promedio / Noche)</div>
+                  <div
+                    class="kpi-value"
+                    th:text="${'$' + #numbers.formatDecimal(kpiAdr, 1, 'COMMA', 2, 'POINT')}"
+                  >
+                    $0.00
+                  </div>
+                  <small class="text-muted"
+                    >Ingreso medio por noche vendida</small
+                  >
+                </div>
+                <div class="kpi-icon">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="23 6 13.5 15.5 8.5 10.5 1 18" />
+                    <polyline points="17 6 23 6 23 12" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- KPI 3: RevPAR y % Ocupación -->
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">RevPAR / % Ocupación Anual</div>
+                  <div
+                    class="kpi-value"
+                    th:text="${'$' + #numbers.formatDecimal(kpiRevPar, 1, 'COMMA', 0, 'POINT') + ' · ' + #numbers.formatDecimal(kpiOcupacion, 1, 1) + '%'}"
+                  >
+                    $0 · 0%
+                  </div>
+                  <small class="text-muted"
+                    >Rentabilidad por cuarto disponible</small
+                  >
+                </div>
+                <div class="kpi-icon">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M3 21h18" />
+                    <path d="M5 21V7l8-4v18" />
+                    <path d="M19 21V11l-6-4" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- KPI 4: Tasa de Cancelación -->
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Tasa de Cancelación</div>
+                  <div
+                    class="kpi-value"
+                    th:text="${#numbers.formatDecimal(kpiCancelacion, 1, 1) + '%'}"
+                  >
+                    0.0%
+                  </div>
+                  <small class="text-muted"
+                    >Fuga sobre total de reservaciones</small
+                  >
+                </div>
+                <div class="kpi-icon">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="15" y1="9" x2="9" y2="15" />
+                    <line x1="9" y1="9" x2="15" y2="15" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- FILA DE GRÁFICAS PRINCIPALES -->
+            <div class="row g-4 mb-4">
+              <!-- Gráfica 1: Comparativa Mensual de Ingresos (Año Actual vs Año Anterior) -->
+              <div class="col-12 col-lg-8">
+                <div class="panel-card">
+                  <h3
+                    th:text="${'Curva de Ingresos Mensuales: ' + anioSel + ' vs ' + anioAnterior}"
+                  >
+                    Curva de Ingresos
+                  </h3>
+                  <div style="position: relative; height: 310px; width: 100%">
+                    <canvas id="chartIngresosMensuales"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Gráfica 2: Mix de Ingresos por Categoría de Habitación -->
+              <div class="col-12 col-lg-4">
+                <div class="panel-card">
+                  <h3>Participación por Categoría</h3>
+                  <div style="position: relative; height: 310px; width: 100%">
+                    <canvas id="chartMixCategorias"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SEGUNDA FILA: COMPARATIVA POR SUCURSAL + SEMÁFORO DE DECISIONES -->
+            <div class="row g-4">
+              <!-- Gráfica 3: Rendimiento por Sucursal -->
+              <div class="col-12 col-lg-5">
+                <div class="panel-card">
+                  <h3 th:text="${'Ingresos por Sucursal (' + anioSel + ')'}">
+                    Ingresos por Sucursal
+                  </h3>
+                  <div style="position: relative; height: 260px; width: 100%">
+                    <canvas id="chartSucursales"></canvas>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Motor de Recomendaciones Estratégicas para Toma de Decisiones -->
+              <div class="col-12 col-lg-7">
+                <div class="panel-card">
+                  <h3>Diagnóstico Automático y Decisiones Sugeridas</h3>
+                  <div class="d-flex flex-column gap-3">
+                    <div
+                      th:each="alerta : ${alertasEstrategicas}"
+                      class="p-3 rounded-3 border"
+                      style="
+                        background: #ffffff;
+                        border-color: #bcc499 !important;
+                      "
+                    >
+                      <div
+                        class="d-flex justify-content-between align-items-center mb-1"
+                      >
+                        <span
+                          class="fw-bold"
+                          style="color: #263336"
+                          th:text="${alerta.titulo}"
+                          >Título</span
+                        >
+                        <span
+                          class="badge"
+                          th:classappend="${alerta.tipo == 'success' ? 'bg-success-subtle' : (alerta.tipo == 'danger' ? 'bg-danger-subtle' : 'bg-warning-subtle')}"
+                          th:text="${alerta.tipo == 'success' ? 'Oportunidad' : (alerta.tipo == 'danger' ? 'Riesgo' : 'Estacionalidad')}"
+                        ></span>
+                      </div>
+                      <p
+                        class="small mb-2"
+                        style="color: #506266"
+                        th:text="${alerta.detalle}"
+                      ></p>
+                      <div
+                        class="d-flex justify-content-between align-items-center pt-2 border-top"
+                        style="
+                          border-color: rgba(188, 196, 153, 0.4) !important;
+                        "
+                      >
+                        <small
+                          class="fw-semibold"
+                          style="color: #263336"
+                          th:text="${'Acción: ' + alerta.accionSugerida}"
+                        ></small>
+                        <a
+                          th:href="@{/gerencia/estrategia}"
+                          class="btn btn-sm btn-primary py-1 px-3"
+                          >Ejecutar</a
+                        >
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <script th:inline="javascript">
+            (function () {
+              function renderizarGraficasGerencia() {
+                if (typeof Chart === "undefined") {
+                  const script = document.createElement("script");
+                  script.src = "https://cdn.jsdelivr.net/npm/chart.js";
+                  script.onload = inicializarCharts;
+                  document.head.appendChild(script);
+                } else {
+                  inicializarCharts();
+                }
+              }
+
+              function inicializarCharts() {
+                const mesesLabels = [
+                  "Ene",
+                  "Feb",
+                  "Mar",
+                  "Abr",
+                  "May",
+                  "Jun",
+                  "Jul",
+                  "Ago",
+                  "Sep",
+                  "Oct",
+                  "Nov",
+                  "Dic",
+                ];
+                const dataActual = /*[[${chartMesesActual}]]*/ [];
+                const dataPrevio = /*[[${chartMesesPrevio}]]*/ [];
+                const anioSel = /*[[${anioSel}]]*/ 2026;
+                const anioAnt = /*[[${anioAnterior}]]*/ 2025;
+
+                const sucursalesLabels = /*[[${chartSucursalesLabels}]]*/ [];
+                const sucursalesData = /*[[${chartSucursalesData}]]*/ [];
+
+                const catLabels = /*[[${chartCategoriasLabels}]]*/ [];
+                const catData = /*[[${chartCategoriasData}]]*/ [];
+
+                // Limpiar instancias previas si se navegó con SPA
+                window.__gerenciaCharts = window.__gerenciaCharts || {};
+                Object.values(window.__gerenciaCharts).forEach(
+                  (c) => c && c.destroy(),
+                );
+
+                const ctxMeses = document.getElementById(
+                  "chartIngresosMensuales",
+                );
+                if (ctxMeses) {
+                  window.__gerenciaCharts.meses = new Chart(ctxMeses, {
+                    type: "line",
+                    data: {
+                      labels: mesesLabels,
+                      datasets: [
+                        {
+                          label: "Ingresos " + anioSel + " ($ MXN)",
+                          data: dataActual,
+                          borderColor: "#506266",
+                          backgroundColor: "rgba(80, 98, 102, 0.16)",
+                          borderWidth: 3,
+                          tension: 0.35,
+                          fill: true,
+                        },
+                        {
+                          label: "Ingresos " + anioAnt + " ($ MXN)",
+                          data: dataPrevio,
+                          borderColor: "#92A68A",
+                          backgroundColor: "transparent",
+                          borderDash: [6, 4],
+                          borderWidth: 2,
+                          tension: 0.35,
+                        },
+                      ],
+                    },
+                    options: {
+                      responsive: true,
+                      maintainAspectRatio: false,
+                    },
+                  });
+                }
+
+                const ctxCat = document.getElementById("chartMixCategorias");
+                if (ctxCat) {
+                  window.__gerenciaCharts.categorias = new Chart(ctxCat, {
+                    type: "doughnut",
+                    data: {
+                      labels: catLabels,
+                      datasets: [
+                        {
+                          data: catData,
+                          backgroundColor: [
+                            "#506266",
+                            "#92A68A",
+                            "#BCC499",
+                            "#F5DD9D",
+                            "#7B8F8A",
+                          ],
+                          borderColor: "#FAF8F5",
+                          borderWidth: 2,
+                        },
+                      ],
+                    },
+                    options: {
+                      responsive: true,
+                      maintainAspectRatio: false,
+                    },
+                  });
+                }
+
+                const ctxSuc = document.getElementById("chartSucursales");
+                if (ctxSuc) {
+                  window.__gerenciaCharts.sucursales = new Chart(ctxSuc, {
+                    type: "bar",
+                    data: {
+                      labels: sucursalesLabels,
+                      datasets: [
+                        {
+                          label: "Facturación Total ($ MXN)",
+                          data: sucursalesData,
+                          backgroundColor: [
+                            "#506266",
+                            "#7B8F8A",
+                            "#92A68A",
+                            "#BCC499",
+                          ],
+                          borderRadius: 8,
+                        },
+                      ],
+                    },
+                    options: {
+                      responsive: true,
+                      maintainAspectRatio: false,
+                    },
+                  });
+                }
+              }
+
+              renderizarGraficasGerencia();
+            })();
+          </script>
+        </main>
+      </div>
+    </div>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+  </body>
+</html>

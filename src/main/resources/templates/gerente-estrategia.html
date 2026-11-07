@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Estrategia de Tarifas y Clientes VIP - Grand Aurora Hotels</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
+  </head>
+  <body>
+    <div class="full-page-container">
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
+      <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar-gerente}"></div>
+
+        <main>
+          <div class="main-card">
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
+            >
+              <div>
+                <span class="text-info small fw-bold text-uppercase"
+                  >Toma de Decisiones · Pricing &amp; CRM</span
+                >
+                <h3 class="fw-bold m-0 text-white">
+                  Control Estratégico de Tarifas y Fidelización VIP
+                </h3>
+              </div>
+              <button
+                type="button"
+                class="btn btn-primary fw-semibold"
+                onclick="abrirModalOfertaLibre()"
+              >
+                Enviar Promoción por Correo
+              </button>
+            </div>
+
+            <div
+              class="alert alert-danger alert-dismissible fade show mb-3"
+              role="alert"
+              th:if="${error}"
+            >
+              <span th:text="${error}"></span>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+              ></button>
+            </div>
+            <div
+              class="alert alert-success alert-dismissible fade show mb-3"
+              role="alert"
+              th:if="${exito}"
+            >
+              <span th:text="${exito}"></span>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+              ></button>
+            </div>
+
+            <!-- SECCIÓN 1: SIMULADOR Y AJUSTE REAL DE TARIFAS BASE (Tipos_Habitacion) -->
+            <div class="mb-5">
+              <h5 class="fw-bold mb-1" style="color: #506266">
+                1. Motor de Ajuste de Tarifas por Categoría (Impacto directo en
+                BD)
+              </h5>
+              <p class="small text-muted mb-3">
+                Simula un porcentaje de ajuste (temporada alta o descuento
+                promocional) para observar el impacto proyectado sobre las
+                noches vendidas en
+                <span th:text="${anioActual}">2026</span> antes de actualizar el
+                precio oficial.
+              </p>
+
+              <div class="row g-3">
+                <div
+                  class="col-12 col-lg-4"
+                  th:each="cat : ${metricasCategorias}"
+                >
+                  <form
+                    th:action="@{/gerencia/estrategia/ajustar-tarifa}"
+                    method="post"
+                    class="panel-card justify-content-between"
+                  >
+                    <input
+                      type="hidden"
+                      name="idTipo"
+                      th:value="${cat.idTipo}"
+                    />
+
+                    <div>
+                      <div
+                        class="d-flex justify-content-between align-items-center mb-2"
+                      >
+                        <span
+                          class="fs-5 fw-bold"
+                          style="color: #263336"
+                          th:text="${cat.nombre}"
+                          >Categoría</span
+                        >
+                        <span
+                          class="badge bg-success-subtle"
+                          th:text="${cat.capacidad + ' pers.'}"
+                          >2 pers.</span
+                        >
+                      </div>
+                      <p
+                        class="small text-muted mb-3"
+                        th:text="${cat.descripcion}"
+                      ></p>
+
+                      <div
+                        class="p-2 rounded-3 mb-3"
+                        style="background: #f3efe6; border: 1px solid #bcc499"
+                      >
+                        <div class="d-flex justify-content-between small">
+                          <span>Tarifa Base Actual:</span>
+                          <strong
+                            style="color: #263336"
+                            th:text="${'$' + #numbers.formatDecimal(cat.precioBaseActual, 1, 'COMMA', 2, 'POINT')}"
+                            >$1,000.00</strong
+                          >
+                        </div>
+                        <div class="d-flex justify-content-between small">
+                          <span
+                            th:text="${'Noches Vendidas (' + anioActual + '):'}"
+                            >Noches:</span
+                          >
+                          <strong th:text="${cat.nochesVendidasAnioActual}"
+                            >0</strong
+                          >
+                        </div>
+                        <div class="d-flex justify-content-between small">
+                          <span>Reservas Históricas:</span>
+                          <strong th:text="${cat.reservasHistoricas}">0</strong>
+                        </div>
+                      </div>
+
+                      <!-- Botones rápidos de simulación porcentual -->
+                      <label class="form-label small mb-1"
+                        >Simular Ajuste Estratégico:</label
+                      >
+                      <div class="d-flex flex-wrap gap-1 mb-3">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-secondary py-1 px-2"
+                          th:onclick="'simularCambioTarifa(' + ${cat.idTipo} + ', ' + ${cat.precioBaseActual} + ', ' + ${cat.nochesVendidasAnioActual} + ', -0.15)'"
+                        >
+                          -15% Promo
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-secondary py-1 px-2"
+                          th:onclick="'simularCambioTarifa(' + ${cat.idTipo} + ', ' + ${cat.precioBaseActual} + ', ' + ${cat.nochesVendidasAnioActual} + ', -0.10)'"
+                        >
+                          -10%
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-secondary py-1 px-2"
+                          th:onclick="'simularCambioTarifa(' + ${cat.idTipo} + ', ' + ${cat.precioBaseActual} + ', ' + ${cat.nochesVendidasAnioActual} + ', 0)'"
+                        >
+                          Actual
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-secondary py-1 px-2"
+                          th:onclick="'simularCambioTarifa(' + ${cat.idTipo} + ', ' + ${cat.precioBaseActual} + ', ' + ${cat.nochesVendidasAnioActual} + ', 0.10)'"
+                        >
+                          +10% Alta
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-secondary py-1 px-2"
+                          th:onclick="'simularCambioTarifa(' + ${cat.idTipo} + ', ' + ${cat.precioBaseActual} + ', ' + ${cat.nochesVendidasAnioActual} + ', 0.15)'"
+                        >
+                          +15%
+                        </button>
+                      </div>
+
+                      <div class="mb-2">
+                        <label class="form-label"
+                          >Nueva Tarifa Oficial ($ MXN / Noche)</label
+                        >
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="100"
+                          name="nuevoPrecio"
+                          th:id="${'inputPrecio_' + cat.idTipo}"
+                          th:value="${cat.precioBaseActual}"
+                          class="form-control fw-bold"
+                          th:oninput="'recalcularImpactoManual(' + ${cat.idTipo} + ', ' + ${cat.precioBaseActual} + ', ' + ${cat.nochesVendidasAnioActual} + ')'"
+                          required
+                        />
+                      </div>
+
+                      <div
+                        class="small mb-2"
+                        th:id="${'proyeccionTexto_' + cat.idTipo}"
+                        style="color: #506266; min-height: 22px"
+                      >
+                        Ajusta el valor para calcular la diferencia anual
+                        proyectada.
+                      </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mt-2">
+                      Guardar Nueva Tarifa en BD
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- SECCIÓN 2: RANKING DE CLIENTES FRECUENTES (TOP 15 REAL DE LA BD) -->
+            <div>
+              <div
+                class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2"
+              >
+                <div>
+                  <h5 class="fw-bold mb-0" style="color: #506266">
+                    2. Clientes Frecuentes y de Alto Valor (Top 15 Histórico)
+                  </h5>
+                  <small class="text-muted"
+                    >Calculado en tiempo real según el gasto acumulado y número
+                    de estancias efectivas.</small
+                  >
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Huésped</th>
+                      <th>Contacto</th>
+                      <th class="text-center">Estancias</th>
+                      <th class="text-center">Noches Totales</th>
+                      <th>Gasto Acumulado</th>
+                      <th>Última Visita</th>
+                      <th class="text-center">Fidelización</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="cli, iter : ${topClientes}">
+                      <td class="fw-bold text-info" th:text="${iter.count}">
+                        1
+                      </td>
+                      <td>
+                        <span class="fw-bold" th:text="${cli.nombreHuesped}"
+                          >Nombre</span
+                        >
+                        <span
+                          th:if="${iter.index < 3}"
+                          class="badge bg-warning-subtle ms-1"
+                          >Top VIP</span
+                        >
+                      </td>
+                      <td>
+                        <div th:text="${cli.correoHuesped}">
+                          correo@dominio.com
+                        </div>
+                        <small
+                          class="text-muted"
+                          th:text="${cli.telefonoHuesped}"
+                        ></small>
+                      </td>
+                      <td
+                        class="text-center fw-bold"
+                        th:text="${cli.totalEstancias}"
+                      >
+                        0
+                      </td>
+                      <td class="text-center" th:text="${cli.totalNoches}">
+                        0
+                      </td>
+                      <td
+                        class="fw-bold"
+                        style="color: #506266"
+                        th:text="${'$' + #numbers.formatDecimal(cli.gastoAcumulado, 1, 'COMMA', 2, 'POINT')}"
+                      >
+                        $0.00
+                      </td>
+                      <td th:text="${cli.ultimaVisita}">2026-10-15</td>
+                      <td class="text-center">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-primary"
+                          th:attr="data-nombre=${cli.nombreHuesped}, data-correo=${cli.correoHuesped}"
+                          onclick="abrirModalOfertaCliente(this)"
+                        >
+                          Enviar Oferta VIP
+                        </button>
+                      </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(topClientes)}">
+                      <td colspan="8" class="text-center py-4 text-muted">
+                        No hay registros de clientes frecuentes disponibles.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODAL DE ENVÍO DE PROMOCIÓN VIP POR CORREO (Se ancla a document.body) -->
+          <div
+            class="modal fade"
+            id="modalOfertaVip"
+            tabindex="-1"
+            aria-hidden="true"
+          >
+            <div class="modal-dialog modal-dialog-centered">
+              <form
+                th:action="@{/gerencia/estrategia/enviar-oferta}"
+                method="post"
+                class="modal-content custom-dark-modal"
+              >
+                <div class="modal-header border-bottom">
+                  <h5 class="modal-title fw-bold">
+                    Enviar Promoción Exclusiva por Correo
+                  </h5>
+                  <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Cerrar"
+                  ></button>
+                </div>
+                <div class="modal-body">
+                  <div class="mb-3">
+                    <label class="form-label">Nombre del Huésped *</label>
+                    <input
+                      type="text"
+                      name="nombreDestino"
+                      id="vipNombre"
+                      class="form-control"
+                      required
+                    />
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label"
+                      >Correo Electrónico Destino *</label
+                    >
+                    <input
+                      type="email"
+                      name="correoDestino"
+                      id="vipCorreo"
+                      class="form-control"
+                      required
+                    />
+                    <small class="text-muted"
+                      >Puedes dejar el del cliente o ingresar un correo real
+                      tuyo para probar la recepción.</small
+                    >
+                  </div>
+                  <div class="row g-2 mb-3">
+                    <div class="col-6">
+                      <label class="form-label">Código de Cupón *</label>
+                      <input
+                        type="text"
+                        name="codigoCupon"
+                        id="vipCupon"
+                        class="form-control fw-bold text-uppercase"
+                        value="AURORAVIP20"
+                        required
+                      />
+                    </div>
+                    <div class="col-6">
+                      <label class="form-label">Descuento (%) *</label>
+                      <input
+                        type="number"
+                        name="porcentajeDescuento"
+                        id="vipDescuento"
+                        min="5"
+                        max="70"
+                        value="20"
+                        class="form-control fw-bold"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div class="mb-2">
+                    <label class="form-label">Mensaje Personalizado *</label>
+                    <textarea
+                      name="mensajePersonalizado"
+                      id="vipMensaje"
+                      rows="3"
+                      class="form-control"
+                      required
+                    >
+Como agradecimiento por tu preferencia en nuestra cadena hotelera, queremos obsequiarte un descuento exclusivo para tu próxima reservación.</textarea
+                    >
+                  </div>
+                </div>
+                <div class="modal-footer border-top">
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    data-bs-dismiss="modal"
+                  >
+                    Cancelar
+                  </button>
+                  <button type="submit" class="btn btn-primary">
+                    Enviar Correo Ahora
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <script>
+            (function () {
+              // Anclar modal al body para evitar bloqueo por backdrop-filter en SPA
+              const modales = document.querySelectorAll("#modalOfertaVip");
+              if (modales.length > 1) modales[0].remove();
+              const modalEl = document.getElementById("modalOfertaVip");
+              if (modalEl && modalEl.parentElement !== document.body) {
+                document.body.appendChild(modalEl);
+              }
+            })();
+
+            window.simularCambioTarifa = function (
+              idTipo,
+              precioActual,
+              nochesAnio,
+              porcentaje,
+            ) {
+              const input = document.getElementById("inputPrecio_" + idTipo);
+              if (!input) return;
+              const nuevo =
+                Math.round(precioActual * (1 + porcentaje) * 100) / 100;
+              input.value = nuevo.toFixed(2);
+              window.recalcularImpactoManual(idTipo, precioActual, nochesAnio);
+            };
+
+            window.recalcularImpactoManual = function (
+              idTipo,
+              precioActual,
+              nochesAnio,
+            ) {
+              const input = document.getElementById("inputPrecio_" + idTipo);
+              const textoEl = document.getElementById(
+                "proyeccionTexto_" + idTipo,
+              );
+              if (!input || !textoEl) return;
+
+              const nuevoPrecio = parseFloat(input.value || 0);
+              const diferenciaPorNoche = nuevoPrecio - precioActual;
+              const impactoAnual =
+                diferenciaPorNoche * (nochesAnio > 0 ? nochesAnio : 30);
+
+              if (Math.abs(diferenciaPorNoche) < 0.01) {
+                textoEl.innerHTML = "Sin cambio respecto a la tarifa actual.";
+              } else if (impactoAnual > 0) {
+                textoEl.innerHTML =
+                  "Proyección: <strong>+$" +
+                  impactoAnual.toLocaleString("es-MX", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }) +
+                  " MXN</strong> adicionales mantendo el volumen actual.";
+              } else {
+                textoEl.innerHTML =
+                  "Diferencia de tarifa: <strong>$" +
+                  impactoAnual.toLocaleString("es-MX", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  }) +
+                  " MXN</strong> (orientado a incrementar volumen de ocupación).";
+              }
+            };
+
+            window.abrirModalOfertaCliente = function (btn) {
+              const modalEl = document.getElementById("modalOfertaVip");
+              if (modalEl.parentElement !== document.body)
+                document.body.appendChild(modalEl);
+              document.getElementById("vipNombre").value =
+                btn.getAttribute("data-nombre") || "";
+              document.getElementById("vipCorreo").value =
+                btn.getAttribute("data-correo") || "";
+              bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            };
+
+            window.abrirModalOfertaLibre = function () {
+              const modalEl = document.getElementById("modalOfertaVip");
+              if (modalEl.parentElement !== document.body)
+                document.body.appendChild(modalEl);
+              document.getElementById("vipNombre").value = "";
+              document.getElementById("vipCorreo").value = "";
+              bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            };
+          </script>
+        </main>
+      </div>
+    </div>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+  </body>
+</html>
