@@ -191,20 +191,6 @@ public class ControllerAdmin {
             reservacion.setHabitacion(habitacionNueva);
         }
 
-        // 4. Gestión de estatus de habitaciones (Liberar anterior, Ocupar nueva)
-        if (habitacionAntigua != null && habitacionNueva != null) {
-            if (!habitacionAntigua.getId_habitacion().equals(habitacionNueva.getId_habitacion())) {
-                habitacionAntigua.setEstado("Disponible");
-                habitacionesRepo.save(habitacionAntigua);
-
-                habitacionNueva.setEstado("Ocupada");
-                habitacionesRepo.save(habitacionNueva);
-            }
-        } else if (reservacion.getFolio() != null && habitacionNueva != null && habitacionAntigua == null) {
-            habitacionNueva.setEstado("Ocupada");
-            habitacionesRepo.save(habitacionNueva);
-        }
-
         // 5. Guardar la reservación primero para tenerla persistida
         reservacionRepo.save(reservacion);
         emailService.enviarCorreoConfirmacion(reservacion.getCorreoHuesped(), reservacion);
@@ -249,9 +235,6 @@ public class ControllerAdmin {
     public String deleteReservation(@PathVariable String folio) {
         // 1. Buscar la reservación por su folio
         Reservacion reservacion = reservacionRepo.findByFolio(folio);
-
-        // 2. Eliminar la reservación de la base de datos
-        reservacion.getHabitacion().setEstado("Disponible");
         reservacionRepo.delete(reservacion);
 
         // 3. Redireccionar al listado principal

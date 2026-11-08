@@ -175,16 +175,32 @@ public class AssistantController {
         }
 
         boolean esRecepcionista = false;
+        boolean esGerente = false;
+
         if (usuario != null && usuario.getRol() != null && usuario.getRol().getNombre() != null) {
             String nombreRol = usuario.getRol().getNombre().toUpperCase();
+            esGerente = nombreRol.contains("GERENTE");
             esRecepcionista = nombreRol.contains("RECEPCIONISTA") || nombreRol.contains("ADMIN");
         } else if (authentication != null) {
+            esGerente = authentication.getAuthorities().stream()
+                    .anyMatch(a -> a.getAuthority().toUpperCase().contains("GERENTE"));
             esRecepcionista = authentication.getAuthorities().stream()
                     .anyMatch(a -> a.getAuthority().toUpperCase().contains("RECEPCIONISTA")
                             || a.getAuthority().toUpperCase().contains("ADMIN"));
         }
-
-        if (esRecepcionista) {
+        if (esGerente) {
+            sb.append("ROL DEL USUARIO EN SESIÓN: GERENTE GENERAL (DIRECCIÓN ESTRATÉGICA)\n");
+            sb.append("INSTRUCCIONES OBLIGATORIAS PARA EL ROL GERENTE:\n");
+            sb.append("1. Estás asistiendo al Gerente General (")
+                    .append(usuario != null ? usuario.getNombre() : "Gerente").append(").\n");
+            sb.append(
+                    "2. Tu función es actuar como un Consultor Senior de Inteligencia de Negocios (BI) y Revenue Management hotelero.\n");
+            sb.append(
+                    "3. Cuando el gerente pregunte por ingresos, ventas, comparativas entre años (2021-2026), ocupación, ADR, RevPAR, mejores meses o clientes VIP, SIEMPRE invoca las herramientas 'consultarMetricasGerencialesPorAnio' o 'consultarResumenMultianualYClientesVip' para responder con cifras exactas de la base de datos.\n");
+            sb.append(
+                    "4. Propón estrategias concretas de ajuste de tarifas (+10% en meses pico, -15% en meses bajos) y campañas de fidelización a clientes frecuentes.\n");
+            sb.append("5. El Gerente General NO realiza reservaciones operativas en este chat.\n");
+        } else if (esRecepcionista) {
             sb.append("ROL DEL USUARIO EN SESIÓN: RECEPCIONISTA\n");
             sb.append("INSTRUCCIONES OBLIGATORIAS PARA EL ROL RECEPCIONISTA:\n");
             sb.append("1. Estás asistiendo al recepcionista del hotel (")

@@ -249,7 +249,13 @@
               <!-- Motor de Recomendaciones Estratégicas para Toma de Decisiones -->
               <div class="col-12 col-lg-7">
                 <div class="panel-card">
-                  <h3>Diagnóstico Automático y Decisiones Sugeridas</h3>
+                  <!-- MEJORA 1.1: Título dinámico dependiendo del año seleccionado -->
+                  <h3
+                    th:text="${anioSel >= T(java.time.LocalDate).now().getYear() ? 'Diagnóstico Automático y Decisiones Sugeridas' : 'Resumen de Comportamiento Histórico del Año'}"
+                  >
+                    Diagnóstico Automático y Decisiones Sugeridas
+                  </h3>
+
                   <div class="d-flex flex-column gap-3">
                     <div
                       th:each="alerta : ${alertasEstrategicas}"
@@ -279,18 +285,24 @@
                         style="color: #506266"
                         th:text="${alerta.detalle}"
                       ></p>
+
                       <div
                         class="d-flex justify-content-between align-items-center pt-2 border-top"
                         style="
                           border-color: rgba(188, 196, 153, 0.4) !important;
                         "
                       >
+                        <!-- Ajuste UX: Cambia la palabra 'Acción' por 'Sugerencia' si es histórico o riesgo -->
                         <small
                           class="fw-semibold"
                           style="color: #263336"
-                          th:text="${'Acción: ' + alerta.accionSugerida}"
-                        ></small>
+                          th:text="${(anioSel < T(java.time.LocalDate).now().getYear() or alerta.tipo == 'danger') ? 'Sugerencia: ' + alerta.accionSugerida : 'Acción: ' + alerta.accionSugerida}"
+                        >
+                        </small>
+
+                        <!-- MEJORAS 1.1 y 1.2: El botón solo aparece si el año es actual/futuro Y no es alerta de peligro -->
                         <a
+                          th:if="${anioSel >= T(java.time.LocalDate).now().getYear() and alerta.tipo != 'danger'}"
                           th:href="@{/gerencia/estrategia}"
                           class="btn btn-sm btn-primary py-1 px-3"
                           >Ejecutar</a

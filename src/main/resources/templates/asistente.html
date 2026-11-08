@@ -758,6 +758,8 @@
       const btnRegresar = document.getElementById("btnRegresarChat");
       if (btnRegresar && window.location.pathname.startsWith("/recepcion")) {
         btnRegresar.setAttribute("href", "/recepcion/index");
+      } else if (window.location.pathname.startsWith("/gerencia")) {
+        btnRegresar.setAttribute("href", "/gerencia/dashboard");
       }
     </script>
   </body>

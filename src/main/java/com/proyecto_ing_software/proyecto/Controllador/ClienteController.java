@@ -229,19 +229,6 @@ public class ClienteController {
             reservacion.setHabitacion(habitacionNueva);
         }
 
-        if (habitacionAntigua != null && habitacionNueva != null) {
-            if (!habitacionAntigua.getId_habitacion().equals(habitacionNueva.getId_habitacion())) {
-                habitacionAntigua.setEstado("Disponible");
-                habitacionesRepo.save(habitacionAntigua);
-
-                habitacionNueva.setEstado("Ocupada");
-                habitacionesRepo.save(habitacionNueva);
-            }
-        } else if (reservacion.getFolio() != null && habitacionNueva != null && habitacionAntigua == null) {
-            habitacionNueva.setEstado("Ocupada");
-            habitacionesRepo.save(habitacionNueva);
-        }
-
         reservacionRepository.save(reservacion);
         emailService.enviarCorreoConfirmacion(reservacion.getCorreoHuesped(), reservacion);
 
@@ -286,10 +273,6 @@ public class ClienteController {
     public String eliminarReservacionCliente(@PathVariable String folio, RedirectAttributes redirectAttributes) {
         Reservacion reservacion = reservacionRepository.findByFolio(folio);
         if (reservacion != null) {
-            if (reservacion.getHabitacion() != null) {
-                reservacion.getHabitacion().setEstado("Disponible");
-                habitacionesRepo.save(reservacion.getHabitacion());
-            }
             reservacionRepository.delete(reservacion);
             redirectAttributes.addFlashAttribute("exito", "Reservación " + folio + " cancelada correctamente.");
         }
