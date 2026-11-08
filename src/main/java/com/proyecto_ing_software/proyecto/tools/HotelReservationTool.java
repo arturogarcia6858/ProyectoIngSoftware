@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.ai.tool.annotation.Tool;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.proyecto_ing_software.proyecto.dto.ActualizarReservacionRequest;
@@ -20,6 +21,7 @@ import com.proyecto_ing_software.proyecto.repository.HabitacionesRepository;
 import com.proyecto_ing_software.proyecto.repository.HotelesRepository;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
 import com.proyecto_ing_software.proyecto.repository.UsuarioRepository;
+import com.proyecto_ing_software.proyecto.services.EmailService;
 
 import jakarta.transaction.Transactional;
 
@@ -39,6 +41,9 @@ public class HotelReservationTool {
         this.habitacionesRepository = habitacionesRepository;
         this.usuarioRepository = usuarioRepository;
     }
+
+    @Autowired
+    private EmailService emailService;
 
     @Transactional
     @Tool(description = "Crea una nueva reservación de hotel en el sistema cuando el usuario proporciona todos los datos necesarios (nombre, teléfono, correo, hotel, habitación, fechas de llegada y salida, adultos y niños). Verifica disponibilidad por fechas, evita cruces y calcula costos automáticamente.")
@@ -105,7 +110,10 @@ public class HotelReservationTool {
 
             // VALIDACIÓN INTELIGENTE DE CRUCE DE FECHAS
             List<Reservacion> reservacionesActivas = reservacionRepository.findAll();
+            // En crearReservacion (línea 115):
             boolean tieneCruceFechas = reservacionesActivas.stream()
+                    .filter(res -> res.getEstatusEstancia() == null
+                            || !res.getEstatusEstancia().equalsIgnoreCase("Cancelada"))
                     .filter(res -> res.getHabitacion() != null
                             && res.getHabitacion().getId_habitacion().equals(habitacion.getId_habitacion()))
                     .anyMatch(res -> llegada.isBefore(res.getFechaSalida()) && salida.isAfter(res.getFechaLlegada()));
@@ -161,11 +169,8 @@ public class HotelReservationTool {
                     .usuario(usuario)
                     .build();
 
+            emailService.enviarCorreoConfirmacion(request.correoHuesped(), reservacion);
             reservacionRepository.saveAndFlush(reservacion);
-
-            // Actualizar el estado físico de la habitación a Ocupada
-            habitacion.setEstado("Ocupada");
-            habitacionesRepository.save(habitacion);
 
             return String.format(
                     "¡Reservación creada con éxito! Folio: %s. Hotel: %s, Habitación: %s, Huésped: %s, Noches: %d, Total a pagar: $%.2f mxn.",
@@ -240,21 +245,10 @@ public class HotelReservationTool {
                         + nuevaHabitacion.getEstado());
 
                 if (!nuevaHabitacion.getId_habitacion().equals(habitacionActual.getId_habitacion())) {
-                    if (!"Disponible".equalsIgnoreCase(nuevaHabitacion.getEstado())) {
-                        System.out.println("DEBUG: La habitación no está disponible, su estado es: "
-                                + nuevaHabitacion.getEstado());
+                    if ("Mantenimiento".equalsIgnoreCase(nuevaHabitacion.getEstado())) {
                         return "Error: La habitación " + numHabitacionBuscada
-                                + " no se encuentra disponible (Su estatus actual es: " + nuevaHabitacion.getEstado()
-                                + ").";
+                                + " se encuentra en Mantenimiento y no puede ser asignada.";
                     }
-
-                    // Liberar anterior
-                    habitacionActual.setEstado("Disponible");
-                    habitacionesRepository.save(habitacionActual);
-
-                    // Ocupar nueva
-                    nuevaHabitacion.setEstado("Ocupada");
-                    habitacionesRepository.save(nuevaHabitacion);
 
                     reservacion.setHotel(hotelACambiar);
                     reservacion.setHabitacion(nuevaHabitacion);
@@ -325,14 +319,6 @@ public class HotelReservationTool {
             if (reservacion == null) {
                 System.out.println("DEBUG: No se encontró la reservación con folio: " + request.folio());
                 return "Error: No se encontró ninguna reservación registrada con el folio '" + request.folio() + "'.";
-            }
-
-            // 2. Liberar la habitación asociada (cambiar su estado a Disponible)
-            Habitaciones habitacion = reservacion.getHabitacion();
-            if (habitacion != null) {
-                habitacion.setEstado("Disponible");
-                habitacionesRepository.save(habitacion);
-                System.out.println("DEBUG: Habitación " + habitacion.getNumero() + " liberada a estatus Disponible.");
             }
 
             // 3. Eliminar la reservación de la base de datos

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Mis Reservaciones - Grand Aurora Hotels</title>
+    <title>Mis Reservaciones - POSADAS DEL SOL Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
@@ -183,13 +183,15 @@
                     <th>LLEGADA</th>
                     <th>SALIDA</th>
                     <th>TOTAL</th>
+                    <th>ESTATUS ESTANCIA</th>
                     <th>ESTATUS PAGO</th>
+
                     <th class="text-center">ACCIONES</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr th:if="${#lists.isEmpty(reservaciones)}">
-                    <td colspan="8" class="text-center text-light py-5">
+                    <td colspan="9" class="text-center text-light py-5">
                       No tienes reservaciones activas en este momento.
                       <div class="mt-3">
                         <a
@@ -207,7 +209,7 @@
                     </td>
                     <td
                       class="fw-semibold"
-                      th:text="${res.hotel != null ? res.hotel.name : 'Grand Aurora'}"
+                      th:text="${res.hotel != null ? res.hotel.name : 'POSADAS DEL SOL'}"
                     >
                       Hotel
                     </td>
@@ -232,6 +234,18 @@
                     >
                       $1,500.00
                     </td>
+                    <!-- NUEVA CELDA: ESTATUS DE LA ESTANCIA -->
+                    <td>
+                      <span
+                        class="badge border"
+                        th:with="est=${res.estatusEstancia != null ? res.estatusEstancia : 'Confirmada'}"
+                        th:classappend="${(est == 'Hospedado' or est == 'Finalizada') ? 'bg-success-subtle' : (est == 'Cancelada' ? 'bg-danger-subtle' : 'bg-warning-subtle')}"
+                        th:text="${est}"
+                        >Confirmada</span
+                      >
+                    </td>
+
+                    <!-- TU CELDA ACTUAL DE ESTATUS DE PAGO -->
                     <td>
                       <span
                         class="badge border"

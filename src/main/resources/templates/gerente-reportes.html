@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reportes Ejecutivos - Grand Aurora Hotels</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
+    <style>
+      /* Estilos limpios exclusivos al imprimir o guardar como PDF desde el navegador */
+      @media print {
+        body * {
+          visibility: hidden;
+        }
+        .main-card,
+        .main-card * {
+          visibility: visible;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .main-card {
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          box-shadow: none !important;
+          border: none !important;
+          background: #ffffff !important;
+          padding: 0 !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="full-page-container">
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
+      <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar-gerente}"></div>
+
+        <main>
+          <div class="main-card">
+            <!-- Encabezado y Botones de Exportación -->
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-3 border-divider gap-3"
+            >
+              <div>
+                <span
+                  class="text-info small fw-bold text-uppercase"
+                  th:text="${'Estado de Resultados · Emisión: ' + fechaEmision}"
+                  >Estado de Resultados</span
+                >
+                <h3
+                  class="fw-bold m-0 text-white"
+                  th:text="${'Reporte Financiero Ejecutivo (' + anioSel + ')'}"
+                >
+                  Reporte Financiero
+                </h3>
+                <small
+                  class="text-muted"
+                  th:text="${'Alcance: ' + nombreSucursalReporte}"
+                  >Consolidado Global</small
+                >
+              </div>
+
+              <div class="d-flex flex-wrap align-items-center gap-2 no-print">
+                <form
+                  th:action="@{/gerencia/reportes}"
+                  method="get"
+                  class="d-flex flex-wrap align-items-center gap-2"
+                >
+                  <select
+                    name="anio"
+                    class="form-select form-select-sm"
+                    style="width: auto; min-width: 115px"
+                    onchange="this.form.requestSubmit()"
+                  >
+                    <option
+                      th:each="a : ${aniosDisponibles}"
+                      th:value="${a}"
+                      th:text="${'Año ' + a}"
+                      th:selected="${a == anioSel}"
+                    ></option>
+                  </select>
+
+                  <select
+                    name="idHotel"
+                    class="form-select form-select-sm"
+                    style="width: auto; min-width: 200px"
+                    onchange="this.form.requestSubmit()"
+                  >
+                    <option value="">Todas las Sucursales</option>
+                    <option
+                      th:each="h : ${hoteles}"
+                      th:value="${h.id}"
+                      th:text="${h.name}"
+                      th:selected="${idHotelSel != null and idHotelSel == h.id}"
+                    ></option>
+                  </select>
+                </form>
+
+                <!-- Botón Descargar CSV / Excel (Usa download para descarga directa sin intercepción SPA) -->
+                <a
+                  th:href="@{/gerencia/reportes/exportar-csv(anio=${anioSel}, idHotel=${idHotelSel})}"
+                  download
+                  class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1 fw-semibold"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  Exportar CSV / Excel
+                </a>
+
+                <!-- Botón Imprimir / PDF -->
+                <button
+                  type="button"
+                  onclick="window.print()"
+                  class="btn btn-primary btn-sm d-inline-flex align-items-center gap-1 fw-semibold"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <polyline points="6 9 6 2 18 2 18 9" />
+                    <path
+                      d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+                    />
+                    <rect x="6" y="14" width="12" height="8" />
+                  </svg>
+                  Imprimir / PDF
+                </button>
+              </div>
+            </div>
+
+            <!-- TABLA 1: DESGLOSE MENSUAL DE INGRESOS Y OCUPACIÓN DEL AÑO SELECCIONADO -->
+            <div class="mb-5">
+              <h5
+                class="fw-bold mb-3"
+                style="color: #506266"
+                th:text="${'1. Desglose Financiero Mensual (' + anioSel + ')'}"
+              >
+                1. Desglose Financiero Mensual
+              </h5>
+
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th>Mes</th>
+                      <th class="text-center">Reservas Efectivas</th>
+                      <th class="text-center">Canceladas</th>
+                      <th class="text-center">Noches Vendidas</th>
+                      <th>Ingreso Hospedaje</th>
+                      <th>Cargos Extra</th>
+                      <th>Ingreso Total Neto</th>
+                      <th>ADR</th>
+                      <th class="text-center">% Ocupación</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="fila : ${tablaMensual}">
+                      <td
+                        class="fw-bold"
+                        style="color: #263336"
+                        th:text="${fila.nombreMes}"
+                      >
+                        Enero
+                      </td>
+                      <td
+                        class="text-center fw-semibold"
+                        th:text="${fila.reservasEfectivas}"
+                      >
+                        0
+                      </td>
+                      <td
+                        class="text-center text-muted"
+                        th:text="${fila.reservasCanceladas}"
+                      >
+                        0
+                      </td>
+                      <td class="text-center" th:text="${fila.nochesVendidas}">
+                        0
+                      </td>
+                      <td
+                        th:text="${'$' + #numbers.formatDecimal(fila.ingresoHospedaje, 1, 'COMMA', 2, 'POINT')}"
+                      >
+                        $0.00
+                      </td>
+                      <td
+                        th:text="${'$' + #numbers.formatDecimal(fila.ingresoCargosExtra, 1, 'COMMA', 2, 'POINT')}"
+                      >
+                        $0.00
+                      </td>
+                      <td
+                        class="fw-bold"
+                        style="color: #506266"
+                        th:text="${'$' + #numbers.formatDecimal(fila.ingresoTotalNeto, 1, 'COMMA', 2, 'POINT')}"
+                      >
+                        $0.00
+                      </td>
+                      <td
+                        th:text="${'$' + #numbers.formatDecimal(fila.adrMensual, 1, 'COMMA', 2, 'POINT')}"
+                      >
+                        $0.00
+                      </td>
+                      <td class="text-center">
+                        <span
+                          class="badge border"
+                          th:classappend="${fila.porcentajeOcupacion >= 60 ? 'bg-success-subtle' : (fila.porcentajeOcupacion >= 35 ? 'bg-warning-subtle' : 'bg-danger-subtle')}"
+                          th:text="${#numbers.formatDecimal(fila.porcentajeOcupacion, 1, 1) + '%'}"
+                          >0.0%</span
+                        >
+                      </td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr
+                      style="
+                        background-color: #ede6d6;
+                        font-weight: 800;
+                        color: #263336;
+                      "
+                    >
+                      <td>TOTAL ANUAL</td>
+                      <td class="text-center" th:text="${sumReservasEfec}">
+                        0
+                      </td>
+                      <td class="text-center" th:text="${sumReservasCanc}">
+                        0
+                      </td>
+                      <td class="text-center" th:text="${sumNoches}">0</td>
+                      <td
+                        th:text="${'$' + #numbers.formatDecimal(sumHospedaje, 1, 'COMMA', 2, 'POINT')}"
+                      >
+                        $0.00
+                      </td>
+                      <td
+                        th:text="${'$' + #numbers.formatDecimal(sumExtras, 1, 'COMMA', 2, 'POINT')}"
+                      >
+                        $0.00
+                      </td>
+                      <td
+                        style="color: #506266"
+                        th:text="${'$' + #numbers.formatDecimal(sumTotalNeto, 1, 'COMMA', 2, 'POINT')}"
+                      >
+                        $0.00
+                      </td>
+                      <td
+                        th:text="${'$' + #numbers.formatDecimal(adrGlobalAnio, 1, 'COMMA', 2, 'POINT')}"
+                      >
+                        $0.00
+                      </td>
+                      <td
+                        class="text-center"
+                        th:text="${#numbers.formatDecimal(occGlobalAnio, 1, 1) + '%'}"
+                      >
+                        0.0%
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+            <!-- TABLA 2: COMPARATIVO HISTÓRICO MULTIANUAL (2021 - 2026) -->
+            <div>
+              <h5 class="fw-bold mb-3" style="color: #506266">
+                2. Comparativo Histórico Anual (2021 – 2026)
+              </h5>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th>Ejercicio Fiscal</th>
+                      <th class="text-center">Reservas Efectivas</th>
+                      <th class="text-center">Canceladas</th>
+                      <th class="text-center">Noches Vendidas</th>
+                      <th>Ingreso Hospedaje</th>
+                      <th>Cargos Extra</th>
+                      <th>Facturación Total</th>
+                      <th>ADR Anual</th>
+                      <th>Ticket Promedio</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      th:each="anual : ${tablaMultianual}"
+                      th:style="${anual.anio == anioSel ? 'background-color: rgba(245, 221, 157, 0.35);' : ''}"
+                    >
+                      <td
+                        class="fw-bold text-info"
+                        th:text="${'Año ' + anual.anio}"
+                      >
+                        2026
+                      </td>
+                      <td
+                        class="text-center fw-semibold"
+                        th:text="${anual.reservasEfectivas}"
+                      >
+                        0
+                      </td>
+                      <td
+                        class="text-center text-muted"
+                        th:text="${anual.reservasCanceladas}"
+                      >
+                        0
+                      </td>
+                      <td class="text-center" th:text="${anual.nochesVendidas}">
+                        0
+                      </td>
+                      <td
+                        th:text="${'$' + #numbers.formatDecimal(anual.ingresoHospedaje, 1, 'COMMA', 2, 'POINT')}"
+                      >
+                        $0.00
+                      </td>
+                      <td
+                        th:text="${'$' + #numbers.formatDecimal(anual.ingresoCargosExtra, 1, 'COMMA', 2, 'POINT')}"
+                      >
+                        $0.00
+                      </td>
+                      <td
+                        class="fw-bold"
+                        style="color: #506266"
+                        th:text="${'$' + #numbers.formatDecimal(anual.ingresoTotalNeto, 1, 'COMMA', 2, 'POINT')}"
+                      >
+                        $0.00
+                      </td>
+                      <td
+                        th:text="${'$' + #numbers.formatDecimal(anual.adrAnual, 1, 'COMMA', 2, 'POINT')}"
+                      >
+                        $0.00
+                      </td>
+                      <td
+                        th:text="${'$' + #numbers.formatDecimal(anual.ticketPromedio, 1, 'COMMA', 2, 'POINT')}"
+                      >
+                        $0.00
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+  </body>
+</html>

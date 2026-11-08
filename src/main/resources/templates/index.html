@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Panel de Recepción - Grand Aurora Hotels</title>
+    <title>Panel de Recepción - POSADAS DEL SOL Hotels</title>
     <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
     <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
   </head>
@@ -73,7 +73,9 @@
                     <th>Hotel / Habitación</th>
                     <th>Llegada</th>
                     <th>Salida</th>
+                    <th>Estatus Estancia</th>
                     <th>Estatus Pago</th>
+
                     <th class="text-center">Acciones</th>
                   </tr>
                 </thead>
@@ -93,6 +95,15 @@
                     </td>
                     <td th:text="${res.fechaLlegada}"></td>
                     <td th:text="${res.fechaSalida}"></td>
+                    <td>
+                      <span
+                        class="badge border"
+                        th:with="est=${res.estatusEstancia != null ? res.estatusEstancia : 'Confirmada'}"
+                        th:classappend="${(est == 'Hospedado' or est == 'Finalizada') ? 'bg-success-subtle' : (est == 'Cancelada' ? 'bg-danger-subtle' : 'bg-warning-subtle')}"
+                        th:text="${est}"
+                        >Confirmada</span
+                      >
+                    </td>
                     <td>
                       <span
                         class="badge border"

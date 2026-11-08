@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mostrador de Recepción - POSADAS DEL SOL Hotels</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
+  </head>
+  <body>
+    <div class="full-page-container">
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
+      <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar-recepcion}"></div>
+
+        <main>
+          <div class="main-card">
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3"
+            >
+              <div>
+                <span
+                  class="text-info small fw-bold text-uppercase"
+                  th:text="${'Operación de Mostrador · ' + fechaHoy}"
+                  >Operación de Hoy</span
+                >
+                <h3 class="fw-bold m-0 text-white">
+                  Control de Llegadas (Check-In) y Salidas (Check-Out)
+                </h3>
+              </div>
+              <div class="d-flex gap-2">
+                <a
+                  th:href="@{/recepcion/disponibilidad}"
+                  class="btn btn-outline-secondary fw-semibold"
+                >
+                  Consultar Fechas
+                </a>
+                <a
+                  th:href="@{/recepcion/reservacion/nueva}"
+                  class="btn btn-primary fw-semibold"
+                >
+                  + Huésped Walk-In
+                </a>
+              </div>
+            </div>
+
+            <div
+              class="alert alert-danger alert-dismissible fade show mb-3"
+              role="alert"
+              th:if="${error}"
+            >
+              <span th:text="${error}"></span>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+              ></button>
+            </div>
+            <div
+              class="alert alert-success alert-dismissible fade show mb-3"
+              role="alert"
+              th:if="${exito}"
+            >
+              <span th:text="${exito}"></span>
+              <button
+                type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+              ></button>
+            </div>
+
+            <!-- KPIs Operativos del Turno con Vectores SVG -->
+            <div class="kpi-grid">
+              <!-- KPI 1: Check-Ins Pendientes (Llave SVG) -->
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Check-Ins Pendientes</div>
+                  <div class="kpi-value" th:text="${kpiLlegadasHoy}">0</div>
+                </div>
+                <div class="kpi-icon">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <circle cx="7.5" cy="15.5" r="5.5" />
+                    <path d="m21 2-9.6 9.6" />
+                    <path d="m15.5 7.5 3 3L22 7l-3-3" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- KPI 2: Huéspedes en Casa (Campana de Mostrador SVG) -->
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Huéspedes en Casa</div>
+                  <div class="kpi-value" th:text="${kpiHospedados}">0</div>
+                </div>
+                <div class="kpi-icon">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M2 18h20" />
+                    <path d="M4 18v-2a8 8 0 0 1 16 0v2" />
+                    <path d="M12 4v4" />
+                    <path d="M10 4h4" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- KPI 3: Salidas Esperadas Hoy (Maleta de Viaje SVG) -->
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Salidas Esperadas Hoy</div>
+                  <div class="kpi-value" th:text="${kpiSalidasHoy}">0</div>
+                </div>
+                <div class="kpi-icon">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <rect x="6" y="7" width="12" height="13" rx="2" />
+                    <path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
+                    <line x1="9" y1="20" x2="9" y2="22" />
+                    <line x1="15" y1="20" x2="15" y2="22" />
+                  </svg>
+                </div>
+              </div>
+
+              <!-- KPI 4: Cuartos Disponibles / Limpieza (Destellos de Limpieza SVG) -->
+              <div class="kpi-card">
+                <div>
+                  <div class="kpi-label">Cuartos Disponibles / Limpieza</div>
+                  <div
+                    class="kpi-value"
+                    th:text="${kpiDisponibles + ' / ' + kpiLimpieza}"
+                  >
+                    0 / 0
+                  </div>
+                </div>
+                <div class="kpi-icon">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"
+                    />
+                    <path d="M5 3v4" />
+                    <path d="M3 5h4" />
+                    <path d="M19 17v4" />
+                    <path d="M17 19h4" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- TABLA 1: LLEGADAS PARA CHECK-IN -->
+            <div class="mb-5">
+              <h5 class="fw-bold mb-3" style="color: #506266">
+                1. Llegadas Esperadas (Pendientes de Check-In)
+              </h5>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th>Folio</th>
+                      <th>Huésped</th>
+                      <th>Sucursal / Habitación</th>
+                      <th>Estancia</th>
+                      <th>Saldo Pendiente</th>
+                      <th class="text-center">Recepción</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="r : ${checkInsPendientes}">
+                      <td class="fw-bold text-info" th:text="${r.folio}"></td>
+                      <td>
+                        <div class="fw-bold" th:text="${r.nombreHuesped}"></div>
+                        <small
+                          class="text-muted"
+                          th:text="${r.telefonoHuesped}"
+                        ></small>
+                      </td>
+                      <td>
+                        <span
+                          class="fw-bold"
+                          th:text="${r.habitacion.numero}"
+                        ></span>
+                        <small
+                          class="d-block text-muted"
+                          th:text="${r.hotel.name + ' · ' + r.habitacion.tipoHabitacion.nombre}"
+                        ></small>
+                      </td>
+                      <td
+                        th:text="${r.fechaLlegada + ' → ' + r.fechaSalida + ' (' + r.noches + ' noches)'}"
+                      ></td>
+                      <td>
+                        <span
+                          class="fw-bold"
+                          th:text="${'$' + #numbers.formatDecimal(r.pendiente, 1, 'COMMA', 2, 'POINT')}"
+                        ></span>
+                        <span
+                          class="badge ms-1"
+                          th:classappend="${r.estatusPago == 'Pagado' ? 'bg-success-subtle' : 'bg-warning-subtle'}"
+                          th:text="${r.estatusPago}"
+                        ></span>
+                      </td>
+                      <td class="text-center">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-primary"
+                          th:attr="data-folio=${r.folio}, data-huesped=${r.nombreHuesped}, data-hab=${r.habitacion.numero}, data-pendiente=${r.pendiente}"
+                          onclick="abrirModalCheckIn(this)"
+                        >
+                          Entregar Llave (Check-In)
+                        </button>
+                      </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(checkInsPendientes)}">
+                      <td colspan="6" class="text-center py-4 text-muted">
+                        No hay llegadas pendientes de Check-In para hoy.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TABLA 2: HUÉSPEDES EN CASA PARA CHECK-OUT -->
+            <div>
+              <h5 class="fw-bold mb-3" style="color: #506266">
+                2. Huéspedes Hospedados (Activos para Check-Out)
+              </h5>
+              <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                  <thead>
+                    <tr>
+                      <th>Folio</th>
+                      <th>Huésped</th>
+                      <th>Habitación Ocupada</th>
+                      <th>Fecha Salida</th>
+                      <th>Cuenta / Saldo</th>
+                      <th class="text-center">Salida</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr th:each="r : ${huespedesActivos}">
+                      <td class="fw-bold text-info" th:text="${r.folio}"></td>
+                      <td class="fw-semibold" th:text="${r.nombreHuesped}"></td>
+                      <td>
+                        <span
+                          class="badge bg-danger-subtle"
+                          th:text="${r.habitacion.numero}"
+                        ></span>
+                        <small
+                          class="ms-1 text-muted"
+                          th:text="${r.hotel.name}"
+                        ></small>
+                      </td>
+                      <td>
+                        <span th:text="${r.fechaSalida}"></span>
+                        <span
+                          th:if="${!r.fechaSalida.isAfter(fechaHoy)}"
+                          class="badge bg-warning-subtle ms-1"
+                          >Sale Hoy</span
+                        >
+                      </td>
+                      <td>
+                        <span
+                          class="fw-bold"
+                          th:text="${'Pendiente: $' + #numbers.formatDecimal(r.pendiente, 1, 'COMMA', 2, 'POINT')}"
+                        ></span>
+                      </td>
+                      <td class="text-center">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-secondary"
+                          th:attr="data-folio=${r.folio}, data-huesped=${r.nombreHuesped}, data-hab=${r.habitacion.numero}, data-pendiente=${r.pendiente}"
+                          onclick="abrirModalCheckOut(this)"
+                        >
+                          Realizar Check-Out
+                        </button>
+                      </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(huespedesActivos)}">
+                      <td colspan="6" class="text-center py-4 text-muted">
+                        No hay huéspedes con Check-In activo en este momento.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODAL DE CHECK-IN (Se mueve automáticamente a document.body para evitar bloqueo de backdrop) -->
+          <div
+            class="modal fade"
+            id="modalCheckIn"
+            tabindex="-1"
+            aria-hidden="true"
+          >
+            <div class="modal-dialog modal-dialog-centered">
+              <form
+                id="formCheckInModal"
+                method="post"
+                class="modal-content custom-dark-modal"
+              >
+                <div class="modal-header border-bottom">
+                  <h5 class="modal-title fw-bold">
+                    Confirmar Check-In en Mostrador
+                  </h5>
+                  <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Cerrar"
+                  ></button>
+                </div>
+                <div class="modal-body">
+                  <p class="mb-2">Huésped: <strong id="ciHuesped"></strong></p>
+                  <p class="mb-3">
+                    Habitación asignada:
+                    <span class="badge bg-success-subtle" id="ciHab"></span>
+                  </p>
+                  <div class="mb-3">
+                    <label class="form-label"
+                      >Monto a cobrar en mostrador hoy ($ MXN)</label
+                    >
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      name="montoCobrado"
+                      id="ciMonto"
+                      class="form-control"
+                    />
+                    <small class="text-muted"
+                      >Al confirmar, la habitación pasará a estado
+                      <strong>Ocupada</strong>.</small
+                    >
+                  </div>
+                </div>
+                <div class="modal-footer border-top">
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    data-bs-dismiss="modal"
+                  >
+                    Cancelar
+                  </button>
+                  <button type="submit" class="btn btn-primary">
+                    Confirmar Entrada
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- MODAL DE CHECK-OUT (Se mueve automáticamente a document.body para evitar bloqueo de backdrop) -->
+          <div
+            class="modal fade"
+            id="modalCheckOut"
+            tabindex="-1"
+            aria-hidden="true"
+          >
+            <div class="modal-dialog modal-dialog-centered">
+              <form
+                id="formCheckOutModal"
+                method="post"
+                class="modal-content custom-dark-modal"
+              >
+                <div class="modal-header border-bottom">
+                  <h5 class="modal-title fw-bold">
+                    Procesar Check-Out y Liberación
+                  </h5>
+                  <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Cerrar"
+                  ></button>
+                </div>
+                <div class="modal-body">
+                  <p class="mb-1">Huésped: <strong id="coHuesped"></strong></p>
+                  <p class="mb-3">
+                    Habitación que entrega: <strong id="coHab"></strong> (Saldo
+                    actual: $<span id="coPendiente"></span>)
+                  </p>
+                  <div class="mb-3">
+                    <label class="form-label"
+                      >Cargos Extra de Salida (Room Service / Minibar /
+                      Daños)</label
+                    >
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value="0"
+                      name="cargosExtraNuevos"
+                      class="form-control"
+                    />
+                  </div>
+                  <div class="form-check mb-2">
+                    <input
+                      class="form-check-input"
+                      type="checkbox"
+                      name="liquidarSaldo"
+                      value="true"
+                      id="chkLiquidar"
+                      checked
+                    />
+                    <label class="form-check-label" for="chkLiquidar">
+                      Liquidar saldo total pendiente en este momento
+                    </label>
+                  </div>
+                  <small class="text-muted d-block"
+                    >La habitación pasará automáticamente a estado
+                    <strong>Limpieza</strong>.</small
+                  >
+                </div>
+                <div class="modal-footer border-top">
+                  <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    data-bs-dismiss="modal"
+                  >
+                    Cancelar
+                  </button>
+                  <button type="submit" class="btn btn-primary">
+                    Finalizar Estancia (Check-Out)
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <script>
+            (function () {
+              // Sacar los modales de <main> y anclarlos directamente a <body> para que ningún transform/backdrop-filter los bloquee
+              ["modalCheckIn", "modalCheckOut"].forEach((id) => {
+                const modales = document.querySelectorAll("#" + id);
+                if (modales.length > 1) {
+                  // Si había uno viejo en body de una navegación SPA previa, lo removemos
+                  modales[0].remove();
+                }
+                const modalActual = document.getElementById(id);
+                if (
+                  modalActual &&
+                  modalActual.parentElement !== document.body
+                ) {
+                  document.body.appendChild(modalActual);
+                }
+              });
+            })();
+
+            window.abrirModalCheckIn = function (btn) {
+              const modalEl = document.getElementById("modalCheckIn");
+              if (modalEl.parentElement !== document.body) {
+                document.body.appendChild(modalEl);
+              }
+              const folio = btn.getAttribute("data-folio");
+              document.getElementById("ciHuesped").textContent =
+                btn.getAttribute("data-huesped");
+              document.getElementById("ciHab").textContent =
+                btn.getAttribute("data-hab");
+              document.getElementById("ciMonto").value =
+                btn.getAttribute("data-pendiente") || 0;
+              document
+                .getElementById("formCheckInModal")
+                .setAttribute("action", "/recepcion/checkin/" + folio);
+
+              bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            };
+
+            window.abrirModalCheckOut = function (btn) {
+              const modalEl = document.getElementById("modalCheckOut");
+              if (modalEl.parentElement !== document.body) {
+                document.body.appendChild(modalEl);
+              }
+              const folio = btn.getAttribute("data-folio");
+              document.getElementById("coHuesped").textContent =
+                btn.getAttribute("data-huesped");
+              document.getElementById("coHab").textContent =
+                btn.getAttribute("data-hab");
+              document.getElementById("coPendiente").textContent =
+                btn.getAttribute("data-pendiente") || "0.00";
+              document
+                .getElementById("formCheckOutModal")
+                .setAttribute("action", "/recepcion/checkout/" + folio);
+
+              bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            };
+          </script>
+        </main>
+      </div>
+    </div>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+  </body>
+</html>

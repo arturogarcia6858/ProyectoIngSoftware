@@ -33,17 +33,18 @@
   window.anclarBotonChatEnEsquina = function () {
     const pathname = window.location.pathname;
     const esAdmin = pathname.startsWith("/administracion");
+    const esRecepcion = pathname.startsWith("/recepcion");
     const esCliente = pathname.startsWith("/cliente");
+    const esGerencia = pathname.startsWith("/gerencia");
     const enChat = pathname.includes("/asistente/chat");
 
     document.body.classList.toggle("en-vista-chat", enChat);
 
-    // 1. Eliminar cualquier botón antiguo dentro de las tarjetas (.main-card / .app-body)
     document
       .querySelectorAll(".app-body .btn-ai-fullbot, .main-card .btn-ai-fullbot, .boton-luchito-pantalla")
       .forEach((btnInterno) => btnInterno.remove());
 
-    if (!esAdmin && !esCliente) return;
+    if (!esAdmin && !esRecepcion && !esCliente &&!esGerencia) return;
 
     // 2. Crear o reutilizar el dibujo flotante puro directamente en el <body>
     let botonGlobal = document.getElementById("btnLuchitoGlobalBody");
@@ -132,6 +133,10 @@
 
     botonGlobal.href = esAdmin
       ? "/administracion/asistente/chat"
+      : esRecepcion
+      ? "/recepcion/asistente/chat"
+      :esGerencia
+      ?"/gerencia/asistente/chat/"
       : "/cliente/asistente/chat";
   };
 
@@ -206,12 +211,14 @@
     bootstrap.Modal.getOrCreateInstance(modalEl).show();
   };
 
+  // CÓDIGO CORREGIDO EN spa-router.js
   function upgradeConfirmAttributes(root = document) {
     root.querySelectorAll("[onclick*='confirm(']").forEach((el) => {
       const rawOnclick = el.getAttribute("onclick") || "";
-      const match = rawOnclick.match(/confirm\(\s*['"]([^'"]+)['"]\s*\)/);
+      // Soporta saltos de línea y la coma final (trailing comma) que agrega Prettier
+      const match = rawOnclick.match(/confirm\(\s*['"]([^'"]+)['"]\s*,?\s*\)/);
       if (match && match[1]) {
-        el.setAttribute("data-confirm-msg", match[1]);
+        el.setAttribute("data-confirm-msg", match[1].trim());
         el.removeAttribute("onclick");
       }
     });
@@ -242,7 +249,9 @@
 
   function getContextPrefix(pathname) {
     if (pathname.startsWith("/administracion")) return "/administracion";
+    if (pathname.startsWith("/recepcion")) return "/recepcion";
     if (pathname.startsWith("/cliente")) return "/cliente";
+    if (pathname.startsWith("/gerencia")) return "/gerencia";
     return null;
   }
 
@@ -276,6 +285,20 @@
 
   async function navigateWithinContext(url, options = {}, pushState = true) {
     try {
+      document.querySelectorAll(".modal.show").forEach((m) => {
+        if (typeof bootstrap !== "undefined") {
+          const inst = bootstrap.Modal.getInstance(m);
+          if (inst) inst.hide();
+        }
+        m.classList.remove("show");
+      });
+      document.querySelectorAll(".modal-backdrop").forEach((b) => b.remove());
+      document.body.classList.remove("modal-open");
+      document.body.style.removeProperty("overflow");
+      document.body.style.removeProperty("padding-right");
+
+      window.closeMobileSidebar();
+      startProgress();
       window.closeMobileSidebar();
       startProgress();
 

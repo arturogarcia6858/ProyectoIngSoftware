@@ -35,6 +35,7 @@ import com.proyecto_ing_software.proyecto.repository.PagosRepo;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
 import com.proyecto_ing_software.proyecto.repository.TiposHabitacionRepository;
 import com.proyecto_ing_software.proyecto.repository.UsuarioRepository;
+import com.proyecto_ing_software.proyecto.services.EmailService;
 
 @Controller
 public class ControllerAdmin {
@@ -65,6 +66,9 @@ public class ControllerAdmin {
 
     @Autowired
     private ConversacionUsuarioRepository conversacionUsuarioRepository;
+
+    @Autowired
+    private EmailService emailService;
 
     @GetMapping("/administracion")
     public String inicio() {
@@ -187,22 +191,9 @@ public class ControllerAdmin {
             reservacion.setHabitacion(habitacionNueva);
         }
 
-        // 4. Gestión de estatus de habitaciones (Liberar anterior, Ocupar nueva)
-        if (habitacionAntigua != null && habitacionNueva != null) {
-            if (!habitacionAntigua.getId_habitacion().equals(habitacionNueva.getId_habitacion())) {
-                habitacionAntigua.setEstado("Disponible");
-                habitacionesRepo.save(habitacionAntigua);
-
-                habitacionNueva.setEstado("Ocupada");
-                habitacionesRepo.save(habitacionNueva);
-            }
-        } else if (reservacion.getFolio() != null && habitacionNueva != null && habitacionAntigua == null) {
-            habitacionNueva.setEstado("Ocupada");
-            habitacionesRepo.save(habitacionNueva);
-        }
-
         // 5. Guardar la reservación primero para tenerla persistida
         reservacionRepo.save(reservacion);
+        emailService.enviarCorreoConfirmacion(reservacion.getCorreoHuesped(), reservacion);
 
         // 6. === PROCESAMIENTO DE PAGOS POLIMÓRFICOS ===
         if (form.getMetodoPago() != null && !form.getMetodoPago().isEmpty() && form.getMonto() != null
@@ -244,9 +235,6 @@ public class ControllerAdmin {
     public String deleteReservation(@PathVariable String folio) {
         // 1. Buscar la reservación por su folio
         Reservacion reservacion = reservacionRepo.findByFolio(folio);
-
-        // 2. Eliminar la reservación de la base de datos
-        reservacion.getHabitacion().setEstado("Disponible");
         reservacionRepo.delete(reservacion);
 
         // 3. Redireccionar al listado principal

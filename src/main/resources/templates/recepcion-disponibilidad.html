@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Disponibilidad por Fechas - POSADAS DEL SOL Hotels</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
+  </head>
+  <body>
+    <div class="full-page-container">
+      <div th:replace="~{fragments/header :: mi-header}"></div>
+
+      <div class="app-body">
+        <div th:replace="~{fragments/header :: mi-sidebar-recepcion}"></div>
+
+        <main>
+          <div class="main-card">
+            <div class="mb-4">
+              <span class="text-info small fw-bold text-uppercase"
+                >Cotizador sin Traslapes</span
+              >
+              <h3 class="fw-bold m-0 text-white">
+                Habitaciones Disponibles por Rango de Fechas
+              </h3>
+            </div>
+
+            <div
+              class="alert alert-danger mb-3"
+              th:if="${error}"
+              th:text="${error}"
+            ></div>
+
+            <!-- Buscador por Fecha de Llegada, Salida, Hotel y Capacidad -->
+            <form
+              th:action="@{/recepcion/disponibilidad}"
+              method="get"
+              class="filter-card row g-3 align-items-end"
+            >
+              <div class="col-md-3">
+                <label class="form-label">Sucursal</label>
+                <select name="idHotel" class="form-select">
+                  <option value="">Todas las sucursales</option>
+                  <option
+                    th:each="h : ${hoteles}"
+                    th:value="${h.id}"
+                    th:text="${h.name}"
+                    th:selected="${idHotelSel != null and idHotelSel == h.id}"
+                  ></option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Fecha de Llegada *</label>
+                <input
+                  type="date"
+                  name="fechaLlegada"
+                  class="form-control"
+                  th:value="${fechaLlegada}"
+                  required
+                />
+              </div>
+              <div class="col-md-3">
+                <label class="form-label">Fecha de Salida *</label>
+                <input
+                  type="date"
+                  name="fechaSalida"
+                  class="form-control"
+                  th:value="${fechaSalida}"
+                  required
+                />
+              </div>
+              <div class="col-md-3 d-flex gap-2">
+                <div class="flex-grow-1">
+                  <label class="form-label">Personas</label>
+                  <input
+                    type="number"
+                    name="capacidad"
+                    min="1"
+                    max="10"
+                    class="form-control"
+                    th:value="${capacidadSel}"
+                    placeholder="Ej. 2"
+                  />
+                </div>
+                <button type="submit" class="btn btn-primary align-self-end">
+                  Buscar
+                </button>
+              </div>
+            </form>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>Habitación</th>
+                    <th>Sucursal</th>
+                    <th>Categoría</th>
+                    <th>Capacidad</th>
+                    <th>Precio / Noche</th>
+                    <th
+                      th:text="${'Total (' + (nochesCalculadas != null ? nochesCalculadas : 1) + ' noches)'}"
+                    >
+                      Total Estimado
+                    </th>
+                    <th class="text-center">Acción</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="hab : ${habitacionesDisponibles}">
+                    <td class="fw-bold text-info" th:text="${hab.numero}"></td>
+                    <td
+                      th:text="${hab.hotel.name + ' (' + hab.hotel.ciudad + ')'}"
+                    ></td>
+                    <td
+                      class="fw-semibold"
+                      th:text="${hab.tipoHabitacion.nombre}"
+                    ></td>
+                    <td
+                      th:text="${hab.tipoHabitacion.capacidad + ' personas'}"
+                    ></td>
+                    <td
+                      th:text="${'$' + #numbers.formatDecimal(hab.tipoHabitacion.precioBase, 1, 'COMMA', 2, 'POINT')}"
+                    ></td>
+                    <td
+                      class="fw-bold"
+                      th:text="${'$' + #numbers.formatDecimal(hab.tipoHabitacion.precioBase * (nochesCalculadas != null ? nochesCalculadas : 1), 1, 'COMMA', 2, 'POINT')}"
+                    ></td>
+                    <td class="text-center">
+                      <a
+                        th:href="@{/recepcion/reservacion/nueva(idHotel=${hab.hotel.id}, idHabitacion=${hab.id_habitacion}, fechaLlegada=${fechaLlegada}, fechaSalida=${fechaSalida})}"
+                        class="btn btn-sm btn-primary"
+                      >
+                        Reservar estas fechas
+                      </a>
+                    </td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(habitacionesDisponibles)}">
+                    <td colspan="7" class="text-center py-4 text-muted">
+                      No se encontraron habitaciones libres para ese rango de
+                      fechas.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+  </body>
+</html>

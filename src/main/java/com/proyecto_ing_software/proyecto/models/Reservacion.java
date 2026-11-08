@@ -102,6 +102,10 @@ public class Reservacion {
     @Column(name = "estatus_pago", nullable = false, length = 20)
     private String estatusPago;
 
+    @Builder.Default
+    @Column(name = "estatus_estancia", length = 30)
+    private String estatusEstancia = "Confirmada"; // "Confirmada", "Hospedado", "Finalizada", "Cancelada"
+
     @OneToMany(mappedBy = "reservacion", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Pago> pagos = new ArrayList<>();
 

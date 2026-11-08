@@ -42,6 +42,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<String> login(@RequestBody LoginRequest request) {
         String tokenJwt = authService.login(request);
+        System.out.println("\nLogin: " + request.getEmail() + "\n");
 
         return ResponseEntity.ok(tokenJwt);
     }

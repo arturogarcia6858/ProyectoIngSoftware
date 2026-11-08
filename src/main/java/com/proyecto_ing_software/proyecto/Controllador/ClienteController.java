@@ -35,6 +35,7 @@ import com.proyecto_ing_software.proyecto.repository.PagosRepo;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
 import com.proyecto_ing_software.proyecto.repository.TiposHabitacionRepository;
 import com.proyecto_ing_software.proyecto.repository.UsuarioRepository;
+import com.proyecto_ing_software.proyecto.services.EmailService;
 
 @Controller
 @RequestMapping("/cliente")
@@ -60,6 +61,9 @@ public class ClienteController {
 
     @Autowired
     private PagosRepo pagoRepo;
+
+    @Autowired
+    private EmailService emailService;
 
     @GetMapping("/index")
     public String indexCliente(Model model, Authentication authentication) {
@@ -225,20 +229,8 @@ public class ClienteController {
             reservacion.setHabitacion(habitacionNueva);
         }
 
-        if (habitacionAntigua != null && habitacionNueva != null) {
-            if (!habitacionAntigua.getId_habitacion().equals(habitacionNueva.getId_habitacion())) {
-                habitacionAntigua.setEstado("Disponible");
-                habitacionesRepo.save(habitacionAntigua);
-
-                habitacionNueva.setEstado("Ocupada");
-                habitacionesRepo.save(habitacionNueva);
-            }
-        } else if (reservacion.getFolio() != null && habitacionNueva != null && habitacionAntigua == null) {
-            habitacionNueva.setEstado("Ocupada");
-            habitacionesRepo.save(habitacionNueva);
-        }
-
         reservacionRepository.save(reservacion);
+        emailService.enviarCorreoConfirmacion(reservacion.getCorreoHuesped(), reservacion);
 
         if (form.getMetodoPago() != null && !form.getMetodoPago().isEmpty() && form.getMonto() != null
                 && form.getMonto() > 0) {
@@ -281,10 +273,6 @@ public class ClienteController {
     public String eliminarReservacionCliente(@PathVariable String folio, RedirectAttributes redirectAttributes) {
         Reservacion reservacion = reservacionRepository.findByFolio(folio);
         if (reservacion != null) {
-            if (reservacion.getHabitacion() != null) {
-                reservacion.getHabitacion().setEstado("Disponible");
-                habitacionesRepo.save(reservacion.getHabitacion());
-            }
             reservacionRepository.delete(reservacion);
             redirectAttributes.addFlashAttribute("exito", "Reservación " + folio + " cancelada correctamente.");
         }
