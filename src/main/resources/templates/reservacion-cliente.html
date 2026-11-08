@@ -457,7 +457,7 @@
           }
         }
 
-        function calcularTotales() {
+        async function calcularTotales() {
           let noches = 1;
           if (
             arrivalDate &&
@@ -481,24 +481,77 @@
           const desc =
             opt && opt.value ? opt.getAttribute("data-descripcion") : "";
 
+          // ========== NUEVA LÓGICA DE COTIZACIÓN DINÁMICA ==========
+          let totalCalculadoFront = tarifa * noches; // Precio base por defecto
+
+          // Eliminar badge previo si existe
+          const badgeExistente = document.getElementById("badgeTarifaEspecial");
+          if (badgeExistente) badgeExistente.remove();
+
+          if (
+            tarifa > 0 &&
+            arrivalDate.value &&
+            departureDate.value &&
+            opt.value
+          ) {
+            try {
+              const url = `/api/cotizador/calcular?llegada=${arrivalDate.value}&salida=${departureDate.value}&idTipo=${opt.value}&precioBase=${tarifa}`;
+              const respuesta = await fetch(url);
+              const datos = await respuesta.json();
+
+              totalCalculadoFront = datos.total;
+
+              // Si el backend detectó tarifa estacional, mostramos el aviso visual
+              if (datos.esTarifaEspecial) {
+                const badgeHtml = `<div id="badgeTarifaEspecial" class="alert alert-warning py-1 px-2 mt-2 mb-0 small border-warning border-opacity-50" style="background: rgba(255, 193, 7, 0.1);">
+                                    <span class="fw-bold">⚠️ Atención:</span> Las fechas seleccionadas incluyen tarifas de temporada.
+                                   </div>`;
+                // Inyectamos el aviso debajo del detalle de la habitación
+                roomDetailsLabel.insertAdjacentHTML("afterend", badgeHtml);
+              }
+            } catch (error) {
+              console.error("Error al consultar el cotizador dinámico:", error);
+            }
+          }
+          // =========================================================
+
           roomDetailsLabel.textContent =
             desc || "Selecciona un hotel y categoría para ver los detalles.";
 
-          const total = tarifa * noches;
           displayTarifa.textContent = formatMoneda.format(tarifa);
-          displayTotal.textContent = formatMoneda.format(total);
+          displayTotal.textContent = formatMoneda.format(totalCalculadoFront);
 
           hiddenTarifa.value = tarifa;
-          hiddenTotal.value = total;
+          hiddenTotal.value = totalCalculadoFront;
+
           if (
-            !esEdicion ||
-            !hiddenPendiente.value ||
-            parseFloat(hiddenPendiente.value) === 0
+            typeof hiddenPendiente !== "undefined" &&
+            hiddenPendiente !== null
           ) {
-            hiddenPendiente.value = total;
+            if (
+              typeof esEdicion === "undefined" ||
+              !esEdicion ||
+              !hiddenPendiente.value ||
+              parseFloat(hiddenPendiente.value) === 0
+            ) {
+              hiddenPendiente.value = totalCalculadoFront;
+            }
           }
-          if (!hiddenEstatusPago.value) {
-            hiddenEstatusPago.value = "Pendiente";
+          if (
+            typeof hiddenEstatusPago !== "undefined" &&
+            hiddenEstatusPago !== null
+          ) {
+            if (!hiddenEstatusPago.value) {
+              hiddenEstatusPago.value = "Pendiente";
+            }
+          }
+
+          // Solo para el lado del Administrador:
+          if (typeof totalCalculado !== "undefined") {
+            totalCalculado = totalCalculadoFront;
+          }
+          if (typeof calcularPago === "function") {
+            calcularPago();
           }
         }
 

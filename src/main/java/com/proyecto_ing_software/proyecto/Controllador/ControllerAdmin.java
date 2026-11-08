@@ -35,6 +35,7 @@ import com.proyecto_ing_software.proyecto.repository.PagosRepo;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
 import com.proyecto_ing_software.proyecto.repository.TiposHabitacionRepository;
 import com.proyecto_ing_software.proyecto.repository.UsuarioRepository;
+import com.proyecto_ing_software.proyecto.services.CotizadorService;
 import com.proyecto_ing_software.proyecto.services.EmailService;
 
 @Controller
@@ -69,6 +70,9 @@ public class ControllerAdmin {
 
     @Autowired
     private EmailService emailService;
+
+    @Autowired
+    private CotizadorService cotizadorService;
 
     @GetMapping("/administracion")
     public String inicio() {
@@ -175,8 +179,7 @@ public class ControllerAdmin {
         reservacion.setNotasPeticiones(form.getNotasPeticiones());
 
         reservacion.setTarifaNoche(form.getTarifaNoche());
-        reservacion.setTotal(form.getTotal());
-        reservacion.setPendiente(form.getPendiente());
+
         reservacion.setEstatusPago(form.getEstatusPago());
 
         // 3. Asociar Hotel y Habitación
@@ -192,6 +195,21 @@ public class ControllerAdmin {
         }
 
         // 5. Guardar la reservación primero para tenerla persistida
+        if (reservacion.getHabitacion() != null && reservacion.getHabitacion().getTipoHabitacion() != null) {
+            double totalDinamico = cotizadorService.calcularTotalEstancia(
+                    reservacion.getFechaLlegada(),
+                    reservacion.getFechaSalida(),
+                    reservacion.getHabitacion().getTipoHabitacion().getId_tipo(),
+                    reservacion.getHabitacion().getTipoHabitacion().getPrecioBase());
+
+            // Respetar lo que el cliente ya haya abonado previamente
+            double abonado = (form.getTotal() != null && form.getPendiente() != null)
+                    ? (form.getTotal() - form.getPendiente())
+                    : 0.0;
+
+            reservacion.setTotal(totalDinamico);
+            reservacion.setPendiente(Math.max(0.0, totalDinamico - abonado));
+        }
         reservacionRepo.save(reservacion);
         emailService.enviarCorreoConfirmacion(reservacion.getCorreoHuesped(), reservacion);
 
