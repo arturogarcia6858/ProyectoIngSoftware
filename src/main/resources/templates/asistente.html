@@ -10,6 +10,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   </head>
   <body>
     <div class="full-page-container">
@@ -143,6 +144,606 @@
           return DOMPurify.sanitize(marked.parse(content));
         }
         return escapeHtml(content).replace(/\n/g, "<br>");
+      }
+
+      // ============================================================================
+      // 0. MOTOR DE GRÁFICAS DINÁMICAS (SOLO GERENTE) Y BOTONES IA (TODOS LOS ROLES)
+      // ============================================================================
+      window.__aiChartInstances = window.__aiChartInstances || {};
+      window.__aiChartConfigs = window.__aiChartConfigs || {};
+
+      var PALETA_BOUTIQUE = [
+        "#7B8F8A", // Verde Salvia
+        "#F5DD9D", // Dorado Pálido
+        "#92A68A", // Olivo Suave
+        "#506266", // Verde Bosque
+        "#E07A5F", // Terracota Suave
+        "#BCC499", // Salvia Claro
+        "#6C8EAD", // Azul Pizarra
+      ];
+
+      function esVistaGerente() {
+        return window.location.pathname.startsWith("/gerencia");
+      }
+
+      // Extractor universal por balanceo de llaves: detecta bloques JSON con o sin ```json
+      function extraerBloquesJsonIA(rawText) {
+        if (!rawText) return { textoLimpio: "", charts: [], actions: [] };
+
+        // 1. Primero quitamos las envolturas ```json ... ``` dejando solo el JSON interno para escanear parejo
+        let texto = String(rawText).replace(
+          /```(?:json)?\s*([\s\S]*?)```/gi,
+          "$1",
+        );
+
+        const charts = [];
+        const actions = [];
+        const rangosAEliminar = [];
+
+        let i = 0;
+        while (i < texto.length) {
+          if (texto[i] === "{") {
+            let nivel = 0;
+            let enComillas = false;
+            let escapado = false;
+            let inicio = i;
+            let fin = -1;
+
+            for (let j = i; j < texto.length; j++) {
+              const ch = texto[j];
+              if (escapado) {
+                escapado = false;
+                continue;
+              }
+              if (ch === "\\") {
+                escapado = true;
+                continue;
+              }
+              if (ch === '"') {
+                enComillas = !enComillas;
+                continue;
+              }
+              if (!enComillas) {
+                if (ch === "{") nivel++;
+                else if (ch === "}") {
+                  nivel--;
+                  if (nivel === 0) {
+                    fin = j;
+                    break;
+                  }
+                }
+              }
+            }
+
+            if (fin !== -1) {
+              const candidato = texto.substring(inicio, fin + 1);
+              if (
+                candidato.includes('"is_chart"') ||
+                candidato.includes('"is_action"')
+              ) {
+                try {
+                  // Limpiamos posibles comas colgantes antes de cerrar llave o corchete
+                  const jsonSaneado = candidato.replace(/,\s*([}\]])/g, "$1");
+                  const parsed = JSON.parse(jsonSaneado);
+
+                  if (parsed && parsed.is_chart === true) {
+                    charts.push(parsed);
+                    rangosAEliminar.push([inicio, fin + 1]);
+                    i = fin + 1;
+                    continue;
+                  } else if (parsed && parsed.is_action === true) {
+                    actions.push(parsed);
+                    rangosAEliminar.push([inicio, fin + 1]);
+                    i = fin + 1;
+                    continue;
+                  }
+                } catch (e) {
+                  console.warn("Error al parsear JSON detectado:", e);
+                }
+              }
+            }
+          }
+          i++;
+        }
+
+        // Eliminar del texto visible los bloques JSON extraídos (de atrás hacia adelante)
+        let textoLimpio = texto;
+        for (let k = rangosAEliminar.length - 1; k >= 0; k--) {
+          const [ini, f] = rangosAEliminar[k];
+          textoLimpio =
+            textoLimpio.substring(0, ini) + textoLimpio.substring(f);
+        }
+
+        // Limpiar restos de backticks vacíos si quedaron
+        textoLimpio = textoLimpio.replace(/```(?:json)?\s*```/gi, "").trim();
+
+        return { textoLimpio, charts, actions };
+      }
+
+      // Oculta en vivo el JSON mientras el stream sigue escribiendo (con o sin ```json)
+      function limpiarJsonEnStreaming(rawText) {
+        if (!rawText) return "";
+        // Primero quitamos cualquier JSON que ya se haya cerrado por completo
+        let { textoLimpio } = extraerBloquesJsonIA(rawText);
+
+        // Si mientras escribe va a la mitad de un bloque ```json o de un { "is_chart" / { "is_action" abierto:
+        textoLimpio = textoLimpio
+          .replace(/```(?:json)?[\s\S]*$/i, "")
+          .replace(/\{\s*"(?:is_chart|is_action)"[\s\S]*$/i, "")
+          .trim();
+
+        return textoLimpio;
+      }
+
+      // Procesa un mensaje completo de la IA: limpia JSON, pinta Markdown, 1 Gráfica y Botones con estilos encapsulados
+      function renderizarMensajeEnriquecidoIA(rawContent, contenedorDestino) {
+        if (!contenedorDestino) return;
+
+        const { textoLimpio, charts, actions } =
+          extraerBloquesJsonIA(rawContent);
+
+        let htmlFinal = renderMarkdownSafe(textoLimpio);
+        const pendientesDeRenderizar = [];
+
+        // Estilos CSS encapsulados para que NUNCA falten al entrar vía SPA
+        const estilosCssInyectados = `
+          <style>
+            .ai-chart-card {
+              background: linear-gradient(145deg, #182022 0%, #11161a 100%) !important;
+              border: 1px solid rgba(123, 143, 138, 0.35) !important;
+              border-radius: 14px !important;
+              padding: 16px 18px !important;
+              margin-top: 14px !important;
+              box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+            }
+            .ai-chart-header {
+              display: flex !important;
+              flex-wrap: wrap !important;
+              justify-content: space-between !important;
+              align-items: flex-start !important;
+              gap: 10px !important;
+              margin-bottom: 14px !important;
+              padding-bottom: 10px !important;
+              border-bottom: 1px solid rgba(123, 143, 138, 0.2) !important;
+            }
+            .ai-chart-title {
+              color: #f3efe6 !important;
+              font-weight: 700 !important;
+              font-size: 1rem !important;
+              margin: 0 !important;
+            }
+            .ai-chart-subtitle {
+              color: #a0aab2 !important;
+              font-size: 0.78rem !important;
+              margin: 3px 0 0 0 !important;
+            }
+            .ai-chart-toolbar {
+              display: flex !important;
+              align-items: center !important;
+              gap: 4px !important;
+              background: #11161a !important;
+              padding: 4px !important;
+              border-radius: 8px !important;
+              border: 1px solid rgba(123, 143, 138, 0.28) !important;
+            }
+            .ai-chart-type-btn {
+              background: transparent !important;
+              border: none !important;
+              color: #a0aab2 !important;
+              font-size: 0.75rem !important;
+              font-weight: 600 !important;
+              padding: 5px 10px !important;
+              border-radius: 6px !important;
+              cursor: pointer !important;
+              transition: all 0.2s ease !important;
+            }
+            .ai-chart-type-btn:hover {
+              color: #fdfdfd !important;
+              background: rgba(123, 143, 138, 0.2) !important;
+            }
+            .ai-chart-canvas-wrap {
+              position: relative !important;
+              height: 270px !important;
+              width: 100% !important;
+            }
+            .ai-actions-container {
+              margin-top: 16px !important;
+              padding-top: 12px !important;
+              border-top: 1px dashed rgba(80, 98, 102, 0.35) !important;
+            }
+            .ai-actions-label {
+              font-size: 0.72rem !important;
+              text-transform: uppercase !important;
+              letter-spacing: 0.06em !important;
+              color: #506266 !important;
+              margin-bottom: 8px !important;
+              font-weight: 700 !important;
+            }
+            .ai-actions-wrap {
+              display: flex !important;
+              flex-wrap: wrap !important;
+              gap: 8px !important;
+            }
+            .ai-action-btn {
+              display: inline-flex !important;
+              align-items: center !important;
+              gap: 7px !important;
+              padding: 8px 14px !important;
+              border-radius: 9px !important;
+              font-size: 0.82rem !important;
+              font-weight: 600 !important;
+              text-decoration: none !important;
+              cursor: pointer !important;
+              transition: all 0.2s ease !important;
+              border: 1px solid transparent !important;
+            }
+            .ai-action-btn-primary { background: #506266 !important; color: #fdfdfd !important; border-color: #506266 !important; }
+            .ai-action-btn-primary:hover { background: #3d4c4f !important; }
+            .ai-action-btn-gold { background: #263336 !important; color: #f5dd9d !important; border-color: #d4b46a !important; }
+            .ai-action-btn-gold:hover { background: #182022 !important; }
+            .ai-action-btn-outline { background: #182022 !important; color: #f3efe6 !important; border-color: #506266 !important; }
+            .ai-action-btn-outline:hover { background: #263336 !important; color: #ffffff !important; }
+            .ai-action-btn-danger { background: #8c2d2d !important; color: #fdfdfd !important; border-color: #a83838 !important; }
+          </style>
+        `;
+
+        // 1. Si es Gerente y hay gráfica, tomamos estrictamente 1
+        if (esVistaGerente() && charts.length > 0) {
+          const chartCfg = charts[0];
+          const canvasId =
+            "ai-chart-" + Math.random().toString(36).substring(2, 9);
+          window.__aiChartConfigs[canvasId] = chartCfg;
+          const tInicial = chartCfg.type || "bar";
+          const tituloSeguro = escapeHtml(
+            chartCfg.title || "Visualización Ejecutiva",
+          );
+          const subSeguro = escapeHtml(chartCfg.subtitle || "");
+
+          htmlFinal += `
+            ${estilosCssInyectados}
+            <div class="ai-chart-card">
+              <div class="ai-chart-header">
+                <div>
+                  <h6 class="ai-chart-title">${tituloSeguro}</h6>
+                  ${subSeguro ? `<p class="ai-chart-subtitle">${subSeguro}</p>` : ""}
+                </div>
+                <div class="ai-chart-toolbar">
+                  <button type="button" class="ai-chart-type-btn" title="Descargar gráfica en PNG" onclick="descargarGraficaIA('${canvasId}', '${tituloSeguro}')">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-right: 4px; vertical-align: text-bottom;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Descargar PNG
+                  </button>
+                </div>
+              </div>
+              <div class="ai-chart-canvas-wrap">
+                <canvas id="${canvasId}"></canvas>
+              </div>
+            </div>
+          `;
+
+          pendientesDeRenderizar.push({ canvasId, tInicial });
+        } else if (actions.length > 0) {
+          // Si no hay gráfica pero hay botones, inyectamos los estilos de botones por si acaso
+          htmlFinal += estilosCssInyectados;
+        }
+
+        // 2. Renderizar botones de acción contextuales
+        actions.forEach((actCfg) => {
+          htmlFinal += construirHtmlBotonesIA(actCfg);
+        });
+
+        // 3. Inyectar HTML en el DOM
+        contenedorDestino.innerHTML = htmlFinal;
+
+        // 4. Dibujar la instancia de Chart.js de inmediato
+        if (pendientesDeRenderizar.length > 0) {
+          requestAnimationFrame(() => {
+            pendientesDeRenderizar.forEach((item) => {
+              renderizarInstanciaChart(item.canvasId, item.tInicial);
+            });
+          });
+        }
+      }
+
+      function formatearValorGrafica(valor, formato) {
+        const num = Number(valor) || 0;
+        if (formato === "currency") {
+          return (
+            "$" +
+            num.toLocaleString("es-MX", {
+              minimumFractionDigits: 0,
+              maximumFractionDigits: 2,
+            }) +
+            " MXN"
+          );
+        }
+        if (formato === "percent") {
+          return num.toFixed(1) + "%";
+        }
+        return num.toLocaleString("es-MX");
+      }
+
+      function ejecutarPromptBotonIA(btnElement) {
+        const prompt = btnElement.getAttribute("data-prompt");
+        if (!prompt || isStreamingResponse) return;
+        const inputField = document.getElementById("promptInput");
+        if (inputField) {
+          inputField.value = prompt;
+          enviarMensajeStream();
+        }
+      }
+
+      function construirHtmlBotonesIA(actionData) {
+        if (
+          !actionData ||
+          !Array.isArray(actionData.buttons) ||
+          actionData.buttons.length === 0
+        ) {
+          return "";
+        }
+
+        const titulo = escapeHtml(actionData.title || "Acciones rápidas");
+        let botonesHtml = "";
+
+        actionData.buttons.forEach((btn) => {
+          const label = escapeHtml(btn.label || "Acción");
+          const styleKey = ["primary", "gold", "outline", "danger"].includes(
+            btn.style,
+          )
+            ? btn.style
+            : "outline";
+          const claseEstilo = `ai-action-btn ai-action-btn-${styleKey}`;
+
+          if (btn.type === "navigate" && btn.url) {
+            const urlSegura = escapeHtml(btn.url);
+            const esDescarga =
+              urlSegura.includes("exportar-csv") ||
+              urlSegura.includes("download");
+            const attrExtra = esDescarga ? ' download target="_blank"' : "";
+            const iconoFlecha = `<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+            botonesHtml += `<a href="${urlSegura}" class="${claseEstilo}"${attrExtra}>${iconoFlecha}<span>${label}</span></a>`;
+          } else if (btn.type === "prompt" && btn.prompt) {
+            const promptSeguro = escapeHtml(btn.prompt);
+            const iconoChat = `<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`;
+            botonesHtml += `<button type="button" class="${claseEstilo}" data-prompt="${promptSeguro}" onclick="ejecutarPromptBotonIA(this)">${iconoChat}<span>${label}</span></button>`;
+          }
+        });
+
+        if (!botonesHtml) return "";
+
+        return `
+          <div class="ai-actions-container">
+            <div class="ai-actions-label">${titulo}</div>
+            <div class="ai-actions-wrap">${botonesHtml}</div>
+          </div>
+        `;
+      }
+
+      function ensureChartJsLoaded() {
+        if (typeof window.Chart !== "undefined") {
+          return Promise.resolve();
+        }
+        return new Promise((resolve) => {
+          const s = document.createElement("script");
+          s.src =
+            "https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js";
+          s.onload = () => resolve();
+          s.onerror = () => {
+            console.error("No se pudo cargar Chart.js desde CDN");
+            resolve();
+          };
+          document.head.appendChild(s);
+        });
+      }
+
+      async function renderizarInstanciaChart(canvasId, tipoSeleccionado) {
+        await ensureChartJsLoaded();
+        if (typeof window.Chart === "undefined") return;
+
+        const canvasEl = document.getElementById(canvasId);
+        const rawConfig = window.__aiChartConfigs[canvasId];
+        if (!canvasEl || !rawConfig) return;
+
+        if (window.__aiChartInstances[canvasId]) {
+          window.__aiChartInstances[canvasId].destroy();
+        }
+
+        const ctx = canvasEl.getContext("2d");
+        const tipoSolicitado = String(
+          tipoSeleccionado || rawConfig.type || "bar",
+        ).trim();
+
+        const esHorizontal = tipoSolicitado === "horizontalBar";
+        const esArea = tipoSolicitado === "area";
+        const chartJsType = esHorizontal
+          ? "bar"
+          : esArea
+            ? "line"
+            : ["bar", "line", "pie", "doughnut", "polarArea", "radar"].includes(
+                  tipoSolicitado,
+                )
+              ? tipoSolicitado
+              : "bar";
+
+        const esCircular = ["pie", "doughnut", "polarArea"].includes(
+          chartJsType,
+        );
+        const formatoValor = rawConfig.valueFormat || "number";
+
+        // Normalizar datasets y asegurar que cada valor sea numérico puro
+        const limpiarArrayNumerico = (arr) =>
+          (Array.isArray(arr) ? arr : []).map((v) => {
+            if (typeof v === "number") return v;
+            const limpio = String(v).replace(/[^0-9.-]+/g, "");
+            return Number(limpio) || 0;
+          });
+
+        const sourceDatasets =
+          Array.isArray(rawConfig.datasets) && rawConfig.datasets.length > 0
+            ? rawConfig.datasets
+            : [
+                {
+                  label: rawConfig.title || "Datos",
+                  data: rawConfig.data || [],
+                  backgroundColor: rawConfig.backgroundColor,
+                  borderColor: rawConfig.borderColor,
+                },
+              ];
+
+        const datasetsProcesados = sourceDatasets.map((ds, idx) => {
+          const dataNumerica = limpiarArrayNumerico(ds.data);
+          const colorDefault = PALETA_BOUTIQUE[idx % PALETA_BOUTIQUE.length];
+
+          if (esCircular) {
+            return {
+              label: ds.label || rawConfig.title || "Serie",
+              data: dataNumerica,
+              backgroundColor: dataNumerica.map(
+                (_, i) => PALETA_BOUTIQUE[i % PALETA_BOUTIQUE.length],
+              ),
+              borderColor: "#182022",
+              borderWidth: 2,
+            };
+          }
+
+          if (chartJsType === "line") {
+            const grad = ctx.createLinearGradient(0, 0, 0, 260);
+            grad.addColorStop(
+              0,
+              idx === 0
+                ? "rgba(245, 221, 157, 0.42)"
+                : "rgba(123, 143, 138, 0.42)",
+            );
+            grad.addColorStop(1, "rgba(24, 32, 34, 0.02)");
+
+            return {
+              label: ds.label || rawConfig.title || "Serie",
+              data: dataNumerica,
+              borderColor: idx === 0 ? "#F5DD9D" : colorDefault,
+              backgroundColor: esArea ? grad : colorDefault,
+              borderWidth: 2.5,
+              pointBackgroundColor: idx === 0 ? "#F5DD9D" : colorDefault,
+              pointRadius: 4,
+              tension: 0.35,
+              fill: esArea,
+            };
+          }
+
+          return {
+            label: ds.label || rawConfig.title || "Serie",
+            data: dataNumerica,
+            backgroundColor:
+              sourceDatasets.length === 1
+                ? dataNumerica.map(
+                    (_, i) => PALETA_BOUTIQUE[i % PALETA_BOUTIQUE.length],
+                  )
+                : ds.backgroundColor || colorDefault,
+            borderColor: ds.borderColor || "#F3EFE6",
+            borderWidth: 1,
+            borderRadius: 6,
+          };
+        });
+
+        window.__aiChartInstances[canvasId] = new window.Chart(ctx, {
+          type: chartJsType,
+          data: {
+            labels: rawConfig.labels || [],
+            datasets: datasetsProcesados,
+          },
+          options: {
+            indexAxis: esHorizontal ? "y" : "x",
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: esCircular || datasetsProcesados.length > 1,
+                position: esCircular ? "right" : "top",
+                labels: {
+                  color: "#F3EFE6",
+                  font: { size: 12, weight: "600" },
+                },
+              },
+              tooltip: {
+                backgroundColor: "#11161A",
+                titleColor: "#F5DD9D",
+                bodyColor: "#FDFDFD",
+                borderColor: "#7B8F8A",
+                borderWidth: 1,
+                callbacks: {
+                  label: function (context) {
+                    const rawVal = esHorizontal
+                      ? context.parsed.x
+                      : context.parsed.y !== undefined && !esCircular
+                        ? context.parsed.y
+                        : context.parsed;
+                    return (
+                      " " +
+                      (context.dataset.label || "") +
+                      ": " +
+                      formatearValorGrafica(rawVal, formatoValor)
+                    );
+                  },
+                },
+              },
+            },
+            scales: esCircular
+              ? {}
+              : {
+                  x: {
+                    ticks: { color: "#A0AAB2", font: { size: 11 } },
+                    grid: { color: "rgba(160, 170, 178, 0.08)" },
+                  },
+                  y: {
+                    ticks: {
+                      color: "#A0AAB2",
+                      font: { size: 11 },
+                      callback: function (value) {
+                        if (!esHorizontal && formatoValor === "currency") {
+                          return "$" + Number(value).toLocaleString("es-MX");
+                        }
+                        if (!esHorizontal && formatoValor === "percent") {
+                          return value + "%";
+                        }
+                        return this.getLabelForValue
+                          ? this.getLabelForValue(value)
+                          : value;
+                      },
+                    },
+                    grid: { color: "rgba(160, 170, 178, 0.12)" },
+                  },
+                },
+          },
+        });
+      }
+
+      function cambiarTipoGraficaIA(canvasId, nuevoTipo, btnEl) {
+        const toolbar = btnEl.closest(".ai-chart-toolbar");
+        if (toolbar) {
+          toolbar
+            .querySelectorAll(".ai-chart-type-btn")
+            .forEach((b) => b.classList.remove("active"));
+        }
+        btnEl.classList.add("active");
+        renderizarInstanciaChart(canvasId, nuevoTipo);
+      }
+
+      function descargarGraficaIA(canvasId, titulo) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+        const tempCanvas = document.createElement("canvas");
+        tempCanvas.width = canvas.width;
+        tempCanvas.height = canvas.height;
+        const tCtx = tempCanvas.getContext("2d");
+        tCtx.fillStyle = "#182022";
+        tCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+        tCtx.drawImage(canvas, 0, 0);
+
+        const link = document.createElement("a");
+        link.download =
+          (titulo || "grafica-hotel")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-") + ".png";
+        link.href = tempCanvas.toDataURL("image/png");
+        link.click();
       }
 
       if (promptInput) {
@@ -352,8 +953,12 @@
               const assistantDiv = document.createElement("div");
               assistantDiv.className =
                 "message-bubble assistant-message shadow-sm markdown-content";
-              assistantDiv.innerHTML = `<strong>Asistente:</strong><br><div class="texto-respuesta">${renderMarkdownSafe(msgContent)}</div>`;
+              assistantDiv.innerHTML = `<strong>Asistente:</strong><br><div class="texto-respuesta"></div>`;
               chatContainer.appendChild(assistantDiv);
+              renderizarMensajeEnriquecidoIA(
+                msgContent,
+                assistantDiv.querySelector(".texto-respuesta"),
+              );
             }
           });
 
@@ -593,10 +1198,19 @@
             const { value, done } = await reader.read();
             if (done) break;
             accumulatedMarkdown += decoder.decode(value, { stream: true });
-            divTextoRespuesta.innerHTML =
-              renderMarkdownSafe(accumulatedMarkdown);
+            divTextoRespuesta.innerHTML = renderMarkdownSafe(
+              limpiarJsonEnStreaming(accumulatedMarkdown),
+            );
             chatContainer.scrollTop = chatContainer.scrollHeight;
           }
+
+          // Al terminar de recibir el stream, transforma el JSON en la gráfica y botones en vivo:
+          accumulatedMarkdown += decoder.decode();
+          renderizarMensajeEnriquecidoIA(
+            accumulatedMarkdown,
+            divTextoRespuesta,
+          );
+          chatContainer.scrollTop = chatContainer.scrollHeight;
         } catch (error) {
           if (error.name === "AbortError") {
             if (accumulatedMarkdown) {
@@ -750,16 +1364,22 @@
         }
       }
 
+      // Cargar historial al iniciar
       cargarHistorialDeChats();
 
-      cargarHistorialDeChats();
-
-      // Ajustar automáticamente el botón regresar según el contexto de la URL (/recepcion vs /administracion)
-      const btnRegresar = document.getElementById("btnRegresarChat");
-      if (btnRegresar && window.location.pathname.startsWith("/recepcion")) {
-        btnRegresar.setAttribute("href", "/recepcion/index");
-      } else if (window.location.pathname.startsWith("/gerencia")) {
-        btnRegresar.setAttribute("href", "/gerencia/dashboard");
+      // Ajustar automáticamente el botón regresar sin usar const/let repetidos
+      try {
+        var btnRegresarEl = document.getElementById("btnRegresarChat");
+        if (btnRegresarEl) {
+          var currentPath = window.location.pathname;
+          if (currentPath.indexOf("/recepcion") === 0) {
+            btnRegresarEl.setAttribute("href", "/recepcion/index");
+          } else if (currentPath.indexOf("/gerencia") === 0) {
+            btnRegresarEl.setAttribute("href", "/gerencia/dashboard");
+          }
+        }
+      } catch (e) {
+        console.warn("Ajuste de botón regresar omitido:", e);
       }
     </script>
   </body>

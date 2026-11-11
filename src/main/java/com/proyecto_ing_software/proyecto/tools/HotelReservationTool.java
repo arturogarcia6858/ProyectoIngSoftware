@@ -201,26 +201,146 @@ public class HotelReservationTool {
         }
     }
 
+    // =========================================================================
+    // NUEVA HERRAMIENTA: CONSULTAR DETALLES DE RESERVACIÓN POR FOLIO (PUNTO 1 y 3)
+    // =========================================================================
     @Transactional
-    @Tool(description = "Modifica una reservación existente buscando por su folio. TODOS los campos son opcionales excepto el folio; si el usuario solo quiere cambiar un dato (como la habitación, fecha o nombre), envía únicamente ese dato y deja los demás en blanco o nulos.")
+    @Tool(description = "Consulta y devuelve todos los detalles actuales de una reservación específica buscando por su código de folio (ej. RES-XXXXXX o GA-XXXX-XXXXX). Úsala SIEMPRE que el recepcionista, administrador o cliente pida ver los datos de una reservación o quiera saber qué tiene registrado antes de modificarla.")
+    public String consultarReservacionPorFolio(
+            @org.springframework.ai.tool.annotation.ToolParam(description = "Número o código de folio de la reservación a consultar") String folio) {
+        try {
+            if (folio == null || folio.isBlank()) {
+                return "Error: Debes proporcionar un número de folio válido para consultar la reservación.";
+            }
+
+            Reservacion res = reservacionRepository.findByFolio(folio.trim());
+            if (res == null) {
+                return "No se encontró ninguna reservación registrada con el folio '" + folio + "'.";
+            }
+
+            String nombreHotel = res.getHotel() != null ? res.getHotel().getName() : "N/A";
+            String numHabitacion = res.getHabitacion() != null ? res.getHabitacion().getNumero() : "N/A";
+            String tipoHab = (res.getHabitacion() != null && res.getHabitacion().getTipoHabitacion() != null)
+                    ? res.getHabitacion().getTipoHabitacion().getNombre()
+                    : "General";
+            double precioBase = (res.getHabitacion() != null && res.getHabitacion().getTipoHabitacion() != null)
+                    ? res.getHabitacion().getTipoHabitacion().getPrecioBase()
+                    : res.getTarifaNoche();
+
+            int noches = res.getNoches() != null ? res.getNoches() : 1;
+            double totalBase = noches * precioBase;
+            double totalActual = res.getTotal() != null ? res.getTotal() : totalBase;
+
+            String infoTarifa = String.format("Tarifa base por noche: $%.2f MXN | Total estancia: $%.2f MXN",
+                    precioBase, totalActual);
+
+            if (Math.abs(totalActual - totalBase) > 0.01 && res.getHabitacion() != null
+                    && res.getHabitacion().getTipoHabitacion() != null) {
+                Integer idTipo = res.getHabitacion().getTipoHabitacion().getId_tipo();
+                List<com.proyecto_ing_software.proyecto.models.TarifaTemporada> temporadas = tarifaTemporadaRepository
+                        .findTemporadasPorRangoYTipo(res.getFechaLlegada(), res.getFechaSalida(), idTipo);
+
+                int nochesTemp = 0;
+                LocalDate dia = res.getFechaLlegada();
+                while (dia.isBefore(res.getFechaSalida())) {
+                    for (com.proyecto_ing_software.proyecto.models.TarifaTemporada t : temporadas) {
+                        if (!dia.isBefore(t.getFechaInicio()) && !dia.isAfter(t.getFechaFin())) {
+                            nochesTemp++;
+                            break;
+                        }
+                    }
+                    dia = dia.plusDays(1);
+                }
+
+                if (nochesTemp > 0) {
+                    int nochesNormales = noches - nochesTemp;
+                    double costoNochesNormales = nochesNormales * precioBase;
+                    double costoNochesTemporada = totalActual - costoNochesNormales;
+                    double precioPorNocheTemporada = costoNochesTemporada / nochesTemp;
+                    double aumentoPorNoche = precioPorNocheTemporada - precioBase;
+
+                    infoTarifa += String.format(
+                            " (Incluye Tarifa Mixta/Temporada: %d noche(s) a tarifa normal de $%.2f MXN y %d noche(s) a tarifa de temporada de $%.2f MXN/noche [+ $%.2f MXN extra por noche])",
+                            nochesNormales, precioBase, nochesTemp, precioPorNocheTemporada, aumentoPorNoche);
+                }
+            }
+
+            return String.format(
+                    "Detalles actuales de la reservación [%s]:\n" +
+                            "- Estatus de Estancia: %s\n" +
+                            "- Estatus de Pago: %s (Pendiente: $%.2f MXN)\n" +
+                            "- Huésped titular: %s\n" +
+                            "- Teléfono: %s | Correo: %s\n" +
+                            "- Sucursal (Hotel): %s\n" +
+                            "- Habitación: %s (Categoría: %s)\n" +
+                            "- Fecha de Llegada (Check-in): %s\n" +
+                            "- Fecha de Salida (Check-out): %s (%d noches)\n" +
+                            "- Ocupantes: %d Adulto(s), %d Niño(s)\n" +
+                            "- Desglose Financiero: %s\n" +
+                            "- Notas/Peticiones: %s",
+                    res.getFolio(),
+                    res.getEstatusEstancia() != null ? res.getEstatusEstancia() : "Confirmada",
+                    res.getEstatusPago() != null ? res.getEstatusPago() : "Pendiente",
+                    res.getPendiente() != null ? res.getPendiente() : 0.0,
+                    res.getNombreHuesped(),
+                    res.getTelefonoHuesped(),
+                    res.getCorreoHuesped(),
+                    nombreHotel,
+                    numHabitacion,
+                    tipoHab,
+                    res.getFechaLlegada(),
+                    res.getFechaSalida(),
+                    noches,
+                    res.getAdultos() != null ? res.getAdultos() : 1,
+                    res.getNinos() != null ? res.getNinos() : 0,
+                    infoTarifa,
+                    (res.getNotasPeticiones() != null && !res.getNotasPeticiones().isBlank()) ? res.getNotasPeticiones()
+                            : "Ninguna");
+        } catch (Exception e) {
+            return "Error al consultar el folio de la reservación: " + e.getMessage();
+        }
+    }
+
+    @Transactional
+    @Tool(description = "Modifica una reservación existente buscando por su folio. TODOS los campos son opcionales excepto el folio; si el usuario solo quiere cambiar un dato (como la habitación, fecha, adultos o nombre), envía únicamente ese dato y deja los demás en blanco o nulos.")
     public String actualizarReservacion(ActualizarReservacionRequest request) {
         System.out.println("--- INICIO DE ACTUALIZACIÓN ---");
         System.out.println("Folio recibido: " + request.folio());
-        System.out.println("Habitación solicitada: " + request.numeroHabitacion());
-        System.out.println("Hotel solicitado: " + request.nombreHotel());
 
         try {
             if (request.folio() == null || request.folio().isBlank()) {
                 return "Error: Para actualizar una reservación es obligatorio proporcionar el número de folio.";
             }
 
-            Reservacion reservacion = reservacionRepository.findByFolio(request.folio());
+            Reservacion reservacion = reservacionRepository.findByFolio(request.folio().trim());
             if (reservacion == null) {
-                System.out.println("DEBUG: No se encontró la reservación con folio: " + request.folio());
                 return "Error: No se encontró ninguna reservación registrada con el folio '" + request.folio() + "'.";
             }
 
-            // ... (tus actualizaciones de datos personales) ...
+            if ("Cancelada".equalsIgnoreCase(reservacion.getEstatusEstancia())) {
+                return "Error: La reservación con folio " + request.folio()
+                        + " se encuentra Cancelada y no puede ser modificada.";
+            }
+
+            // Actualizar datos personales y de ocupantes si se proporcionaron
+            if (request.nombreHuesped() != null && !request.nombreHuesped().isBlank()) {
+                reservacion.setNombreHuesped(request.nombreHuesped().trim());
+            }
+            if (request.telefonoHuesped() != null && !request.telefonoHuesped().isBlank()) {
+                reservacion.setTelefonoHuesped(request.telefonoHuesped().trim());
+            }
+            if (request.correoHuesped() != null && !request.correoHuesped().isBlank()) {
+                reservacion.setCorreoHuesped(request.correoHuesped().trim());
+            }
+            if (request.adultos() != null) {
+                reservacion.setAdultos(request.adultos());
+            }
+            if (request.ninos() != null) {
+                reservacion.setNinos(request.ninos());
+            }
+            if (request.notasPeticiones() != null && !request.notasPeticiones().isBlank()) {
+                reservacion.setNotasPeticiones(request.notasPeticiones().trim());
+            }
 
             Hoteles hotelActual = reservacion.getHotel();
             Habitaciones habitacionActual = reservacion.getHabitacion();
@@ -228,11 +348,6 @@ public class HotelReservationTool {
             boolean quiereCambiarHotel = request.nombreHotel() != null && !request.nombreHotel().isBlank();
             boolean quiereCambiarHabitacion = request.numeroHabitacion() != null
                     && !request.numeroHabitacion().isBlank();
-
-            double tarifaNoche = habitacionActual.getTipoHabitacion().getPrecioBase();
-
-            System.out.println("¿Quiere cambiar hotel?: " + quiereCambiarHotel);
-            System.out.println("¿Quiere cambiar habitación?: " + quiereCambiarHabitacion);
 
             if (quiereCambiarHotel || quiereCambiarHabitacion) {
                 Hoteles hotelACambiar = quiereCambiarHotel ? hotelesRepository.findAll().stream()
@@ -242,7 +357,6 @@ public class HotelReservationTool {
                         .orElse(null) : hotelActual;
 
                 if (hotelACambiar == null) {
-                    System.out.println("DEBUG: Hotel no encontrado.");
                     return "Error: No se encontró el hotel especificado.";
                 }
 
@@ -257,14 +371,9 @@ public class HotelReservationTool {
                         .orElse(null);
 
                 if (nuevaHabitacion == null) {
-                    System.out.println("DEBUG: Habitación '" + numHabitacionBuscada + "' no encontrada en el hotel "
-                            + hotelACambiar.getName());
                     return "Error: No se encontró la habitación número '" + numHabitacionBuscada + "' en el hotel "
                             + hotelACambiar.getName() + ".";
                 }
-
-                System.out.println("Habitación encontrada en BD: " + nuevaHabitacion.getNumero() + " | Estado actual: "
-                        + nuevaHabitacion.getEstado());
 
                 if (!nuevaHabitacion.getId_habitacion().equals(habitacionActual.getId_habitacion())) {
                     if ("Mantenimiento".equalsIgnoreCase(nuevaHabitacion.getEstado())) {
@@ -278,8 +387,6 @@ public class HotelReservationTool {
                 }
             }
 
-            // Fechas y costos
-            // 4. Actualizar fechas y recalcular costos
             LocalDate llegada = (request.fechaLlegada() != null && !request.fechaLlegada().isBlank())
                     ? LocalDate.parse(request.fechaLlegada())
                     : reservacion.getFechaLlegada();
@@ -290,7 +397,6 @@ public class HotelReservationTool {
 
             LocalDate hoy = LocalDate.now();
 
-            // Si el usuario intentó modificar la fecha de llegada a una en el pasado:
             if (request.fechaLlegada() != null && !request.fechaLlegada().isBlank() && llegada.isBefore(hoy)) {
                 return "Error: No se puede cambiar la fecha de llegada a una fecha pasada (" + llegada
                         + "). La fecha mínima permitida es hoy (" + hoy + ").";
@@ -300,10 +406,28 @@ public class HotelReservationTool {
                 return "Error: La fecha de salida debe ser estrictamente posterior a la fecha de llegada.";
             }
 
-            int noches = (int) ChronoUnit.DAYS.between(llegada, salida);
-            double total = cotizadorService.calcularTotalEstancia(llegada, salida,
-                    reservacion.getHabitacion().getTipoHabitacion().getId_tipo(), reservacion.getTarifaNoche());
+            // Validar que no haya cruce de fechas con OTRA reservación activa en esa
+            // habitación
+            Habitaciones habFinal = reservacion.getHabitacion();
+            boolean tieneCruce = reservacionRepository.findAll().stream()
+                    .filter(res -> !res.getIdReservacion().equals(reservacion.getIdReservacion()))
+                    .filter(res -> res.getEstatusEstancia() == null
+                            || !res.getEstatusEstancia().equalsIgnoreCase("Cancelada"))
+                    .filter(res -> res.getHabitacion() != null
+                            && res.getHabitacion().getId_habitacion().equals(habFinal.getId_habitacion()))
+                    .anyMatch(res -> llegada.isBefore(res.getFechaSalida()) && salida.isAfter(res.getFechaLlegada()));
 
+            if (tieneCruce) {
+                return "Error: La habitación " + habFinal.getNumero()
+                        + " ya está ocupada o reservada en las fechas del " + llegada + " al " + salida + ".";
+            }
+
+            int noches = (int) ChronoUnit.DAYS.between(llegada, salida);
+            double tarifaNoche = habFinal.getTipoHabitacion().getPrecioBase();
+            double total = cotizadorService.calcularTotalEstancia(llegada, salida,
+                    habFinal.getTipoHabitacion().getId_tipo(), tarifaNoche);
+
+            reservacion.setTarifaNoche(tarifaNoche);
             reservacion.setFechaLlegada(llegada);
             reservacion.setFechaSalida(salida);
             reservacion.setNoches(noches);
@@ -311,68 +435,81 @@ public class HotelReservationTool {
             reservacion.setPendiente(total);
 
             reservacionRepository.save(reservacion);
-            System.out.println("--- ACTUALIZACIÓN EXITOSA EN BD ---");
 
-            // Validar si aplicó una tarifa estacional con instrucción obligatoria para el
-            // LLM
             double totalBase = noches * tarifaNoche;
             String avisoTarifaDinamica = "";
             if (Math.abs(total - totalBase) > 0.01) {
                 avisoTarifaDinamica = String.format(
-                        " INSTRUCCIÓN OBLIGATORIA PARA EL ASISTENTE: Debes incluir en tu respuesta al usuario una nota visible indicando textualmente: '⚠️ Aviso de Tarifa: Las fechas seleccionadas incluyen tarifas especiales de temporada (Tarifa base normal: $%.2f MXN/noche, Total con ajuste estacional: $%.2f MXN).'",
+                        " INSTRUCCIÓN OBLIGATORIA PARA EL ASISTENTE: Informa que las fechas incluyen tarifas especiales de temporada (Tarifa base normal: $%.2f MXN/noche, Total con ajuste estacional: $%.2f MXN).",
                         tarifaNoche, total);
             }
 
             return String.format(
-                    "¡Reservación creada con éxito! Folio: %s. Hotel: %s, Habitación: %s, Huésped: %s, Noches: %d, Total a pagar: $%.2f mxn.%s",
-                    request.folio(), hotelActual.getName(), habitacionActual.getNumero(), request.nombreHuesped(),
-                    noches, total,
-                    avisoTarifaDinamica);
+                    "¡Reservación actualizada con éxito! Folio: %s. Hotel: %s, Habitación: %s, Huésped: %s, Llegada: %s, Salida: %s, Noches: %d, Total actualizado: $%.2f MXN.%s",
+                    reservacion.getFolio(), reservacion.getHotel().getName(), habFinal.getNumero(),
+                    reservacion.getNombreHuesped(), llegada, salida, noches, total, avisoTarifaDinamica);
 
         } catch (Exception e) {
-            // IMPRIMIR EL ERROR REAL EN LA TERMINAL PARA VERLO
-            System.out.println("EXCEPCIÓN CAPTURADA EN ACTUALIZAR:");
             e.printStackTrace();
             return "Error al procesar la actualización de la reservación en el sistema: " + e.getMessage();
         }
     }
 
+    // =========================================================================
+    // PUNTO 2: CANCELACIÓN LÓGICA EN VEZ DE DELETE FÍSICO
+    // =========================================================================
     @Transactional
-    @Tool(description = "Elimina o cancela una reservación existente en el sistema buscando por su folio. Libera automáticamente la habitación asociada cambiándola a estatus Disponible.")
+    @Tool(description = "Cancela una reservación existente en el sistema buscando por su folio. No borra el registro de la base de datos, sino que cambia su estado de estancia a 'Cancelada' y libera la disponibilidad de la habitación.")
     public String eliminarReservacion(EliminarReservacionRequest request) {
-        System.out.println("--- INICIO DE ELIMINACIÓN ---");
-        System.out.println("Folio recibido para eliminar: " + request.folio());
+        System.out.println("--- INICIO DE CANCELACIÓN DE RESERVACIÓN ---");
+        System.out.println("Folio recibido para cancelar: " + request.folio());
 
         try {
             if (request.folio() == null || request.folio().isBlank()) {
-                return "Error: Para eliminar una reservación es obligatorio proporcionar el número de folio.";
+                return "Error: Para cancelar una reservación es obligatorio proporcionar el número de folio.";
             }
 
-            // 1. Buscar la reservación por su folio
-            Reservacion reservacion = reservacionRepository.findByFolio(request.folio());
+            Reservacion reservacion = reservacionRepository.findByFolio(request.folio().trim());
             if (reservacion == null) {
-                System.out.println("DEBUG: No se encontró la reservación con folio: " + request.folio());
                 return "Error: No se encontró ninguna reservación registrada con el folio '" + request.folio() + "'.";
             }
 
-            // 3. Eliminar la reservación de la base de datos
-            reservacionRepository.delete(reservacion);
-            reservacionRepository.flush(); // Forzar sincronización inmediata con la BD
-            System.out.println("--- RESERVACIÓN ELIMINADA EXITOSAMENTE ---");
+            if ("Cancelada".equalsIgnoreCase(reservacion.getEstatusEstancia())) {
+                return "Aviso: La reservación con folio " + request.folio()
+                        + " ya se encontraba con estado 'Cancelada'.";
+            }
+
+            // Si la reserva ya tenía Check-In ("Hospedado"), pasamos el cuarto físico a
+            // Disponible
+            if ("Hospedado".equalsIgnoreCase(reservacion.getEstatusEstancia()) && reservacion.getHabitacion() != null) {
+                Habitaciones hab = reservacion.getHabitacion();
+                hab.setEstado("Disponible");
+                habitacionesRepository.save(hab);
+            }
+
+            // Marcamos el estado como Cancelada conservando el historial en la BD
+            reservacion.setEstatusEstancia("Cancelada");
+            reservacion.setPendiente(0.0);
+            reservacionRepository.saveAndFlush(reservacion);
+
+            System.out.println("--- RESERVACIÓN MARCADA COMO CANCELADA EXITOSAMENTE ---");
 
             return String.format(
-                    "¡Reservación con folio %s cancelada y eliminada con éxito del sistema. La habitación ha quedado disponible.",
-                    request.folio());
+                    "¡Reservación con folio %s marcada como 'Cancelada' con éxito! El registro se mantiene en el historial con estatus Cancelada y las fechas de la habitación %s han quedado liberadas.",
+                    reservacion.getFolio(),
+                    reservacion.getHabitacion() != null ? reservacion.getHabitacion().getNumero() : "");
 
         } catch (Exception e) {
-            System.out.println("EXCEPCIÓN CAPTURADA EN ELIMINAR:");
             e.printStackTrace();
-            return "Error al procesar la eliminación de la reservación en el sistema: " + e.getMessage();
+            return "Error al procesar la cancelación de la reservación en el sistema: " + e.getMessage();
         }
     }
 
+    // =========================================================================
+    // PUNTO 3: DESGLOSE EXACTO DE PRECIO POR NOCHE CON TARIFA EXTRA / TEMPORADA
+    // =========================================================================
     @Transactional
-    @Tool(description = "Consulta la disponibilidad real de habitaciones evaluando un rango de fechas (llegada y salida) para evitar cruces. Incluye tanto las habitaciones libres como las que se liberan antes de la fecha de llegada solicitada.")
+    @Tool(description = "Consulta la disponibilidad real de habitaciones evaluando un rango de fechas (llegada y salida) para evitar cruces. Devuelve el precio base por noche, el precio exacto por noche en días con tarifa extra de temporada y el total de la estancia.")
     public String consultarDisponibilidadPorFechas(DisponibilidadFechasRequest request) {
         try {
             if (request.fechaLlegada() == null || request.fechaLlegada().isBlank() ||
@@ -387,8 +524,6 @@ public class HotelReservationTool {
                 return "Error: La fecha de salida debe ser posterior a la fecha de llegada.";
             }
 
-            // 1. Obtener todas las habitaciones activas (filtrando por hotel si se
-            // especificó)
             List<Habitaciones> habitacionesList = habitacionesRepository.findAll().stream()
                     .filter(h -> h.getHotel() != null && h.getHotel().getActivo())
                     .filter(h -> {
@@ -398,37 +533,30 @@ public class HotelReservationTool {
                     })
                     .toList();
 
-            // 2. Obtener todas las reservaciones actuales del sistema para evaluar cruces
-            List<Reservacion> reservacionesActivas = reservacionRepository.findAll();
+            // Filtramos para ignorar las reservaciones que están "Cancelada"
+            List<Reservacion> reservacionesActivas = reservacionRepository.findAll().stream()
+                    .filter(res -> res.getEstatusEstancia() == null
+                            || !res.getEstatusEstancia().equalsIgnoreCase("Cancelada"))
+                    .toList();
 
             StringBuilder resultado = new StringBuilder(
                     "Habitaciones disponibles del " + nuevaLlegada + " al " + nuevaSalida + ":\n");
             int contador = 0;
 
-            // CACHÉ EN MEMORIA: Guarda el total ya calculado por cada id_tipo de habitación
             java.util.Map<Integer, Double> cacheTotalesPorTipo = new java.util.HashMap<>();
 
             for (Habitaciones hab : habitacionesList) {
-                // Si la habitación está en Mantenimiento, la descartamos de inmediato
                 if ("Mantenimiento".equalsIgnoreCase(hab.getEstado())) {
                     continue;
                 }
 
-                // 3. Verificar si la habitación tiene algún cruce de fechas con reservaciones
-                // existentes
                 boolean tieneCruce = false;
-
                 for (Reservacion res : reservacionesActivas) {
-                    // Comprobar si la reservación pertenece a esta misma habitación
                     if (res.getHabitacion() != null
                             && res.getHabitacion().getId_habitacion().equals(hab.getId_habitacion())) {
                         LocalDate resLlegada = res.getFechaLlegada();
                         LocalDate resSalida = res.getFechaSalida();
 
-                        // Condición matemática de cruce de fechas:
-                        // Hay cruce si la nueva llegada es anterior a la salida existente Y la nueva
-                        // salida es posterior a la llegada existente.
-                        // (nuevaLlegada < resSalida) AND (nuevaSalida > resLlegada)
                         if (nuevaLlegada.isBefore(resSalida) && nuevaSalida.isAfter(resLlegada)) {
                             tieneCruce = true;
                             break;
@@ -436,8 +564,6 @@ public class HotelReservationTool {
                     }
                 }
 
-                // 4. Si NO hay cruce, calculamos el total real del periodo (usando caché por
-                // categoría)
                 if (!tieneCruce) {
                     contador++;
                     double precioBase = hab.getTipoHabitacion() != null ? hab.getTipoHabitacion().getPrecioBase() : 0.0;
@@ -446,14 +572,13 @@ public class HotelReservationTool {
 
                     double totalDinamico = totalBase;
                     int nochesTemporada = 0;
+                    String detallesTemporadaTexto = "";
 
                     if (hab.getTipoHabitacion() != null) {
                         Integer idTipo = hab.getTipoHabitacion().getId_tipo();
-                        // Reutilizar caché total
                         totalDinamico = cacheTotalesPorTipo.computeIfAbsent(idTipo,
                                 k -> cotizadorService.calcularTotalEstancia(nuevaLlegada, nuevaSalida, k, precioBase));
 
-                        // Calcular cuántas noches son de temporada alta para el desglose
                         if (Math.abs(totalDinamico - totalBase) > 0.01) {
                             List<com.proyecto_ing_software.proyecto.models.TarifaTemporada> temporadas = tarifaTemporadaRepository
                                     .findTemporadasPorRangoYTipo(nuevaLlegada, nuevaSalida, idTipo);
@@ -469,27 +594,35 @@ public class HotelReservationTool {
                                 }
                                 diaActual = diaActual.plusDays(1);
                             }
-                        }
-                    }
 
-                    String etiquetaTemporada = "";
-                    if (nochesTemporada > 0) {
-                        int nochesBase = noches - nochesTemporada;
-                        etiquetaTemporada = String.format(
-                                " | ⚠️ TARIFA MIXTA (Obligatorio explicar: %d noches a tarifa base y %d noches a tarifa especial de temporada)",
-                                nochesBase, nochesTemporada);
+                            if (nochesTemporada > 0) {
+                                int nochesBase = noches - nochesTemporada;
+                                double subtotalNochesBase = nochesBase * precioBase;
+                                double subtotalNochesTemporada = totalDinamico - subtotalNochesBase;
+                                double precioNocheTemporada = subtotalNochesTemporada / nochesTemporada;
+                                double cargoExtraPorNoche = precioNocheTemporada - precioBase;
+                                double porcentajeExtra = (precioBase > 0) ? ((cargoExtraPorNoche / precioBase) * 100.0)
+                                        : 0.0;
+
+                                detallesTemporadaTexto = String.format(
+                                        " | ⚠️ TARIFA MIXTA/TEMPORADA APLICADA (Obligatorio desglosar al usuario: %d noche(s) a tarifa base de $%.2f MXN/noche = $%.2f MXN; y %d noche(s) con tarifa de temporada a $%.2f MXN/noche [+ $%.2f MXN / +%.1f%% extra por noche] = $%.2f MXN)",
+                                        nochesBase, precioBase, subtotalNochesBase,
+                                        nochesTemporada, precioNocheTemporada, cargoExtraPorNoche, porcentajeExtra,
+                                        subtotalNochesTemporada);
+                            }
+                        }
                     }
 
                     resultado.append(
                             String.format(
-                                    "- Hotel: %s | Habitación: %s | Tipo: %s | Tarifa base oficial: $%.2f mxn | Total final por %d noches: $%.2f mxn%s\n",
+                                    "- Hotel: %s | Habitación: %s | Tipo: %s | Tarifa base normal: $%.2f MXN/noche | Total final por %d noches: $%.2f MXN%s\n",
                                     hab.getHotel().getName(),
                                     hab.getNumero(),
                                     hab.getTipoHabitacion() != null ? hab.getTipoHabitacion().getNombre() : "General",
                                     precioBase,
                                     noches,
                                     totalDinamico,
-                                    etiquetaTemporada));
+                                    detallesTemporadaTexto));
                 }
             }
 

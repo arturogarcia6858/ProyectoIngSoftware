@@ -85,4 +85,13 @@ public class LoginController {
     public String errorLogin() {
         return "error";
     }
+
+    @GetMapping("/reset-password")
+    public String mostrarResetPassword(@RequestParam(required = false) String token, Model model) {
+        if (token == null || token.trim().isEmpty()) {
+            return "redirect:/login";
+        }
+        model.addAttribute("token", token);
+        return "reset-password"; // Retorna una nueva vista HTML
+    }
 }
