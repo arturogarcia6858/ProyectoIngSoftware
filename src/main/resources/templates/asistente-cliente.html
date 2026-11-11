@@ -10,6 +10,81 @@
 
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
+
+    <style>
+      /* Botones de Acción Contextuales IA (Alto contraste) */
+      .ai-actions-container {
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px dashed rgba(80, 98, 102, 0.35);
+      }
+      .ai-actions-label {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #506266;
+        margin-bottom: 8px;
+        font-weight: 700;
+      }
+      .ai-actions-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .ai-action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border-radius: 9px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+      }
+      .ai-action-btn-primary {
+        background: #506266;
+        color: #fdfdfd !important;
+        border-color: #506266;
+      }
+      .ai-action-btn-primary:hover {
+        background: #3d4c4f;
+        color: #fdfdfd !important;
+        transform: translateY(-1px);
+      }
+      .ai-action-btn-gold {
+        background: #263336;
+        color: #f5dd9d !important;
+        border-color: #d4b46a;
+      }
+      .ai-action-btn-gold:hover {
+        background: #182022;
+        color: #f5dd9d !important;
+        transform: translateY(-1px);
+      }
+      .ai-action-btn-outline {
+        background: #182022;
+        color: #f3efe6 !important;
+        border-color: #506266;
+      }
+      .ai-action-btn-outline:hover {
+        background: #263336;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+      }
+      .ai-action-btn-danger {
+        background: #8c2d2d;
+        color: #fdfdfd !important;
+        border-color: #a83838;
+      }
+      .ai-action-btn-danger:hover {
+        background: #6e2222;
+        color: #ffffff !important;
+        transform: translateY(-1px);
+      }
+    </style>
   </head>
   <body>
     <div class="full-page-container">
@@ -135,12 +210,188 @@
       var currentChatId = null;
       var promptInput = document.getElementById("promptInput");
 
+      function escapeHtml(text) {
+        const map = {
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#039;",
+        };
+        return String(text || "").replace(/[&<>"']/g, (m) => map[m]);
+      }
+
       function renderMarkdownSafe(text) {
         const content = text || "";
         if (typeof marked !== "undefined" && typeof DOMPurify !== "undefined") {
           return DOMPurify.sanitize(marked.parse(content));
         }
         return escapeHtml(content).replace(/\n/g, "<br>");
+      }
+
+      // ============================================================================
+      // 0. EXTRACTOR DE JSON Y BOTONES DE ACCIÓN CONTEXTUALES (MODO CLIENTE)
+      // ============================================================================
+      function extraerBloquesJsonIA(rawText) {
+        if (!rawText) return { textoLimpio: "", charts: [], actions: [] };
+
+        let texto = String(rawText).replace(
+          /```(?:json)?\s*([\s\S]*?)```/gi,
+          "$1",
+        );
+
+        const charts = [];
+        const actions = [];
+        const rangosAEliminar = [];
+
+        let i = 0;
+        while (i < texto.length) {
+          if (texto[i] === "{") {
+            let nivel = 0;
+            let enComillas = false;
+            let escapado = false;
+            let inicio = i;
+            let fin = -1;
+
+            for (let j = i; j < texto.length; j++) {
+              const ch = texto[j];
+              if (escapado) {
+                escapado = false;
+                continue;
+              }
+              if (ch === "\\") {
+                escapado = true;
+                continue;
+              }
+              if (ch === '"') {
+                enComillas = !enComillas;
+                continue;
+              }
+              if (!enComillas) {
+                if (ch === "{") nivel++;
+                else if (ch === "}") {
+                  nivel--;
+                  if (nivel === 0) {
+                    fin = j;
+                    break;
+                  }
+                }
+              }
+            }
+
+            if (fin !== -1) {
+              const candidato = texto.substring(inicio, fin + 1);
+              if (
+                candidato.includes('"is_chart"') ||
+                candidato.includes('"is_action"')
+              ) {
+                try {
+                  const jsonSaneado = candidato.replace(/,\s*([}\]])/g, "$1");
+                  const parsed = JSON.parse(jsonSaneado);
+
+                  if (parsed && parsed.is_chart === true) {
+                    charts.push(parsed);
+                    rangosAEliminar.push([inicio, fin + 1]);
+                    i = fin + 1;
+                    continue;
+                  } else if (parsed && parsed.is_action === true) {
+                    actions.push(parsed);
+                    rangosAEliminar.push([inicio, fin + 1]);
+                    i = fin + 1;
+                    continue;
+                  }
+                } catch (e) {
+                  console.warn("Error al parsear JSON detectado:", e);
+                }
+              }
+            }
+          }
+          i++;
+        }
+
+        let textoLimpio = texto;
+        for (let k = rangosAEliminar.length - 1; k >= 0; k--) {
+          const [ini, f] = rangosAEliminar[k];
+          textoLimpio =
+            textoLimpio.substring(0, ini) + textoLimpio.substring(f);
+        }
+
+        textoLimpio = textoLimpio.replace(/```(?:json)?\s*```/gi, "").trim();
+        return { textoLimpio, charts, actions };
+      }
+
+      function limpiarJsonEnStreaming(rawText) {
+        if (!rawText) return "";
+        let { textoLimpio } = extraerBloquesJsonIA(rawText);
+        textoLimpio = textoLimpio
+          .replace(/```(?:json)?[\s\S]*$/i, "")
+          .replace(/\{\s*"(?:is_chart|is_action)"[\s\S]*$/i, "")
+          .trim();
+        return textoLimpio;
+      }
+
+      function ejecutarPromptBotonIA(btnElement) {
+        const prompt = btnElement.getAttribute("data-prompt");
+        if (!prompt || isStreamingResponse) return;
+        const inputField = document.getElementById("promptInput");
+        if (inputField) {
+          inputField.value = prompt;
+          enviarMensajeStream();
+        }
+      }
+
+      function construirHtmlBotonesIA(actionData) {
+        if (
+          !actionData ||
+          !Array.isArray(actionData.buttons) ||
+          actionData.buttons.length === 0
+        ) {
+          return "";
+        }
+
+        const titulo = escapeHtml(actionData.title || "Acciones sugeridas");
+        let botonesHtml = "";
+
+        actionData.buttons.forEach((btn) => {
+          const label = escapeHtml(btn.label || "Acción");
+          const styleKey = ["primary", "gold", "outline", "danger"].includes(
+            btn.style,
+          )
+            ? btn.style
+            : "outline";
+          const claseEstilo = `ai-action-btn ai-action-btn-${styleKey}`;
+
+          if (btn.type === "navigate" && btn.url) {
+            const urlSegura = escapeHtml(btn.url);
+            const iconoFlecha = `<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`;
+            botonesHtml += `<a href="${urlSegura}" class="${claseEstilo}">${iconoFlecha}<span>${label}</span></a>`;
+          } else if (btn.type === "prompt" && btn.prompt) {
+            const promptSeguro = escapeHtml(btn.prompt);
+            const iconoChat = `<svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>`;
+            botonesHtml += `<button type="button" class="${claseEstilo}" data-prompt="${promptSeguro}" onclick="ejecutarPromptBotonIA(this)">${iconoChat}<span>${label}</span></button>`;
+          }
+        });
+
+        if (!botonesHtml) return "";
+
+        return `
+          <div class="ai-actions-container">
+            <div class="ai-actions-label">${titulo}</div>
+            <div class="ai-actions-wrap">${botonesHtml}</div>
+          </div>
+        `;
+      }
+
+      function renderizarMensajeEnriquecidoIA(rawContent, contenedorDestino) {
+        if (!contenedorDestino) return;
+        const { textoLimpio, actions } = extraerBloquesJsonIA(rawContent);
+        let htmlFinal = renderMarkdownSafe(textoLimpio);
+
+        actions.forEach((actCfg) => {
+          htmlFinal += construirHtmlBotonesIA(actCfg);
+        });
+
+        contenedorDestino.innerHTML = htmlFinal;
       }
 
       if (promptInput) {
@@ -174,17 +425,6 @@
         return `${String(ahora.getDate()).padStart(2, "0")}/${String(ahora.getMonth() + 1).padStart(2, "0")}/${ahora.getFullYear()} ${String(ahora.getHours()).padStart(2, "0")}:${String(ahora.getMinutes()).padStart(2, "0")}`;
       }
 
-      function escapeHtml(text) {
-        const map = {
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#039;",
-        };
-        return String(text || "").replace(/[&<>"']/g, (m) => map[m]);
-      }
-
       function crearNuevoChat() {
         currentChatId = generarUUID();
         document.getElementById("chatContainer").innerHTML = `
@@ -208,6 +448,7 @@
         ponerAlInicio = false,
       ) {
         const chatList = document.getElementById("chatList");
+        if (!chatList) return;
         const existente = document.getElementById(`chat-btn-${chatId}`);
         if (existente) {
           document
@@ -231,7 +472,7 @@
               <span class="chat-title-text">${escapeHtml(titulo)}</span>
             </div>
             <button class="delete-icon-btn" title="Eliminar chat" onclick="event.stopPropagation(); eliminarChat('${chatId}')">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="3 6 5 6 21 6"></polyline>
                 <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                 <line x1="10" y1="11" x2="10" y2="17"></line>
@@ -288,6 +529,7 @@
 
           const conversaciones = await response.json();
           const chatList = document.getElementById("chatList");
+          if (!chatList) return;
           chatList.innerHTML = "";
 
           if (!conversaciones || conversaciones.length === 0) {
@@ -350,8 +592,12 @@
               const assistantDiv = document.createElement("div");
               assistantDiv.className =
                 "message-bubble assistant-message shadow-sm markdown-content";
-              assistantDiv.innerHTML = `<strong>Asistente:</strong><br><div class="texto-respuesta">${renderMarkdownSafe(msgContent)}</div>`;
+              assistantDiv.innerHTML = `<strong>Asistente:</strong><br><div class="texto-respuesta"></div>`;
               chatContainer.appendChild(assistantDiv);
+              renderizarMensajeEnriquecidoIA(
+                msgContent,
+                assistantDiv.querySelector(".texto-respuesta"),
+              );
             }
           });
 
@@ -369,13 +615,13 @@
       var isStreamingResponse = false;
 
       var ICONO_ENVIAR_SVG = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
+        <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
           <path fill-rule="evenodd" d="M8 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L7.5 2.707V14.5a.5.5 0 0 0 .5.5z" />
         </svg>
       `;
 
       var ICONO_CANCELAR_SVG = `
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+        <svg xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
           <rect x="3" y="3" width="10" height="10" rx="2" />
         </svg>
       `;
@@ -388,13 +634,11 @@
       }
 
       async function enviarMensajeStream() {
-        // Si ya está respondiendo el asistente y el usuario presiona el botón, cancelamos la petición
         if (isStreamingResponse) {
           cancelarPeticionAsistente();
           return;
         }
 
-        // Si el micrófono seguía encendido al dar Enviar, lo detenemos y limpiamos su memoria
         if (grabandoAudio && reconocimientoVoz) {
           detenerDictadoVoz();
         }
@@ -417,7 +661,6 @@
               ? promptText.substring(0, 28) + "..."
               : promptText;
 
-          // Escanea todos los elementos buscando el texto "Chat (e7355429...)" exacto y lo reemplaza en vivo
           document
             .querySelectorAll(".app-body aside *, .sidebar *")
             .forEach((el) => {
@@ -436,12 +679,10 @@
           chatContainer.innerHTML = "";
         }
 
-        // Limpiar el input y la memoria del dictado
         inputField.value = "";
         inputField.style.height = "auto";
         textoConfirmadoVoz = "";
 
-        // Transformar el botón de Enviar en botón de Cancelar Petición
         isStreamingResponse = true;
         currentStreamController = new AbortController();
         sendBtn.classList.add("is-streaming");
@@ -464,20 +705,15 @@
     <!-- Líneas exteriores de velocidad (estáticas con vibración) -->
     <path class="wheel-speed-lines" d="M 14 42 A 50 50 0 0 1 48 9" fill="none" stroke="#263336" stroke-width="2.8" stroke-linecap="round" />
     <path class="wheel-speed-lines" d="M 105 74 A 50 50 0 0 1 74 106" fill="none" stroke="#263336" stroke-width="2.8" stroke-linecap="round" />
-    
-        <path class="wheel-speed-lines" d="M 18 85 A 50 50 0 0 0 102 85" fill="none" stroke="#506266" stroke-width="2.2" stroke-linecap="round"/>
-      
+    <path class="wheel-speed-lines" d="M 18 85 A 50 50 0 0 0 102 85" fill="none" stroke="#506266" stroke-width="2.2" stroke-linecap="round"/>
 
     <!-- RUEDA GIRATORIA (Rayos, aro metálico y marcas de giro) -->
     <g class="wheel-spinning-group">
-      <!-- Aro exterior principal -->
       <circle cx="60" cy="58" r="44" fill="none" stroke="#263336" stroke-width="8.5" />
       <circle cx="60" cy="58" r="44" fill="none" stroke="#506266" stroke-width="4.5" />
-      <!-- Aro interior de soporte -->
       <circle cx="60" cy="58" r="38.5" fill="none" stroke="#263336" stroke-width="2.5" />
       <circle cx="60" cy="58" r="40.5" fill="none" stroke="#F5DD9D" stroke-width="1.8" stroke-dasharray="14 10" />
 
-      <!-- 12 Rayos de la rueda estilo ilustración -->
       <g stroke="#263336" stroke-width="2.6" stroke-linecap="round">
         <line x1="60" y1="19.5" x2="60" y2="96.5" />
         <line x1="21.5" y1="58" x2="98.5" y2="58" />
@@ -487,78 +723,62 @@
         <line x1="26.6" y1="38.7" x2="93.4" y2="77.3" opacity="0.7" />
       </g>
 
-      <!-- Eje central de la rueda -->
       <circle cx="60" cy="58" r="6.5" fill="#BCC499" stroke="#263336" stroke-width="3.2" />
       <circle cx="60" cy="58" r="2.2" fill="#263336" />
     </g>
 
     <!-- ARDILLA CORRIENDO DENTRO DE LA RUEDA -->
     <g class="squirrel-main-group">
-      <!-- Pata trasera oculta (en segundo plano para dar profundidad al correr) -->
       <g class="sq-leg-back-2">
         <path d="M 67 69 C 65 76, 60 82, 54 83 C 51 83, 51 86, 56 86 C 64 86, 71 79, 73 71 Z"
               fill="#9A4E12" stroke="#263336" stroke-width="2.8" stroke-linejoin="round" />
       </g>
 
-      <!-- Pata delantera en segundo plano -->
       <g class="sq-leg-front-2">
         <path d="M 47 64 C 41 69, 34 71, 29 69 C 27 68, 26 71, 30 73 C 37 76, 45 73, 50 67 Z"
               fill="#9A4E12" stroke="#263336" stroke-width="2.8" stroke-linejoin="round" />
       </g>
 
-      <!-- COLA ESPONJOSA EN FORMA DE 'S' (Inspirada en tu referencia) -->
       <g class="squirrel-tail-group">
         <path d="M 73 67 C 87 69, 95 56, 91 41 C 87 28, 72 22, 62 24 C 58 25, 58 31, 61 35 C 56 38, 57 46, 63 51 C 67 55, 70 61, 71 67 Z"
               fill="#C86D22" stroke="#263336" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
-        <!-- Detalle de pelaje interno de la cola -->
         <path d="M 79 60 C 85 52, 84 40, 74 33" fill="none" stroke="#F5DD9D" stroke-width="2.6" stroke-linecap="round" opacity="0.85" />
       </g>
 
-      <!-- Torso dinámico arqueado y vientre claro -->
       <path d="M 41 61 C 49 54, 64 55, 75 64 C 79 68, 78 75, 71 76 C 61 78, 50 75, 42 68 Z"
             fill="#C86D22" stroke="#263336" stroke-width="3.4" stroke-linejoin="round" />
-      <!-- Vientre suave tono Arena/Hueso -->
       <path d="M 46 67 C 53 73, 63 74, 70 72 C 65 67, 54 65, 46 67 Z"
             fill="#F5DD9D" />
 
-      <!-- Pata trasera principal (primer plano) -->
       <g class="sq-leg-back-1">
         <path d="M 68 66 C 75 70, 78 78, 75 85 C 73 88, 66 89, 64 86 C 64 84, 69 84, 71 81 C 72 77, 68 73, 64 71"
               fill="#C86D22" stroke="#263336" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
       </g>
 
-      <!-- Pata delantera principal estirada hacia el aro -->
       <g class="sq-leg-front-1">
         <path d="M 45 63 C 38 64, 31 61, 26 57 C 23 55, 21 59, 25 62 C 31 67, 39 69, 47 67"
               fill="#C86D22" stroke="#263336" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
       </g>
 
-      <!-- Cabeza, orejas puntiagudas y ojito expresivo -->
       <g>
-        <!-- Oreja trasera -->
         <path d="M 44 49 C 45 41, 51 39, 52 45 Z" fill="#9A4E12" stroke="#263336" stroke-width="2.8" stroke-linejoin="round" />
-        <!-- Cabeza y hocico -->
         <path d="M 46 64 C 36 64, 29 59, 29 54 C 29 49, 36 45, 45 46 C 51 47, 54 53, 50 61 Z"
               fill="#C86D22" stroke="#263336" stroke-width="3.4" stroke-linejoin="round" />
-        <!-- Oreja principal con mechón -->
         <path d="M 46 50 C 48 40, 56 39, 55 48 C 54 51, 49 52, 46 50 Z"
               fill="#C86D22" stroke="#263336" stroke-width="3" stroke-linejoin="round" />
-        <!-- Nariz y ojo -->
         <circle cx="29.5" cy="54.5" r="2.3" fill="#263336" />
         <circle cx="38.5" cy="52" r="2.4" fill="#263336" />
         <circle cx="37.8" cy="51.3" r="0.8" fill="#FFFFFF" />
       </g>
     </g>
-    
-        <!-- Estrellas IA estilo Luchito -->
-        <path class="sq-ai-star-1" d="M104 18 L106.5 23.5 L112 26 L106.5 28.5 L104 34 L101.5 28.5 L96 26 L101.5 23.5 Z" fill="#F5DD9D" stroke="#263336" stroke-width="2.5" stroke-linejoin="round"/>
-        <path class="sq-ai-star-2" d="M16 24 L17.8 28 L22 29.8 L17.8 31.5 L16 35.5 L14.2 31.5 L10 29.8 L14.2 28 Z" fill="#92A68A" stroke="#263336" stroke-width="2.2" stroke-linejoin="round"/>
-      
+
+    <!-- Estrellas IA estilo Luchito -->
+    <path class="sq-ai-star-1" d="M104 18 L106.5 23.5 L112 26 L106.5 28.5 L104 34 L101.5 28.5 L96 26 L101.5 23.5 Z" fill="#F5DD9D" stroke="#263336" stroke-width="2.5" stroke-linejoin="round"/>
+    <path class="sq-ai-star-2" d="M16 24 L17.8 28 L22 29.8 L17.8 31.5 L16 35.5 L14.2 31.5 L10 29.8 L14.2 28 Z" fill="#92A68A" stroke="#263336" stroke-width="2.2" stroke-linejoin="round"/>
   </svg>
-        <div style="font-size: 0.88rem; font-weight: 600; color: #506266; letter-spacing: 0.01em;">
-          Procesando<span class="loader-dot-1">.</span><span class="loader-dot-2">.</span><span class="loader-dot-3">.</span>
-        </div>
-      
+  <div style="font-size: 0.88rem; font-weight: 600; color: #506266; letter-spacing: 0.01em;">
+    Procesando<span class="loader-dot-1">.</span><span class="loader-dot-2">.</span><span class="loader-dot-3">.</span>
+  </div>
 </div>`;
         chatContainer.appendChild(assistantDiv);
         chatContainer.scrollTop = chatContainer.scrollHeight;
@@ -591,10 +811,17 @@
             const { value, done } = await reader.read();
             if (done) break;
             accumulatedMarkdown += decoder.decode(value, { stream: true });
-            divTextoRespuesta.innerHTML =
-              renderMarkdownSafe(accumulatedMarkdown);
+            divTextoRespuesta.innerHTML = renderMarkdownSafe(
+              limpiarJsonEnStreaming(accumulatedMarkdown),
+            );
             chatContainer.scrollTop = chatContainer.scrollHeight;
           }
+
+          renderizarMensajeEnriquecidoIA(
+            accumulatedMarkdown,
+            divTextoRespuesta,
+          );
+          chatContainer.scrollTop = chatContainer.scrollHeight;
         } catch (error) {
           if (error.name === "AbortError") {
             if (accumulatedMarkdown) {
@@ -602,7 +829,9 @@
                 assistantDiv.querySelector(".texto-respuesta");
               if (divTextoRespuesta) {
                 divTextoRespuesta.innerHTML =
-                  renderMarkdownSafe(accumulatedMarkdown) +
+                  renderMarkdownSafe(
+                    limpiarJsonEnStreaming(accumulatedMarkdown),
+                  ) +
                   `<p class="small text-muted mt-2 mb-0"><em>[Respuesta detenida por el usuario]</em></p>`;
               }
             } else {
@@ -613,7 +842,6 @@
             assistantDiv.innerHTML = `<strong>Asistente:</strong><br><span class="text-danger">Ocurrió un error al procesar tu solicitud.</span>`;
           }
         } finally {
-          // Restaurar el botón a su estado original de Enviar
           isStreamingResponse = false;
           currentStreamController = null;
           sendBtn.classList.remove("is-streaming");
@@ -624,15 +852,13 @@
       }
 
       // ============================================================================
-      // 2. DICTADO POR VOZ SIN EFECTO "MEMORIA" AL BORRAR O EDITAR CON EL TECLADO
+      // 2. DICTADO POR VOZ
       // ============================================================================
       var reconocimientoVoz = null;
       var grabandoAudio = false;
       var textoConfirmadoVoz = "";
       var actualizandoDesdeVoz = false;
 
-      // Si el usuario borra o escribe con el teclado mientras el micrófono está activo,
-      // actualizamos la base para que NUNCA vuelva a poner lo que ya había borrado.
       if (promptInput) {
         promptInput.addEventListener("input", function () {
           if (!actualizandoDesdeVoz) {
@@ -672,7 +898,6 @@
           return;
         }
 
-        // Si ya está grabando, lo detenemos limpiamente
         if (grabandoAudio) {
           detenerDictadoVoz();
           return;
@@ -684,7 +909,6 @@
           reconocimientoVoz.continuous = true;
           reconocimientoVoz.interimResults = true;
 
-          // Tomamos únicamente lo que esté escrito en este preciso momento en la caja
           textoConfirmadoVoz = promptInput.value.trim();
 
           reconocimientoVoz.onstart = () => {
@@ -697,8 +921,6 @@
             let nuevoFinal = "";
             let nuevoInterino = "";
 
-            // IMPORTANTE: Empezamos desde event.resultIndex (solo el fragmento nuevo actual)
-            // para no repetir frases anteriores que el usuario ya haya borrado
             for (let i = event.resultIndex; i < event.results.length; i++) {
               const fragmento = event.results[i][0].transcript;
               if (event.results[i].isFinal) {

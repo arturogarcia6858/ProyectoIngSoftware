@@ -41,7 +41,8 @@ public class SecurityConfig {
 
                         // Rutas públicas
                         .requestMatchers("/", "/inicio", "/api/auth/register", "/api/auth/verificar", "/api/auth/login",
-                                "/login", "/registro/cliente", "/css/**", "/js/**", "/images/**", "/api/hotel/**")
+                                "/login", "/registro/cliente", "/css/**", "/js/**", "/images/**", "/api/hotel/**",
+                                "/api/auth/recuperar", "/reset-password", "/api/auth/actualizar-password")
                         .permitAll()
 
                         .anyRequest().authenticated())

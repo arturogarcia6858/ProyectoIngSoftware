@@ -36,6 +36,7 @@ import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
 import com.proyecto_ing_software.proyecto.repository.RolRepository;
 import com.proyecto_ing_software.proyecto.repository.TiposHabitacionRepository;
 import com.proyecto_ing_software.proyecto.repository.UsuarioRepository;
+import com.proyecto_ing_software.proyecto.services.CotizadorService;
 import com.proyecto_ing_software.proyecto.services.EmailService;
 
 @Controller
@@ -70,6 +71,9 @@ public class ControllerRecep {
 
     @Autowired
     private EmailService emailService;
+
+    @Autowired
+    private CotizadorService cotizadorService;
 
     private void cargarUsuarioEnModelo(Authentication auth, Model model) {
         if (auth != null && auth.isAuthenticated()) {
@@ -490,11 +494,9 @@ public class ControllerRecep {
         reservacion.setAdultos(form.getAdultos() != null ? form.getAdultos() : 1);
         reservacion.setNinos(form.getNinos() != null ? form.getNinos() : 0);
         reservacion.setNotasPeticiones(form.getNotasPeticiones());
-        reservacion.setTarifaNoche(form.getTarifaNoche());
-        reservacion.setTotal(form.getTotal());
-        reservacion.setPendiente(form.getPendiente());
         reservacion.setEstatusPago(form.getEstatusPago() != null ? form.getEstatusPago() : "Pendiente");
 
+        // 1. PRIMERO BUSCAMOS EL HOTEL Y LA HABITACIÓN EN LA BD
         if (form.getIdHotel() != null) {
             Hoteles hotel = hotelesRepo.findById(form.getIdHotel()).orElse(null);
             reservacion.setHotel(hotel);
@@ -506,6 +508,27 @@ public class ControllerRecep {
             reservacion.setHabitacion(habitacionNueva);
         }
 
+        // 2. AHORA SÍ, USAMOS 'habitacionNueva' PARA LA LÓGICA DINÁMICA DE COTIZACIÓN
+        if (habitacionNueva != null && habitacionNueva.getTipoHabitacion() != null) {
+            double precioBaseOficial = habitacionNueva.getTipoHabitacion().getPrecioBase();
+            double totalDinamico = cotizadorService.calcularTotalEstancia(
+                    reservacion.getFechaLlegada(),
+                    reservacion.getFechaSalida(),
+                    habitacionNueva.getTipoHabitacion().getId_tipo(),
+                    precioBaseOficial);
+            reservacion.setTarifaNoche(precioBaseOficial);
+            reservacion.setTotal(totalDinamico);
+
+            // Si el estatus es "Pagado en Mostrador", el saldo pendiente es 0, de lo
+            // contrario es el total dinámico.
+            if ("Pagado".equalsIgnoreCase(reservacion.getEstatusPago())) {
+                reservacion.setPendiente(0.0);
+            } else {
+                reservacion.setPendiente(totalDinamico);
+            }
+        }
+
+        // 3. FINALMENTE EVALUAMOS EL CHECK-IN INMEDIATO Y GUARDAMOS
         if (hacerCheckInInmediato) {
             reservacion.setEstatusEstancia("Hospedado");
             if (habitacionNueva != null) {
@@ -517,6 +540,7 @@ public class ControllerRecep {
         }
 
         reservacionRepo.save(reservacion);
+
         if (reservacion.getCorreoHuesped() != null && !reservacion.getCorreoHuesped().isBlank()) {
             try {
                 emailService.enviarCorreoConfirmacion(reservacion.getCorreoHuesped(), reservacion);

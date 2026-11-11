@@ -138,48 +138,6 @@
                         </div>
                       </div>
 
-                      <!-- Botones rápidos de simulación porcentual -->
-                      <label class="form-label small mb-1"
-                        >Simular Ajuste Estratégico:</label
-                      >
-                      <div class="d-flex flex-wrap gap-1 mb-3">
-                        <button
-                          type="button"
-                          class="btn btn-sm btn-outline-secondary py-1 px-2"
-                          th:onclick="'simularCambioTarifa(' + ${cat.idTipo} + ', ' + ${cat.precioBaseActual} + ', ' + ${cat.nochesVendidasAnioActual} + ', -0.15)'"
-                        >
-                          -15% Promo
-                        </button>
-                        <button
-                          type="button"
-                          class="btn btn-sm btn-outline-secondary py-1 px-2"
-                          th:onclick="'simularCambioTarifa(' + ${cat.idTipo} + ', ' + ${cat.precioBaseActual} + ', ' + ${cat.nochesVendidasAnioActual} + ', -0.10)'"
-                        >
-                          -10%
-                        </button>
-                        <button
-                          type="button"
-                          class="btn btn-sm btn-outline-secondary py-1 px-2"
-                          th:onclick="'simularCambioTarifa(' + ${cat.idTipo} + ', ' + ${cat.precioBaseActual} + ', ' + ${cat.nochesVendidasAnioActual} + ', 0)'"
-                        >
-                          Actual
-                        </button>
-                        <button
-                          type="button"
-                          class="btn btn-sm btn-outline-secondary py-1 px-2"
-                          th:onclick="'simularCambioTarifa(' + ${cat.idTipo} + ', ' + ${cat.precioBaseActual} + ', ' + ${cat.nochesVendidasAnioActual} + ', 0.10)'"
-                        >
-                          +10% Alta
-                        </button>
-                        <button
-                          type="button"
-                          class="btn btn-sm btn-outline-secondary py-1 px-2"
-                          th:onclick="'simularCambioTarifa(' + ${cat.idTipo} + ', ' + ${cat.precioBaseActual} + ', ' + ${cat.nochesVendidasAnioActual} + ', 0.15)'"
-                        >
-                          +15%
-                        </button>
-                      </div>
-
                       <div class="mb-2">
                         <label class="form-label"
                           >Nueva Tarifa Oficial ($ MXN / Noche)</label
@@ -214,6 +172,203 @@
                 </div>
               </div>
             </div>
+            <!-- ==================================================================== -->
+            <!-- SECCIÓN NUEVA: CALENDARIO DE TEMPORADAS (DYNAMIC PRICING)            -->
+            <!-- ==================================================================== -->
+            <div
+              class="mb-5 border-top pt-4"
+              style="border-color: rgba(188, 196, 153, 0.3) !important"
+            >
+              <div
+                class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2"
+              >
+                <div>
+                  <h5 class="fw-bold mb-0" style="color: #506266">
+                    Calendario de Temporadas (Dynamic Pricing)
+                  </h5>
+                  <small class="text-muted">
+                    Programa tarifas especiales para fechas futuras. Estas
+                    reglas sobreescribirán la tarifa base en el motor de
+                    cotización automáticamente.
+                  </small>
+                </div>
+              </div>
+
+              <div class="row g-4">
+                <!-- Columna Izquierda: Formulario de Registro -->
+                <div class="col-12 col-lg-4">
+                  <form
+                    th:action="@{/gerencia/estrategia/temporada/guardar}"
+                    method="post"
+                    class="panel-card h-100 d-flex flex-column"
+                  >
+                    <h6 class="fw-bold mb-3" style="color: #263336">
+                      Registrar Nueva Temporada
+                    </h6>
+
+                    <div class="mb-3">
+                      <label class="form-label small text-muted mb-1"
+                        >Nombre de la Temporada</label
+                      >
+                      <input
+                        type="text"
+                        name="nombreTemporada"
+                        class="form-control form-control-sm"
+                        placeholder="Ej. Vacaciones de Invierno 2026"
+                        required
+                      />
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label small text-muted mb-1"
+                        >Categoría de Habitación</label
+                      >
+                      <select
+                        name="idTipo"
+                        class="form-select form-select-sm"
+                        required
+                      >
+                        <option value="">Seleccione la categoría...</option>
+                        <option
+                          th:each="tipo : ${listaTipos}"
+                          th:value="${tipo.id_tipo}"
+                          th:text="${tipo.nombre}"
+                        ></option>
+                      </select>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                      <div class="col-6">
+                        <label class="form-label small text-muted mb-1"
+                          >Fecha Inicio</label
+                        >
+                        <input
+                          type="date"
+                          name="fechaInicio"
+                          class="form-control form-control-sm"
+                          required
+                        />
+                      </div>
+                      <div class="col-6">
+                        <label class="form-label small text-muted mb-1"
+                          >Fecha Fin</label
+                        >
+                        <input
+                          type="date"
+                          name="fechaFin"
+                          class="form-control form-control-sm"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div class="mb-4">
+                      <label class="form-label small text-muted mb-1"
+                        >Precio por Noche Oficial ($ MXN)</label
+                      >
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="100"
+                        name="precioNoche"
+                        class="form-control form-control-sm fw-bold"
+                        placeholder="Ej. 3500.00"
+                        required
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      class="btn btn-sm btn-primary w-100 mt-auto py-2"
+                    >
+                      Programar Tarifa
+                    </button>
+                  </form>
+                </div>
+
+                <!-- Columna Derecha: Tabla de Gestión -->
+                <div class="col-12 col-lg-8">
+                  <div class="panel-card h-100">
+                    <h6 class="fw-bold mb-3" style="color: #263336">
+                      Temporadas Programadas Activas
+                    </h6>
+                    <div class="table-responsive">
+                      <table class="table table-hover align-middle small">
+                        <thead>
+                          <tr>
+                            <th>Temporada</th>
+                            <th>Categoría</th>
+                            <th>Periodo Activo</th>
+                            <th>Precio / Noche</th>
+                            <th class="text-center">Acción</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr th:each="temp : ${listaTemporadas}">
+                            <td
+                              class="fw-bold text-info"
+                              th:text="${temp.nombreTemporada}"
+                            >
+                              Nombre
+                            </td>
+                            <td
+                              th:text="${temp.tipoHabitacion != null ? temp.tipoHabitacion.nombre : 'Sin categoría'}"
+                            >
+                              Categoría
+                            </td>
+                            <td>
+                              <span th:text="${temp.fechaInicio}"
+                                >2026-12-15</span
+                              >
+                              <span class="text-muted"> al </span>
+                              <span th:text="${temp.fechaFin}">2027-01-05</span>
+                            </td>
+                            <td
+                              class="fw-bold"
+                              style="color: #506266"
+                              th:text="${'$' + #numbers.formatDecimal(temp.precioNoche, 1, 'COMMA', 2, 'POINT')}"
+                            >
+                              $0.00
+                            </td>
+                            <td class="text-center">
+                              <form
+                                th:action="@{/gerencia/estrategia/temporada/eliminar}"
+                                method="post"
+                                class="d-inline"
+                              >
+                                <input
+                                  type="hidden"
+                                  name="idTarifa"
+                                  th:value="${temp.idTarifa}"
+                                />
+                                <button
+                                  type="submit"
+                                  class="btn btn-sm btn-outline-danger py-1 px-2"
+                                  onclick="
+                                    return confirm(
+                                      '¿Estás seguro de eliminar esta regla de tarifa? Las nuevas cotizaciones volverán a usar el precio base.',
+                                    );
+                                  "
+                                >
+                                  Eliminar
+                                </button>
+                              </form>
+                            </td>
+                          </tr>
+                          <tr th:if="${#lists.isEmpty(listaTemporadas)}">
+                            <td colspan="5" class="text-center py-5 text-muted">
+                              No hay tarifas estacionales programadas. Todas las
+                              fechas utilizarán la tarifa base.
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- ==================================================================== -->
 
             <!-- SECCIÓN 2: RANKING DE CLIENTES FRECUENTES (TOP 15 REAL DE LA BD) -->
             <div>
@@ -230,7 +385,6 @@
                   >
                 </div>
               </div>
-
               <div class="table-responsive">
                 <table class="table table-hover align-middle">
                   <thead>
@@ -285,7 +439,26 @@
                       >
                         $0.00
                       </td>
-                      <td th:text="${cli.ultimaVisita}">2026-10-15</td>
+                      <td>
+                        <span th:text="${cli.ultimaVisita}">2026-10-15</span>
+                        <div class="mt-1">
+                          <span
+                            class="badge bg-success-subtle border"
+                            th:if="${cli.diasInactivo < 90}"
+                            >Activo</span
+                          >
+                          <span
+                            class="badge bg-warning-subtle border"
+                            th:if="${cli.diasInactivo >= 90 and cli.diasInactivo <= 180}"
+                            >Riesgo Abandono</span
+                          >
+                          <span
+                            class="badge bg-danger-subtle border"
+                            th:if="${cli.diasInactivo > 180}"
+                            >Inactivo (+6m)</span
+                          >
+                        </div>
+                      </td>
                       <td class="text-center">
                         <button
                           type="button"
@@ -495,10 +668,34 @@ Como agradecimiento por tu preferencia en nuestra cadena hotelera, queremos obse
               document.getElementById("vipCorreo").value = "";
               bootstrap.Modal.getOrCreateInstance(modalEl).show();
             };
+            // Auto-Ejecución de Acciones basadas en la URL del Dashboard
+            document.addEventListener("DOMContentLoaded", function () {
+              const urlParams = new URLSearchParams(window.location.search);
+              const accion = urlParams.get("accion");
+
+              if (accion === "promoVip") {
+                const descuento = urlParams.get("descuento");
+                window.abrirModalOfertaLibre();
+                if (descuento) {
+                  document.getElementById("vipDescuento").value = descuento;
+                  document.getElementById("vipCupon").value =
+                    "FLASH" + descuento;
+                  document.getElementById("vipMensaje").value =
+                    "Detectamos que tienes tiempo sin visitarnos. Disfruta este descuento exclusivo en tu próxima reserva en este mes valle.";
+                }
+                if (accion === "nuevaTemporada") {
+                  // Hace scroll automático hacia el calendario de temporadas
+                  document
+                    .querySelector("form[action*='/temporada/guardar']")
+                    .scrollIntoView({ behavior: "smooth", block: "center" });
+                }
+              }
+            });
           </script>
         </main>
       </div>
     </div>
+
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
   </body>
 </html>

@@ -35,6 +35,7 @@ import com.proyecto_ing_software.proyecto.repository.PagosRepo;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
 import com.proyecto_ing_software.proyecto.repository.TiposHabitacionRepository;
 import com.proyecto_ing_software.proyecto.repository.UsuarioRepository;
+import com.proyecto_ing_software.proyecto.services.CotizadorService;
 import com.proyecto_ing_software.proyecto.services.EmailService;
 
 @Controller
@@ -64,6 +65,9 @@ public class ClienteController {
 
     @Autowired
     private EmailService emailService;
+
+    @Autowired
+    private CotizadorService cotizadorService;
 
     @GetMapping("/index")
     public String indexCliente(Model model, Authentication authentication) {
@@ -214,8 +218,7 @@ public class ClienteController {
         reservacion.setNotasPeticiones(form.getNotasPeticiones());
 
         reservacion.setTarifaNoche(form.getTarifaNoche());
-        reservacion.setTotal(form.getTotal());
-        reservacion.setPendiente(form.getPendiente());
+
         reservacion.setEstatusPago(form.getEstatusPago() != null ? form.getEstatusPago() : "Pendiente");
 
         if (form.getIdHotel() != null) {
@@ -229,6 +232,15 @@ public class ClienteController {
             reservacion.setHabitacion(habitacionNueva);
         }
 
+        if (reservacion.getHabitacion() != null && reservacion.getHabitacion().getTipoHabitacion() != null) {
+            double totalDinamico = cotizadorService.calcularTotalEstancia(
+                    reservacion.getFechaLlegada(),
+                    reservacion.getFechaSalida(),
+                    reservacion.getHabitacion().getTipoHabitacion().getId_tipo(),
+                    reservacion.getHabitacion().getTipoHabitacion().getPrecioBase());
+            reservacion.setTotal(totalDinamico);
+            reservacion.setPendiente(totalDinamico);
+        }
         reservacionRepository.save(reservacion);
         emailService.enviarCorreoConfirmacion(reservacion.getCorreoHuesped(), reservacion);
 
@@ -276,7 +288,7 @@ public class ClienteController {
             reservacionRepository.delete(reservacion);
             redirectAttributes.addFlashAttribute("exito", "Reservación " + folio + " cancelada correctamente.");
         }
-        return "redirect:/cliente/index";
+        return "redirect:/cliente/reservaciones";
     }
 
     @GetMapping("/asistente/chat")

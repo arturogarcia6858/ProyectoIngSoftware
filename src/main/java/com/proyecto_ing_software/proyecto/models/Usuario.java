@@ -44,6 +44,9 @@ public class Usuario {
     @Column(name = "token_verificacion", length = 255)
     private String tokenVerificacion; // Token para confirmar la cuenta por email
 
+    @Column(name = "token_recuperacion", length = 255)
+    private String tokenRecuperacion;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "id_rol", nullable = false)
     private Rol rol;

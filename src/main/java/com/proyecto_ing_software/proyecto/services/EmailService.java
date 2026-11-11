@@ -207,4 +207,36 @@ public class EmailService {
             throw new RuntimeException("Error al enviar el correo de verificación", e);
         }
     }
+
+    public void enviarCorreoRecuperacion(String paraEmail, String token) {
+        String urlRecuperacion = "http://localhost:8081/reset-password?token=" + token;
+
+        System.out.println("Hola, cambiar contraseña \n");
+
+        try {
+            MimeMessage mensaje = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mensaje, true, "UTF-8");
+
+            helper.setTo(paraEmail);
+            helper.setSubject("Recuperación de Contraseña - POSADAS DEL SOL");
+
+            String contenidoHtml = "<div style='font-family: Arial, sans-serif; color: #263336; text-align: center; padding: 20px;'>"
+                    + "<h2 style='color: #506266;'>Recuperación de Contraseña</h2>"
+                    + "<p>Hemos recibido una solicitud para restablecer tu contraseña. Haz clic en el botón de abajo para crear una nueva:</p>"
+                    + "<br>"
+                    + "<a href='" + urlRecuperacion + "' style='"
+                    + "display: inline-block; padding: 12px 24px; background-color: #7B8F8A; color: #FDFDFD; "
+                    + "text-decoration: none; border-radius: 10px; font-weight: bold; font-size: 16px;"
+                    + "'>Restablecer Contraseña</a>"
+                    + "<br><br>"
+                    + "<p style='font-size: 12px; color: #7B8F8A;'>Si no solicitaste este cambio, puedes ignorar este correo.</p>"
+                    + "</div>";
+
+            helper.setText(contenidoHtml, true);
+            mailSender.send(mensaje);
+
+        } catch (MessagingException e) {
+            throw new RuntimeException("Error al enviar el correo de recuperación", e);
+        }
+    }
 }

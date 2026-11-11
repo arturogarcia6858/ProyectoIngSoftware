@@ -71,40 +71,14 @@
 
             <!-- 4 KPIs EJECUTIVOS HOTELEROS CON VECTORES SVG -->
             <div class="kpi-grid">
-              <!-- KPI 1: Ingresos Totales y Noches -->
-              <div class="kpi-card">
-                <div>
-                  <div class="kpi-label">Ingresos Efectivos del Periodo</div>
-                  <div
-                    class="kpi-value"
-                    th:text="${'$' + #numbers.formatDecimal(kpiIngresos, 1, 'COMMA', 2, 'POINT')}"
-                  >
-                    $0.00
-                  </div>
-                  <small
-                    class="text-muted"
-                    th:text="${kpiReservasEfectivas + ' reservas · ' + kpiNochesVendidas + ' noches'}"
-                  ></small>
-                </div>
-                <div class="kpi-icon">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <line x1="12" y1="1" x2="12" y2="23" />
-                    <path
-                      d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
-                    />
-                  </svg>
-                </div>
-              </div>
+              <!-- En KPI 1 (Ingresos) -->
+              <small class="text-muted d-flex justify-content-between">
+                <span th:text="${kpiReservasEfectivas + ' reservas'}"></span>
+                <span
+                  class="fw-semibold text-info"
+                  th:text="${'ALOS: ' + #numbers.formatDecimal(kpiAlos, 1, 1) + ' noches/reserva'}"
+                ></span>
+              </small>
 
               <!-- KPI 2: ADR (Tarifa Promedio Diaria) -->
               <div class="kpi-card">
@@ -171,38 +145,14 @@
                 </div>
               </div>
 
-              <!-- KPI 4: Tasa de Cancelación -->
-              <div class="kpi-card">
-                <div>
-                  <div class="kpi-label">Tasa de Cancelación</div>
-                  <div
-                    class="kpi-value"
-                    th:text="${#numbers.formatDecimal(kpiCancelacion, 1, 1) + '%'}"
-                  >
-                    0.0%
-                  </div>
-                  <small class="text-muted"
-                    >Fuga sobre total de reservaciones</small
-                  >
-                </div>
-                <div class="kpi-icon">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="22"
-                    height="22"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="15" y1="9" x2="9" y2="15" />
-                    <line x1="9" y1="9" x2="15" y2="15" />
-                  </svg>
-                </div>
-              </div>
+              <!-- En KPI 4 (Cancelación) -->
+              <small class="text-muted d-flex justify-content-between">
+                <span>Fuga sobre total</span>
+                <span
+                  class="fw-bold text-danger"
+                  th:text="${'Monto fugado: -$' + #numbers.formatDecimal(kpiCostoFuga, 1, 'COMMA', 0, 'POINT')}"
+                ></span>
+              </small>
             </div>
 
             <!-- FILA DE GRÁFICAS PRINCIPALES -->
@@ -224,7 +174,20 @@
               <!-- Gráfica 2: Mix de Ingresos por Categoría de Habitación -->
               <div class="col-12 col-lg-4">
                 <div class="panel-card">
-                  <h3>Participación por Categoría</h3>
+                  <div
+                    class="d-flex justify-content-between align-items-center mb-3"
+                  >
+                    <h3 class="m-0">Mix por Categoría</h3>
+                    <select
+                      id="toggleChartCat"
+                      class="form-select form-select-sm"
+                      style="width: auto"
+                      onchange="cambiarVistaCategorias()"
+                    >
+                      <option value="ingresos">Ingresos ($)</option>
+                      <option value="noches">Noches (Volumen)</option>
+                    </select>
+                  </div>
                   <div style="position: relative; height: 310px; width: 100%">
                     <canvas id="chartMixCategorias"></canvas>
                   </div>
@@ -303,7 +266,7 @@
                         <!-- MEJORAS 1.1 y 1.2: El botón solo aparece si el año es actual/futuro Y no es alerta de peligro -->
                         <a
                           th:if="${anioSel >= T(java.time.LocalDate).now().getYear() and alerta.tipo != 'danger'}"
-                          th:href="@{/gerencia/estrategia}"
+                          th:href="@{${alerta.urlDestino}}"
                           class="btn btn-sm btn-primary py-1 px-3"
                           >Ejecutar</a
                         >
@@ -396,6 +359,10 @@
                   });
                 }
 
+                const catNochesData = /*[[${chartCategoriasNoches}]]*/ [];
+                const sucHospedaje = /*[[${chartSucursalesHospedaje}]]*/ [];
+                const sucExtras = /*[[${chartSucursalesExtras}]]*/ [];
+
                 const ctxCat = document.getElementById("chartMixCategorias");
                 if (ctxCat) {
                   window.__gerenciaCharts.categorias = new Chart(ctxCat, {
@@ -404,6 +371,7 @@
                       labels: catLabels,
                       datasets: [
                         {
+                          label: "Ingresos ($ MXN)",
                           data: catData,
                           backgroundColor: [
                             "#506266",
@@ -417,11 +385,21 @@
                         },
                       ],
                     },
-                    options: {
-                      responsive: true,
-                      maintainAspectRatio: false,
-                    },
+                    options: { responsive: true, maintainAspectRatio: false },
                   });
+
+                  // Función para el Toggle
+                  window.cambiarVistaCategorias = function () {
+                    const tipo =
+                      document.getElementById("toggleChartCat").value;
+                    window.__gerenciaCharts.categorias.data.datasets[0].data =
+                      tipo === "ingresos" ? catData : catNochesData;
+                    window.__gerenciaCharts.categorias.data.datasets[0].label =
+                      tipo === "ingresos"
+                        ? "Ingresos ($ MXN)"
+                        : "Noches Vendidas";
+                    window.__gerenciaCharts.categorias.update();
+                  };
                 }
 
                 const ctxSuc = document.getElementById("chartSucursales");
@@ -432,21 +410,23 @@
                       labels: sucursalesLabels,
                       datasets: [
                         {
-                          label: "Facturación Total ($ MXN)",
-                          data: sucursalesData,
-                          backgroundColor: [
-                            "#506266",
-                            "#7B8F8A",
-                            "#92A68A",
-                            "#BCC499",
-                          ],
-                          borderRadius: 8,
+                          label: "Hospedaje",
+                          data: sucHospedaje,
+                          backgroundColor: "#7B8F8A",
+                          borderRadius: 4,
+                        },
+                        {
+                          label: "Cargos Extra",
+                          data: sucExtras,
+                          backgroundColor: "#F5DD9D",
+                          borderRadius: 4,
                         },
                       ],
                     },
                     options: {
                       responsive: true,
                       maintainAspectRatio: false,
+                      scales: { x: { stacked: true }, y: { stacked: true } }, // Stacked Chart
                     },
                   });
                 }

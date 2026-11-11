@@ -262,19 +262,46 @@
             };
 
             window.recalcularTotalRecep = function () {
-              const l = new Date(document.getElementById("fLlegada").value);
-              const s = new Date(document.getElementById("fSalida").value);
+              const l = new Date(
+                document.getElementById("fLlegada").value + "T00:00:00",
+              );
+              const s = new Date(
+                document.getElementById("fSalida").value + "T00:00:00",
+              );
               const diff = Math.max(
                 1,
                 Math.round((s - l) / (1000 * 60 * 60 * 24)),
               );
               document.getElementById("fNoches").value = isNaN(diff) ? 1 : diff;
+
               const tarifa = parseFloat(
                 document.getElementById("fTarifa").value || 0,
               );
               const total = (isNaN(diff) ? 1 : diff) * tarifa;
+
               document.getElementById("fTotal").value = total.toFixed(2);
-              document.getElementById("fPendiente").value = total.toFixed(2);
+
+              const estatusSelect = document.querySelector(
+                'select[name="estatusPago"]',
+              );
+              if (estatusSelect) {
+                window.ajustarPendienteSegunEstatus(estatusSelect.value);
+              }
+
+              // Inyectar aviso visual para el recepcionista
+              const contenedorTotal =
+                document.getElementById("fTotal").parentNode;
+              const alertaPrevia = document.getElementById(
+                "alertaTemporadaRecep",
+              );
+              if (alertaPrevia) alertaPrevia.remove();
+
+              if (tarifa > 0) {
+                const avisoHtml = `<div id="alertaTemporadaRecep" class="mt-1 small" style="color: #F5DD9D; font-size: 0.75rem;">
+                                     *El motor del sistema ajustará automáticamente el Total si estas fechas cruzan con Tarifas de Temporada al Guardar.
+                                     </div>`;
+                contenedorTotal.insertAdjacentHTML("beforeend", avisoHtml);
+              }
             };
 
             window.ajustarPendienteSegunEstatus = function (estatus) {
