@@ -118,6 +118,22 @@ public class ControllerGerente {
                 }
         }
 
+        private List<Integer> obtenerAniosDisponiblesDinamicos(List<Reservacion> todasReservas) {
+                java.util.Set<Integer> aniosSet = new java.util.TreeSet<>(Comparator.reverseOrder());
+                int anioActual = LocalDate.now().getYear();
+                for (int a = 2021; a <= anioActual; a++) {
+                        aniosSet.add(a);
+                }
+                if (todasReservas != null) {
+                        for (Reservacion r : todasReservas) {
+                                if (r.getFechaLlegada() != null) {
+                                        aniosSet.add(r.getFechaLlegada().getYear());
+                                }
+                        }
+                }
+                return new ArrayList<>(aniosSet);
+        }
+
         @GetMapping("/gerencia")
         public String raizGerencia() {
                 return "redirect:/gerencia/dashboard";
@@ -299,7 +315,7 @@ public class ControllerGerente {
                 model.addAttribute("chartSucursalesExtras", sucursalesExtras);
                 model.addAttribute("chartCategoriasNoches", new ArrayList<>(nochesPorCategoria.values()));
 
-                model.addAttribute("aniosDisponibles", List.of(2026, 2025, 2024, 2023, 2022, 2021));
+                model.addAttribute("aniosDisponibles", obtenerAniosDisponiblesDinamicos(todasReservas));
                 model.addAttribute("anioSel", anioSeleccionado);
                 model.addAttribute("anioAnterior", anioAnterior);
                 model.addAttribute("idHotelSel", idHotel);
@@ -682,9 +698,11 @@ public class ControllerGerente {
                                 ((double) sumNoches / (numCuartosDisponibles * diasDelAnio)) * 100.0);
 
                 // 2. CONSTRUIR TABLA COMPARATIVA MULTIANUAL (2021 - 2026)
+                // 2. CONSTRUIR TABLA COMPARATIVA MULTIANUAL DINÁMICA (Incluye 2027+ si hay
+                // reservas)
+                List<Integer> aniosDinamicos = obtenerAniosDisponiblesDinamicos(todasReservas);
                 List<FilaReporteAnualDTO> tablaMultianual = new ArrayList<>();
-                int[] aniosHistoricos = { 2026, 2025, 2024, 2023, 2022, 2021 };
-                for (int a : aniosHistoricos) {
+                for (int a : aniosDinamicos) {
                         List<Reservacion> reservasAnio = todasReservas.stream()
                                         .filter(r -> r.getFechaLlegada() != null && r.getFechaLlegada().getYear() == a)
                                         .filter(r -> idHotel == null || (r.getHotel() != null
@@ -711,6 +729,8 @@ public class ControllerGerente {
                         tablaMultianual.add(new FilaReporteAnualDTO(
                                         a, efecA, cancA, nochesA, hospA, extrasA, totalA, adrA, ticketProm));
                 }
+
+                model.addAttribute("aniosDisponibles", aniosDinamicos);
 
                 model.addAttribute("aniosDisponibles", List.of(2026, 2025, 2024, 2023, 2022, 2021));
                 model.addAttribute("anioSel", anioSeleccionado);

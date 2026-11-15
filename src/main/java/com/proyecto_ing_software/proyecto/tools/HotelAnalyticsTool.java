@@ -118,7 +118,7 @@ public class HotelAnalyticsTool {
         }
 
         @Transactional(readOnly = true)
-        @Tool(description = "Obtiene el comparativo histórico de ingresos y reservaciones de todos los años (2021 a 2026) y el Top 10 de Clientes Frecuentes VIP con mayor gasto acumulado.")
+        @Tool(description = "Obtiene el comparativo histórico de ingresos y reservaciones de todos los años registrados (incluyendo años futuros como 2027+) y el Top 10 de Clientes Frecuentes VIP con mayor gasto acumulado.")
         public String consultarResumenMultianualYClientesVip() {
                 List<Reservacion> todas = reservacionRepository.findAllConDetalles();
                 List<Reservacion> efectivas = todas.stream()
@@ -126,8 +126,16 @@ public class HotelAnalyticsTool {
                                                 || !r.getEstatusEstancia().equalsIgnoreCase("Cancelada"))
                                 .toList();
 
-                StringBuilder sb = new StringBuilder("=== COMPARATIVO HISTÓRICO MULTIANUAL (2021-2026) ===\n");
-                for (int a = 2021; a <= 2026; a++) {
+                int anioMax = efectivas.stream()
+                                .filter(r -> r.getFechaLlegada() != null)
+                                .mapToInt(r -> r.getFechaLlegada().getYear())
+                                .max()
+                                .orElse(Year.now().getValue());
+                anioMax = Math.max(anioMax, Year.now().getValue());
+
+                StringBuilder sb = new StringBuilder(
+                                "=== COMPARATIVO HISTÓRICO MULTIANUAL (2021-" + anioMax + ") ===\n");
+                for (int a = 2021; a <= anioMax; a++) {
                         final int anio = a;
                         List<Reservacion> resAnio = efectivas.stream()
                                         .filter(r -> r.getFechaLlegada() != null

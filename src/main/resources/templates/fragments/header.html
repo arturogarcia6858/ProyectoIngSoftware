@@ -393,6 +393,270 @@
       <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
       <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
       <script th:src="@{/js/spa-router.js}" defer></script>
+
+      <!-- MODAL GLOBAL FLOTANTE DE DETALLES DE RESERVACIÓN (GLASSY CON BLUR) -->
+      <div
+        class="modal fade"
+        id="modalDetalleReservacionGlobal"
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+          <div class="modal-content custom-dark-modal p-2">
+            <div class="modal-header border-bottom pb-3">
+              <div>
+                <span class="text-info small fw-bold text-uppercase d-block"
+                  >Expediente de Reservación</span
+                >
+                <h5 class="modal-title fw-bold m-0" id="detFolioTitulo">
+                  FOLIO
+                </h5>
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <span id="detBadgeEstancia" class="badge bg-warning-subtle"
+                  >Confirmada</span
+                >
+                <span id="detBadgePago" class="badge bg-success-subtle"
+                  >Pagado</span
+                >
+                <button
+                  type="button"
+                  class="btn-close ms-2"
+                  data-bs-dismiss="modal"
+                  aria-label="Cerrar"
+                ></button>
+              </div>
+            </div>
+
+            <div class="modal-body py-3">
+              <div class="row g-3">
+                <!-- Columna 1: Datos del Huésped y Estancia -->
+                <div class="col-12 col-md-6">
+                  <div class="panel-card h-100">
+                    <h3>Datos del Huésped y Habitación</h3>
+                    <div class="small mb-2">
+                      <strong class="d-block text-secondary"
+                        >Huésped Titular:</strong
+                      >
+                      <span class="fs-6 fw-bold" id="detHuesped">-</span>
+                    </div>
+                    <div class="small mb-2">
+                      <strong class="d-block text-secondary">Contacto:</strong>
+                      <span id="detTelefono">-</span> ·
+                      <span id="detCorreo">-</span>
+                    </div>
+                    <div class="small mb-2">
+                      <strong class="d-block text-secondary"
+                        >Sucursal y Cuarto Asignado:</strong
+                      >
+                      <span class="fw-bold" id="detHotel">-</span> — Habitación
+                      <span class="badge bg-success-subtle" id="detHabitacion"
+                        >-</span
+                      >
+                      (<span id="detCategoria">-</span>)
+                    </div>
+                    <div class="small">
+                      <strong class="d-block text-secondary"
+                        >Ocupantes y Estancia:</strong
+                      >
+                      <span id="detFechas">-</span> (<strong id="detNoches"
+                        >0</strong
+                      >
+                      noches)<br />
+                      <span id="detOcupantes">-</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Columna 2: Desglose Financiero y Notas -->
+                <div class="col-12 col-md-6">
+                  <div class="panel-card h-100">
+                    <h3>Resumen Financiero y Notas</h3>
+                    <div class="d-flex justify-content-between small mb-1">
+                      <span class="text-secondary">Tarifa Base / Noche:</span>
+                      <strong id="detTarifa">$0.00 MXN</strong>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-1">
+                      <span class="text-secondary"
+                        >Cargos Extra Acumulados:</span
+                      >
+                      <strong id="detExtras">$0.00 MXN</strong>
+                    </div>
+                    <div
+                      class="d-flex justify-content-between small pt-2 mt-1 border-top"
+                    >
+                      <span class="fw-bold">Total de la Estancia:</span>
+                      <span
+                        class="fw-bold fs-6"
+                        style="color: #506266"
+                        id="detTotal"
+                        >$0.00 MXN</span
+                      >
+                    </div>
+                    <div class="d-flex justify-content-between small mb-3">
+                      <span class="fw-bold text-secondary"
+                        >Saldo Pendiente:</span
+                      >
+                      <span
+                        class="fw-bold"
+                        style="color: #b91c1c"
+                        id="detPendiente"
+                        >$0.00 MXN</span
+                      >
+                    </div>
+
+                    <div class="small mt-auto pt-2 border-top">
+                      <strong class="d-block text-secondary mb-1"
+                        >Peticiones Especiales / Notas:</strong
+                      >
+                      <p class="m-0 fst-italic" id="detNotas">
+                        Sin peticiones especiales
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="modal-footer border-top pt-2">
+              <button
+                type="button"
+                class="btn btn-primary btn-sm px-4 fw-semibold"
+                data-bs-dismiss="modal"
+              >
+                Cerrar ventana
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        window.cerrarModalDetalleReserva = function () {
+          const modalEl = document.getElementById(
+            "modalDetalleReservacionGlobal",
+          );
+          if (!modalEl) return;
+
+          if (
+            typeof window.bootstrap !== "undefined" &&
+            window.bootstrap.Modal
+          ) {
+            const inst = window.bootstrap.Modal.getInstance(modalEl);
+            if (inst) {
+              inst.hide();
+              return;
+            }
+          }
+
+          // Respaldo nativo si Bootstrap JS no está inicializado
+          modalEl.classList.remove("show");
+          modalEl.style.display = "none";
+          modalEl.setAttribute("aria-hidden", "true");
+          document.body.classList.remove("modal-open");
+          document.body.style.overflow = "";
+          document
+            .querySelectorAll(".detalle-reserva-backdrop")
+            .forEach((b) => b.remove());
+        };
+
+        window.abrirModalDetalleReserva = function (btn) {
+          const modalEl = document.getElementById(
+            "modalDetalleReservacionGlobal",
+          );
+          if (!modalEl) return;
+
+          // Anclar al body para que el backdrop-filter funcione en toda la ventana sin conflictos SPA
+          if (modalEl.parentElement !== document.body) {
+            document.body.appendChild(modalEl);
+          }
+
+          const g = (attr) => btn.getAttribute("data-" + attr) || "-";
+
+          document.getElementById("detFolioTitulo").textContent =
+            "Folio: " + g("folio");
+          document.getElementById("detHuesped").textContent = g("huesped");
+          document.getElementById("detTelefono").textContent = g("telefono");
+          document.getElementById("detCorreo").textContent = g("correo");
+          document.getElementById("detHotel").textContent = g("hotel");
+          document.getElementById("detHabitacion").textContent =
+            g("habitacion");
+          document.getElementById("detCategoria").textContent = g("categoria");
+          document.getElementById("detFechas").textContent =
+            g("llegada") + " → " + g("salida");
+          document.getElementById("detNoches").textContent = g("noches");
+          document.getElementById("detOcupantes").textContent =
+            g("adultos") + " Adulto(s), " + g("ninos") + " Niño(s)";
+
+          document.getElementById("detTarifa").textContent =
+            "$" + g("tarifa") + " MXN";
+          document.getElementById("detExtras").textContent =
+            "$" + g("extras") + " MXN";
+          document.getElementById("detTotal").textContent =
+            "$" + g("total") + " MXN";
+          document.getElementById("detPendiente").textContent =
+            "$" + g("pendiente") + " MXN";
+          document.getElementById("detNotas").textContent = g("notas");
+
+          const estancia = g("estancia");
+          const badgeEst = document.getElementById("detBadgeEstancia");
+          badgeEst.textContent = estancia;
+          badgeEst.className =
+            "badge border " +
+            (estancia === "Hospedado" || estancia === "Finalizada"
+              ? "bg-success-subtle"
+              : estancia === "Cancelada"
+                ? "bg-danger-subtle"
+                : "bg-warning-subtle");
+
+          const pago = g("pago");
+          const badgePago = document.getElementById("detBadgePago");
+          badgePago.textContent = pago;
+          badgePago.className =
+            "badge border " +
+            (pago === "Pagado"
+              ? "bg-success-subtle"
+              : pago === "Parcial"
+                ? "bg-warning-subtle"
+                : "bg-danger-subtle");
+
+          // 1. Si Bootstrap está cargado, lo usamos normalmente
+          if (
+            typeof window.bootstrap !== "undefined" &&
+            window.bootstrap.Modal
+          ) {
+            window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            return;
+          }
+
+          // 2. Si Bootstrap aún no está en memoria, mostramos el modal con difuminado nativo y vinculamos botones de cierre
+          document
+            .querySelectorAll(".detalle-reserva-backdrop")
+            .forEach((b) => b.remove());
+          const backdrop = document.createElement("div");
+          backdrop.className =
+            "modal-backdrop fade show detalle-reserva-backdrop";
+          backdrop.onclick = window.cerrarModalDetalleReserva;
+          document.body.appendChild(backdrop);
+
+          modalEl.style.display = "block";
+          modalEl.removeAttribute("aria-hidden");
+          modalEl.setAttribute("aria-modal", "true");
+          modalEl.setAttribute("role", "dialog");
+          requestAnimationFrame(() => modalEl.classList.add("show"));
+          document.body.classList.add("modal-open");
+          document.body.style.overflow = "hidden";
+
+          modalEl
+            .querySelectorAll('[data-bs-dismiss="modal"]')
+            .forEach((closeBtn) => {
+              closeBtn.onclick = window.cerrarModalDetalleReserva;
+            });
+          modalEl.onclick = function (e) {
+            if (e.target === modalEl) window.cerrarModalDetalleReserva();
+          };
+        };
+      </script>
     </div>
 
     <!-- FRAGMENTO 2: SIDEBAR PERSISTENTE DE RECEPCIONISTA -->

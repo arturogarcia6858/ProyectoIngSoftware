@@ -256,6 +256,50 @@
                     </td>
                     <td class="text-center">
                       <div class="action-icons-group">
+                        <button
+                          type="button"
+                          class="btn-icon-action btn-icon-edit"
+                          title="Ver detalles de la reservación"
+                          th:attr="
+                            data-folio=${res.folio},
+                            data-huesped=${res.nombreHuesped},
+                            data-telefono=${res.telefonoHuesped != null ? res.telefonoHuesped : 'No registrado'},
+                            data-correo=${res.correoHuesped != null ? res.correoHuesped : 'No registrado'},
+                            data-hotel=${res.hotel != null ? res.hotel.name : 'S/N'},
+                            data-habitacion=${res.habitacion != null ? res.habitacion.numero : 'S/N'},
+                            data-categoria=${res.habitacion != null and res.habitacion.tipoHabitacion != null ? res.habitacion.tipoHabitacion.nombre : 'General'},
+                            data-llegada=${res.fechaLlegada},
+                            data-salida=${res.fechaSalida},
+                            data-noches=${res.noches},
+                            data-adultos=${res.adultos},
+                            data-ninos=${res.ninos != null ? res.ninos : 0},
+                            data-tarifa=${res.tarifaNoche != null ? #numbers.formatDecimal(res.tarifaNoche, 1, 'COMMA', 2, 'POINT') : '0.00'},
+                            data-extras=${res.cargosExtra != null ? #numbers.formatDecimal(res.cargosExtra, 1, 'COMMA', 2, 'POINT') : '0.00'},
+                            data-total=${res.total != null ? #numbers.formatDecimal(res.total, 1, 'COMMA', 2, 'POINT') : '0.00'},
+                            data-pendiente=${res.pendiente != null ? #numbers.formatDecimal(res.pendiente, 1, 'COMMA', 2, 'POINT') : '0.00'},
+                            data-pago=${res.estatusPago},
+                            data-estancia=${res.estatusEstancia != null ? res.estatusEstancia : 'Confirmada'},
+                            data-notas=${(res.notasPeticiones != null and !#strings.isEmpty(res.notasPeticiones)) ? res.notasPeticiones : 'Sin peticiones especiales'}
+                          "
+                          onclick="abrirModalDetalleReserva(this)"
+                        >
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                          >
+                            <path
+                              d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"
+                            />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                        </button>
                         <a
                           th:href="@{/cliente/reservacion/editar/{id}(id=${res.folio})}"
                           class="btn-icon-action btn-icon-edit"
