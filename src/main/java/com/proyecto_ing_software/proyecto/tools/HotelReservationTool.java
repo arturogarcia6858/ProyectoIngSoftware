@@ -17,6 +17,7 @@ import com.proyecto_ing_software.proyecto.models.Habitaciones;
 import com.proyecto_ing_software.proyecto.models.Hoteles;
 import com.proyecto_ing_software.proyecto.models.Reservacion;
 import com.proyecto_ing_software.proyecto.models.Usuario;
+import com.proyecto_ing_software.proyecto.repository.CuponDescuentoRepository;
 import com.proyecto_ing_software.proyecto.repository.HabitacionesRepository;
 import com.proyecto_ing_software.proyecto.repository.HotelesRepository;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
@@ -52,6 +53,9 @@ public class HotelReservationTool {
 
     @Autowired
     private TarifaTemporadaRepository tarifaTemporadaRepository;
+
+    @Autowired
+    private CuponDescuentoRepository cuponDescuentoRepository;
 
     @Transactional
     @Tool(description = "Crea una nueva reservación de hotel en el sistema cuando el usuario proporciona todos los datos necesarios (nombre, teléfono, correo, hotel, habitación, fechas de llegada y salida, adultos y niños). Verifica disponibilidad por fechas, evita cruces y calcula costos automáticamente.")
@@ -156,6 +160,42 @@ public class HotelReservationTool {
             // Generar folio único
             String folio = "RES-" + UUID.randomUUID().toString().substring(0, 6).toUpperCase();
 
+            double totalSinCupon = total;
+            // 4.5. VALIDACIÓN Y APLICACIÓN DE CUPÓN DE DESCUENTO (SI SE PROPORCIONÓ)
+            com.proyecto_ing_software.proyecto.models.CuponDescuento cuponAplicado = null;
+            String notaCupon = "";
+            String textoConfirmacionCupon = "";
+
+            if (request.codigoCupon() != null && !request.codigoCupon().isBlank()) {
+                String codigoLimpio = request.codigoCupon().trim().toUpperCase();
+                cuponAplicado = cuponDescuentoRepository.findByCodigoIgnoreCase(codigoLimpio).orElse(null);
+
+                if (cuponAplicado == null) {
+                    return "Error: El código de cupón '" + codigoLimpio
+                            + "' no existe en el sistema. Verifica el código o continúa sin cupón.";
+                }
+                if (Boolean.TRUE.equals(cuponAplicado.getUsado())) {
+                    return "Error: El cupón '" + codigoLimpio
+                            + "' ya fue canjeado anteriormente y no puede reutilizarse.";
+                }
+                if (cuponAplicado.getFechaExpiracion() != null && cuponAplicado.getFechaExpiracion().isBefore(hoy)) {
+                    return "Error: El cupón '" + codigoLimpio + "' ha expirado.";
+                }
+                if (cuponAplicado.getCorreoAsociado() != null && !cuponAplicado.getCorreoAsociado().isBlank()
+                        && !cuponAplicado.getCorreoAsociado().equalsIgnoreCase(correoFinal)) {
+                    return "Error: El cupón '" + codigoLimpio + "' es exclusivo para otro correo electrónico.";
+                }
+
+                double totalAntesDescuento = total;
+                total = Math.round(total * (1.0 - (cuponAplicado.getPorcentajeDescuento() / 100.0)) * 100.0) / 100.0;
+                notaCupon = " [Cupón aplicado: " + cuponAplicado.getCodigo() + " (-"
+                        + cuponAplicado.getPorcentajeDescuento() + "%)]";
+                textoConfirmacionCupon = String.format(" | Cupón VIP aplicado: %s (-%d%%, precio original $%.2f MXN)",
+                        cuponAplicado.getCodigo(), cuponAplicado.getPorcentajeDescuento(), totalAntesDescuento);
+            }
+
+            String notasFinales = (request.notasPeticiones() != null ? request.notasPeticiones().trim() : "")
+                    + notaCupon;
             // 5. Construir y guardar la reservación
             Reservacion reservacion = Reservacion.builder()
                     .folio(folio)
@@ -174,31 +214,64 @@ public class HotelReservationTool {
                     .total(total)
                     .pendiente(total)
                     .estatusPago("Pendiente")
-                    .notasPeticiones(request.notasPeticiones())
+                    .notasPeticiones(notasFinales.trim())
                     .usuario(usuario)
                     .build();
 
             emailService.enviarCorreoConfirmacion(request.correoHuesped(), reservacion);
             reservacionRepository.saveAndFlush(reservacion);
+            if (cuponAplicado != null) {
+                cuponAplicado.setUsado(true);
+                cuponAplicado.setFolioReservacionCanjeada(folio);
+                cuponDescuentoRepository.save(cuponAplicado);
+            }
 
             // Validar si aplicó una tarifa estacional con instrucción obligatoria para el
             // LLM
             double totalBase = noches * tarifaNoche;
             String avisoTarifaDinamica = "";
-            if (Math.abs(total - totalBase) > 0.01) {
+            if (Math.abs(totalSinCupon - totalBase) > 0.01) {
                 avisoTarifaDinamica = String.format(
                         " INSTRUCCIÓN OBLIGATORIA PARA EL ASISTENTE: Debes incluir en tu respuesta al usuario una nota visible indicando textualmente: '⚠️ Aviso de Tarifa: Las fechas seleccionadas incluyen tarifas especiales de temporada (Tarifa base normal: $%.2f MXN/noche, Total con ajuste estacional: $%.2f MXN).'",
                         tarifaNoche, total);
             }
 
             return String.format(
-                    "¡Reservación creada con éxito! Folio: %s. Hotel: %s, Habitación: %s, Huésped: %s, Noches: %d, Total a pagar: $%.2f mxn.%s",
+                    "¡Reservación creada con éxito! Folio: %s. Hotel: %s, Habitación: %s, Huésped: %s, Noches: %d, Total a pagar: $%.2f mxn.%s%s",
                     folio, hotel.getName(), habitacion.getNumero(), request.nombreHuesped(), noches, total,
-                    avisoTarifaDinamica);
+                    textoConfirmacionCupon, avisoTarifaDinamica);
 
         } catch (Exception e) {
             return "Error al procesar la reservación en el sistema: " + e.getMessage();
         }
+    }
+
+    @Tool(description = "Verifica si un código de cupón de descuento o VIP es válido, su porcentaje de descuento y su vigencia antes de crear una reservación.")
+    public String validarCuponDescuento(
+            @org.springframework.ai.tool.annotation.ToolParam(description = "Código del cupón a validar (ej. AURORAVIP20)") String codigoCupon,
+            @org.springframework.ai.tool.annotation.ToolParam(description = "Correo del huésped para verificar si el cupón es exclusivo", required = false) String correoHuesped) {
+        if (codigoCupon == null || codigoCupon.isBlank()) {
+            return "Error: Debes proporcionar un código de cupón.";
+        }
+        var opt = cuponDescuentoRepository.findByCodigoIgnoreCase(codigoCupon.trim());
+        if (opt.isEmpty()) {
+            return "El cupón '" + codigoCupon + "' no existe.";
+        }
+        var cupon = opt.get();
+        if (Boolean.TRUE.equals(cupon.getUsado())) {
+            return "El cupón '" + cupon.getCodigo() + "' ya fue utilizado en el folio "
+                    + cupon.getFolioReservacionCanjeada() + ".";
+        }
+        if (cupon.getFechaExpiracion() != null && cupon.getFechaExpiracion().isBefore(LocalDate.now())) {
+            return "El cupón '" + cupon.getCodigo() + "' expiró el " + cupon.getFechaExpiracion() + ".";
+        }
+        if (cupon.getCorreoAsociado() != null && !cupon.getCorreoAsociado().isBlank()
+                && correoHuesped != null && !correoHuesped.isBlank()
+                && !cupon.getCorreoAsociado().equalsIgnoreCase(correoHuesped.trim())) {
+            return "El cupón '" + cupon.getCodigo() + "' está asignado a otro correo electrónico.";
+        }
+        return String.format("El cupón '%s' es VÁLIDO. Otorga un %d%% de descuento y vence el %s.",
+                cupon.getCodigo(), cupon.getPorcentajeDescuento(), cupon.getFechaExpiracion());
     }
 
     // =========================================================================
@@ -298,6 +371,84 @@ public class HotelReservationTool {
                             : "Ninguna");
         } catch (Exception e) {
             return "Error al consultar el folio de la reservación: " + e.getMessage();
+        }
+    }
+
+    @Transactional
+    @Tool(description = "Aplica un código de cupón de descuento o VIP a una reservación YA EXISTENTE buscando por su folio. Actualiza el total, el saldo pendiente y las notas en la base de datos, y marca el cupón como utilizado. Úsala SIEMPRE que el usuario pida aplicar un cupón a una reservación que ya fue creada.")
+    public String aplicarCuponAReservacion(
+            @org.springframework.ai.tool.annotation.ToolParam(description = "Folio de la reservación existente (ej. RES-E034DE)") String folio,
+            @org.springframework.ai.tool.annotation.ToolParam(description = "Código del cupón a aplicar (ej. AURORAVIP21)") String codigoCupon) {
+        try {
+            if (folio == null || folio.isBlank() || codigoCupon == null || codigoCupon.isBlank()) {
+                return "Error: Debes proporcionar tanto el folio de la reservación como el código del cupón.";
+            }
+
+            Reservacion reservacion = reservacionRepository.findByFolio(folio.trim());
+            if (reservacion == null) {
+                return "Error: No se encontró ninguna reservación con el folio '" + folio + "'.";
+            }
+
+            if ("Cancelada".equalsIgnoreCase(reservacion.getEstatusEstancia())) {
+                return "Error: No se puede aplicar un cupón a una reservación cancelada.";
+            }
+
+            if (reservacion.getNotasPeticiones() != null
+                    && reservacion.getNotasPeticiones().contains("Cupón aplicado:")) {
+                return "Error: Esta reservación ya tiene un cupón de descuento aplicado.";
+            }
+
+            String codigoLimpio = codigoCupon.trim().toUpperCase();
+            var cuponOpt = cuponDescuentoRepository.findByCodigoIgnoreCase(codigoLimpio);
+
+            if (cuponOpt.isEmpty()) {
+                return "Error: El cupón '" + codigoLimpio + "' no existe.";
+            }
+
+            var cupon = cuponOpt.get();
+            if (Boolean.TRUE.equals(cupon.getUsado())) {
+                return "Error: El cupón '" + codigoLimpio + "' ya fue canjeado anteriormente.";
+            }
+            if (cupon.getFechaExpiracion() != null && cupon.getFechaExpiracion().isBefore(LocalDate.now())) {
+                return "Error: El cupón '" + codigoLimpio + "' ha expirado.";
+            }
+            if (cupon.getCorreoAsociado() != null && !cupon.getCorreoAsociado().isBlank()
+                    && reservacion.getCorreoHuesped() != null
+                    && !cupon.getCorreoAsociado().equalsIgnoreCase(reservacion.getCorreoHuesped().trim())) {
+                return "Error: El cupón '" + codigoLimpio + "' es exclusivo para otro correo electrónico.";
+            }
+
+            double totalAnterior = reservacion.getTotal() != null ? reservacion.getTotal() : 0.0;
+            double descuento = Math.round(totalAnterior * (cupon.getPorcentajeDescuento() / 100.0) * 100.0) / 100.0;
+            double nuevoTotal = Math.round((totalAnterior - descuento) * 100.0) / 100.0;
+
+            double pendienteActual = reservacion.getPendiente() != null ? reservacion.getPendiente() : totalAnterior;
+            double nuevoPendiente = Math.max(0.0, Math.round((pendienteActual - descuento) * 100.0) / 100.0);
+
+            String notasActuales = reservacion.getNotasPeticiones() != null ? reservacion.getNotasPeticiones().trim()
+                    : "";
+            String notaCupon = "[Cupón aplicado: " + cupon.getCodigo() + " (-" + cupon.getPorcentajeDescuento() + "%)]";
+            reservacion.setNotasPeticiones(notasActuales.isEmpty() ? notaCupon : notasActuales + " " + notaCupon);
+
+            reservacion.setTotal(nuevoTotal);
+            reservacion.setPendiente(nuevoPendiente);
+            if (nuevoPendiente == 0.0) {
+                reservacion.setEstatusPago("Pagado");
+            }
+
+            reservacionRepository.saveAndFlush(reservacion);
+
+            cupon.setUsado(true);
+            cupon.setFolioReservacionCanjeada(reservacion.getFolio());
+            cuponDescuentoRepository.save(cupon);
+
+            return String.format(
+                    "¡Cupón %s (-%d%%) aplicado exitosamente en la base de datos al folio %s! Total anterior: $%.2f MXN | Descuento: -$%.2f MXN | Nuevo total a pagar: $%.2f MXN (Saldo pendiente: $%.2f MXN).",
+                    cupon.getCodigo(), cupon.getPorcentajeDescuento(), reservacion.getFolio(),
+                    totalAnterior, descuento, nuevoTotal, nuevoPendiente);
+
+        } catch (Exception e) {
+            return "Error al aplicar el cupón a la reservación: " + e.getMessage();
         }
     }
 

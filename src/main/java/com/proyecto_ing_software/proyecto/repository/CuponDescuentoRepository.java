@@ -1,0 +1,11 @@
+package com.proyecto_ing_software.proyecto.repository;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.proyecto_ing_software.proyecto.models.CuponDescuento;
+
+public interface CuponDescuentoRepository extends JpaRepository<CuponDescuento, Long> {
+    Optional<CuponDescuento> findByCodigoIgnoreCase(String codigo);
+}

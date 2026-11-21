@@ -247,6 +247,26 @@
                       Selecciona un hotel y categoría para ver los detalles.
                     </div>
                   </div>
+                  <!-- CANJE DE CUPÓN PROMOCIONAL -->
+                  <div class="field-col mt-2">
+                    <label>¿Tienes un cupón VIP?</label>
+                    <div class="input-group input-group-sm">
+                      <input
+                        type="text"
+                        id="inputCodigoCupon"
+                        class="form-control text-uppercase"
+                        placeholder="Ej. AURORAVIP20"
+                      />
+                      <button
+                        type="button"
+                        class="btn btn-outline-secondary fw-semibold"
+                        id="btnAplicarCupon"
+                      >
+                        Aplicar
+                      </button>
+                    </div>
+                    <small id="msgCupon" class="d-block mt-1"></small>
+                  </div>
 
                   <div
                     class="mt-auto pt-3 border-top border-secondary border-opacity-25"
@@ -296,6 +316,8 @@
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
     <script th:inline="javascript">
       (function () {
+        let descuentoCuponPorcentaje = 0;
+        let cuponAplicadoCodigo = "";
         let listaHabitacionesPorHotel = [];
         const formatMoneda = new Intl.NumberFormat("es-MX", {
           style: "currency",
@@ -519,6 +541,14 @@
             desc || "Selecciona un hotel y categoría para ver los detalles.";
 
           displayTarifa.textContent = formatMoneda.format(tarifa);
+          if (descuentoCuponPorcentaje > 0) {
+            totalCalculadoFront =
+              Math.round(
+                totalCalculadoFront *
+                  (1 - descuentoCuponPorcentaje / 100) *
+                  100,
+              ) / 100;
+          }
           displayTotal.textContent = formatMoneda.format(totalCalculadoFront);
 
           hiddenTarifa.value = tarifa;
@@ -618,6 +648,65 @@
 
         if (hotelSelect.value) {
           cargarHabitacionesDeHotel(hotelSelect.value, true);
+        }
+        const btnAplicarCupon = document.getElementById("btnAplicarCupon");
+        if (btnAplicarCupon) {
+          btnAplicarCupon.addEventListener("click", async function () {
+            const codigo = (
+              document.getElementById("inputCodigoCupon").value || ""
+            ).trim();
+            const correoInput = document.querySelector(
+              'input[name="correoHuesped"]',
+            );
+            const correo = correoInput ? correoInput.value : "";
+            const msgEl = document.getElementById("msgCupon");
+
+            if (!codigo) {
+              descuentoCuponPorcentaje = 0;
+              cuponAplicadoCodigo = "";
+              msgEl.textContent = "";
+              calcularTotales();
+              return;
+            }
+
+            try {
+              const res = await fetch(
+                `/api/cupones/validar?codigo=${encodeURIComponent(codigo)}&correo=${encodeURIComponent(correo)}`,
+              );
+              const data = await res.json();
+
+              if (data.valido) {
+                descuentoCuponPorcentaje = data.porcentaje;
+                cuponAplicadoCodigo = data.codigo;
+                msgEl.className = "d-block mt-1 text-success fw-semibold";
+                msgEl.textContent = data.mensaje;
+              } else {
+                descuentoCuponPorcentaje = 0;
+                cuponAplicadoCodigo = "";
+                msgEl.className = "d-block mt-1 text-danger fw-semibold";
+                msgEl.textContent = data.mensaje;
+              }
+              calcularTotales();
+            } catch (e) {
+              msgEl.className = "d-block mt-1 text-danger";
+              msgEl.textContent = "Error al validar el cupón.";
+            }
+          });
+        }
+
+        const formCliente = document.getElementById("clienteReservationForm");
+        if (formCliente) {
+          formCliente.addEventListener("submit", function () {
+            if (cuponAplicadoCodigo) {
+              fetch(
+                `/api/cupones/canjear?codigo=${encodeURIComponent(cuponAplicadoCodigo)}&folio=${encodeURIComponent(folioInput.value || "")}`,
+                {
+                  method: "POST",
+                  keepalive: true,
+                },
+              );
+            }
+          });
         }
       })();
     </script>

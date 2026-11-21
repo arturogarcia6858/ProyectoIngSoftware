@@ -96,231 +96,913 @@
       </div>
     </nav>
 
-    <!-- SECCIÓN 1: INICIO / LANDING PAGE -->
+    <!-- SECCIÓN 1: INICIO / LANDING PAGE (REDISEÑO LUXURY HOSPITALITY GLASSY) -->
     <section id="seccion-inicio" class="portal-section">
-      <div class="container hero-showcase">
-        <div class="row align-items-center g-5">
-          <div class="col-lg-7">
-            <div class="hero-badge">Experiencia Cinco Estrellas en México</div>
-            <h1 class="hero-title text-white">
-              Hospitalidad inteligente donde el
-              <span class="text-gradient-aurora">lujo y el confort</span> se
-              encuentran.
-            </h1>
-            <p
-              class="text-light fs-5 mb-4"
-              style="max-width: 600px; opacity: 0.9"
-            >
-              Descubre nuestras sucursales exclusivas, reserva en segundos o
-              conversa con nuestro asistente virtual con la IA
-              <strong class="text-info">Luchito</strong> para reservar.
-            </p>
-            <div class="d-flex flex-wrap gap-3">
-              <button
-                type="button"
-                class="btn btn-primary px-4 py-3 fw-bold"
-                onclick="cambiarTabPublico('registro')"
-              >
-                Reservar Ahora — Crear Cuenta
-              </button>
-              <button
-                type="button"
-                class="btn btn-outline-light px-4 py-3 fw-semibold"
-                onclick="cambiarTabPublico('login')"
-              >
-                Acceso Huéspedes y Personal
-              </button>
-            </div>
+      <!-- Estilos exclusivos de la Landing Page -->
+      <style>
+        .hero-luxury-wrapper {
+          position: relative;
+          overflow: hidden;
+          padding-bottom: 2rem;
+        }
+        /* Fotografía arquitectónica de fondo con máscara de desvanecimiento suave */
+        .hero-bg-photo {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 760px;
+          background-image: url("https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1920&q=85");
+          background-size: cover;
+          background-position: center;
+          opacity: 0.16;
+          z-index: 0;
+          pointer-events: none;
+          -webkit-mask-image: linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 1) 35%,
+            rgba(0, 0, 0, 0) 100%
+          );
+          mask-image: linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 1) 35%,
+            rgba(0, 0, 0, 0) 100%
+          );
+        }
+        /* Barra flotante Quick-Booking */
+        .quick-booking-bar {
+          position: relative;
+          z-index: 5;
+          background: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.72) 0%,
+            rgba(243, 239, 230, 0.54) 100%
+          );
+          backdrop-filter: blur(24px) saturate(180%);
+          -webkit-backdrop-filter: blur(24px) saturate(180%);
+          border: 1px solid rgba(255, 255, 255, 0.88);
+          border-radius: 22px;
+          padding: 1.25rem 1.5rem;
+          box-shadow:
+            0 22px 50px rgba(38, 51, 54, 0.12),
+            inset 0 1px 2px rgba(255, 255, 255, 0.95);
+          margin-top: 2.5rem;
+        }
+        .qb-label {
+          font-size: 0.7rem;
+          font-weight: 800;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          color: #506266;
+          margin-bottom: 0.25rem;
+          display: flex;
+          align-items: center;
+          gap: 0.35rem;
+        }
+        /* Amenidades Pills */
+        .amenity-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+          padding: 0.3rem 0.7rem;
+          border-radius: 999px;
+          font-size: 0.73rem;
+          font-weight: 600;
+          background: rgba(255, 255, 255, 0.55);
+          border: 1px solid rgba(123, 143, 138, 0.35);
+          color: #263336;
+        }
+        /* Bento Grid de Experiencias */
+        .bento-card {
+          position: relative;
+          border-radius: 22px;
+          overflow: hidden;
+          min-height: 250px;
+          border: 1px solid rgba(255, 255, 255, 0.8);
+          box-shadow: 0 16px 38px rgba(38, 51, 54, 0.12);
+          display: flex;
+          align-items: flex-end;
+          padding: 1.5rem;
+          transition:
+            transform 0.35s ease,
+            box-shadow 0.35s ease;
+        }
+        .bento-card:hover {
+          transform: translateY(-6px);
+          box-shadow: 0 24px 48px rgba(38, 51, 54, 0.2);
+        }
+        .bento-card-tall {
+          min-height: 524px;
+        }
+        .bento-bg-img {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          transition: transform 0.6s ease;
+          z-index: 0;
+        }
+        .bento-card:hover .bento-bg-img {
+          transform: scale(1.06);
+        }
+        .bento-glass-overlay {
+          position: relative;
+          z-index: 2;
+          width: 100%;
+          background: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.82) 0%,
+            rgba(243, 239, 230, 0.72) 100%
+          );
+          backdrop-filter: blur(16px) saturate(160%);
+          -webkit-backdrop-filter: blur(16px) saturate(160%);
+          border: 1px solid rgba(255, 255, 255, 0.85);
+          border-radius: 16px;
+          padding: 1.15rem 1.35rem;
+          color: #263336;
+        }
+        /* Footer Glassy */
+        .luxury-footer {
+          background: linear-gradient(
+            180deg,
+            rgba(255, 255, 255, 0.45) 0%,
+            rgba(243, 239, 230, 0.75) 100%
+          );
+          backdrop-filter: blur(20px);
+          -webkit-backdrop-filter: blur(20px);
+          border-top: 1px solid rgba(255, 255, 255, 0.85);
+          padding: 4rem 0 2.5rem;
+          margin-top: 4rem;
+        }
+        @media (max-width: 991.98px) {
+          .bento-card-tall {
+            min-height: 300px;
+          }
+        }
+      </style>
 
-            <div
-              class="row g-3 mt-4 pt-4 border-top border-secondary border-opacity-25"
-            >
-              <div class="col-4">
-                <div
-                  class="fs-3 fw-bold text-info"
-                  th:text="${hotelesPublicos != null and !hotelesPublicos.isEmpty() ? hotelesPublicos.size() : '4'}"
+      <div class="hero-luxury-wrapper">
+        <!-- 1. IMAGEN ARQUITECTÓNICA DE FONDO CON DIFUMINADO -->
+        <div class="hero-bg-photo"></div>
+
+        <div
+          class="container hero-showcase"
+          style="position: relative; z-index: 2"
+        >
+          <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+              <div class="hero-badge">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="#506266"
+                  stroke="#506266"
+                  stroke-width="2"
                 >
-                  4
-                </div>
-                <div class="small text-light">Sucursales Activas</div>
+                  <polygon
+                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+                  />
+                </svg>
+                Experiencia Cinco Estrellas en México
               </div>
-              <div class="col-4">
-                <div class="fs-3 fw-bold text-white">24/7</div>
-                <div class="small text-light">Asistente Luchito</div>
+              <h1 class="hero-title text-white">
+                Hospitalidad inteligente donde el
+                <span class="text-gradient-aurora">lujo y el confort</span> se
+                encuentran.
+              </h1>
+              <p
+                class="text-light fs-5 mb-4"
+                style="max-width: 610px; opacity: 0.92; line-height: 1.6"
+              >
+                Descubre nuestras sucursales exclusivas frente al mar y en el
+                corazón financiero, reserva en segundos o conversa con nuestro
+                Concierge con IA
+                <strong class="text-info">Luchito</strong> para diseñar tu
+                estancia ideal.
+              </p>
+              <div class="d-flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  class="btn btn-primary px-4 py-3 fw-bold"
+                  onclick="cambiarTabPublico('registro')"
+                >
+                  Reservar Ahora — Crear Cuenta
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline-light px-4 py-3 fw-semibold"
+                  onclick="cambiarTabPublico('login')"
+                >
+                  Acceso Huéspedes y Personal
+                </button>
               </div>
-            </div>
-          </div>
 
-          <!-- TARJETA ÚNICA DINÁMICA (ALTERNA SOLA ENTRE LOS TIPOS DE HABITACIÓN SIN CORTAR EL DIFUMINADO) -->
-          <div class="col-lg-5">
-            <div class="hotel-showcase-card p-3" id="dynamicHeroCard">
+              <!-- KPIs Rápidos de Confianza -->
               <div
-                class="hotel-card-img-wrapper rounded-4 mb-3"
-                style="height: 280px"
+                class="row g-3 mt-4 pt-4 border-top border-secondary border-opacity-25"
               >
-                <img
-                  id="dynRoomImg"
-                  src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1000&q=80"
-                  alt="Categoría de Habitación"
-                  style="
-                    transition:
-                      opacity 0.45s ease,
-                      transform 0.6s ease;
-                  "
-                />
-                <span class="hotel-city-badge" id="dynRoomBadge"
-                  >Suite Presidencial</span
-                >
-                <span
-                  id="dynRoomCapacidad"
-                  class="hotel-city-badge"
-                  style="
-                    left: auto;
-                    right: 14px;
-                    color: #34d399;
-                    border-color: rgba(52, 211, 153, 0.45);
-                  "
-                  >4 personas</span
-                >
-              </div>
-
-              <div
-                class="px-2 pb-1"
-                id="dynRoomTextContent"
-                style="transition: opacity 0.45s ease"
-              >
-                <div
-                  class="d-flex justify-content-between align-items-center mb-2"
-                >
-                  <!-- Usamos tus variables de color CSS correctas -->
-                  <h5
-                    class="fw-bold m-0"
-                    id="dynRoomTitle"
-                    style="color: #263336"
+                <div class="col-4 col-sm-3">
+                  <div
+                    class="fs-3 fw-bold text-info"
+                    th:text="${hotelesPublicos != null and !hotelesPublicos.isEmpty() ? hotelesPublicos.size() : '4'}"
                   >
-                    Suite Presidencial
-                  </h5>
-                  <div class="text-end">
-                    <span
-                      class="fs-5 fw-bold"
-                      id="dynRoomPrice"
-                      style="color: #506266"
-                      >$3,200.00</span
+                    2
+                  </div>
+                  <div class="small text-light">Sucursales Activas</div>
+                </div>
+                <div class="col-4 col-sm-3">
+                  <div class="fs-3 fw-bold text-white">24/7</div>
+                  <div class="small text-light">Concierge Luchito IA</div>
+                </div>
+                <div class="col-4 col-sm-3">
+                  <div class="fs-3 fw-bold text-info">4.9 ★</div>
+                  <div class="small text-light">Calificación Huéspedes</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TARJETA DINÁMICA DE HABITACIÓN DESTACADA (MANTIENE TU ROTADOR AUTOMÁTICO) -->
+            <div class="col-lg-5">
+              <div class="hotel-showcase-card p-3" id="dynamicHeroCard">
+                <div
+                  class="hotel-card-img-wrapper rounded-4 mb-3"
+                  style="height: 280px"
+                >
+                  <img
+                    id="dynRoomImg"
+                    src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1000&q=80"
+                    alt="Categoría de Habitación"
+                    style="
+                      transition:
+                        opacity 0.45s ease,
+                        transform 0.6s ease;
+                    "
+                  />
+                  <span class="hotel-city-badge" id="dynRoomBadge"
+                    >Suite Presidencial</span
+                  >
+                  <span
+                    id="dynRoomCapacidad"
+                    class="hotel-city-badge"
+                    style="left: auto; right: 14px"
+                    >4 personas</span
+                  >
+                </div>
+
+                <div
+                  class="px-2 pb-1"
+                  id="dynRoomTextContent"
+                  style="transition: opacity 0.45s ease"
+                >
+                  <div
+                    class="d-flex justify-content-between align-items-center mb-2"
+                  >
+                    <h5
+                      class="fw-bold m-0"
+                      id="dynRoomTitle"
+                      style="color: #263336"
                     >
-                    <small
-                      class="d-block"
-                      style="color: #7b8f8a; font-size: 0.75rem"
+                      Suite Presidencial
+                    </h5>
+                    <div class="text-end">
+                      <span
+                        class="fs-5 fw-bold"
+                        id="dynRoomPrice"
+                        style="color: #506266"
+                        >$3,200.00</span
+                      >
+                      <small
+                        class="d-block"
+                        style="color: #435458; font-size: 0.75rem"
+                      >
+                        MXN / noche</small
+                      >
+                    </div>
+                  </div>
+                  <p
+                    class="small mb-3"
+                    style="color: #435458; min-height: 42px"
+                    id="dynRoomDesc"
+                  >
+                    Suite de lujo para familias o grupos, incluye cama King,
+                    sala de estar y balcón.
+                  </p>
+
+                  <div
+                    class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top border-secondary border-opacity-25"
+                  >
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-secondary"
+                      id="btnInfoHabitacionDinamica"
+                      data-bs-toggle="modal"
+                      data-bs-target="#modalInfoHabitacion"
+                      onclick="cargarDatosModalHabitacion(this)"
                     >
-                      MXN / noche</small
-                    >
+                      Info de la habitación
+                    </button>
                   </div>
                 </div>
-                <p
-                  class="small mb-3"
-                  style="color: #506266; opacity: 0.9; min-height: 42px"
-                  id="dynRoomDesc"
-                >
-                  Suite de lujo para familias o grupos, incluye cama King, sala
-                  de estar y balcón.
-                </p>
+              </div>
 
-                <!-- NUEVO BOTÓN DE INFO -->
+              <!-- Datos ocultos generados por Thymeleaf desde la BD para alimentar la rotación automática -->
+              <div id="datosTiposHabitacion" class="d-none">
                 <div
-                  class="d-flex justify-content-end mt-2 pt-2 border-top border-secondary border-opacity-25"
-                >
-                  <button
-                    type="button"
-                    class="btn btn-sm btn-outline-secondary"
-                    id="btnInfoHabitacionDinamica"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalInfoHabitacion"
-                    onclick="cargarDatosModalHabitacion(this)"
+                  class="item-tipo-dato"
+                  th:each="t : ${tiposPublicos}"
+                  th:attr="
+                    data-nombre=${t.nombre},
+                    data-capacidad=${t.capacidad + (t.capacidad == 1 ? ' persona' : ' personas')},
+                    data-precio=${'$' + #numbers.formatDecimal(t.precioBase, 1, 'COMMA', 2, 'POINT')},
+                    data-descripcion=${t.descripcion},
+                    data-img=${#strings.containsIgnoreCase(t.nombre, 'suite') ? 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80' : (#strings.containsIgnoreCase(t.nombre, 'doble') ? 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80' : 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1000&q=80')}
+                  "
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. BARRA FLOTANTE QUICK-BOOKING (ESTILO RESORT DE LUJO) -->
+          <div class="quick-booking-bar">
+            <div class="row g-3 align-items-end">
+              <div class="col-12 col-md-3">
+                <label class="qb-label">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
                   >
-                    Info de la habitación
-                  </button>
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  Destino / Sucursal
+                </label>
+                <select class="form-select form-select-sm">
+                  <option value="">Todas las Propiedades</option>
+                  <option
+                    th:each="h : ${hotelesPublicos}"
+                    th:value="${h.id}"
+                    th:text="${h.name + ' (' + h.ciudad + ')'}"
+                  >
+                    Grand Resort Cancún
+                  </option>
+                </select>
+              </div>
+              <div class="col-6 col-md-2">
+                <label class="qb-label">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                  >
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                  Check-In
+                </label>
+                <input
+                  type="date"
+                  class="form-control form-control-sm"
+                  id="qbCheckIn"
+                />
+              </div>
+              <div class="col-6 col-md-2">
+                <label class="qb-label">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                  >
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <line x1="16" y1="2" x2="16" y2="6" />
+                    <line x1="8" y1="2" x2="8" y2="6" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                  </svg>
+                  Check-Out
+                </label>
+                <input
+                  type="date"
+                  class="form-control form-control-sm"
+                  id="qbCheckOut"
+                />
+              </div>
+              <div class="col-6 col-md-2">
+                <label class="qb-label">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                  >
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                  </svg>
+                  Huéspedes
+                </label>
+                <select class="form-select form-select-sm">
+                  <option>2 Adultos, 0 Niños</option>
+                  <option>1 Adulto</option>
+                  <option>2 Adultos, 2 Niños</option>
+                  <option>4 Adultos (Suite)</option>
+                </select>
+              </div>
+              <div class="col-6 col-md-3">
+                <button
+                  type="button"
+                  class="btn btn-primary w-100 py-2 fw-bold d-flex align-items-center justify-content-center gap-2"
+                  onclick="cambiarTabPublico('login')"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  Cotizar y Reservar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. CATÁLOGO DINÁMICO DE SUCURSALES (CENTRADO SIMÉTRICO) -->
+          <div class="mt-5 pt-5">
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2"
+            >
+              <div>
+                <span class="text-info fw-bold small text-uppercase"
+                  >Nuestras Propiedades Exclusivas</span
+                >
+                <h2 class="fw-bold text-white m-0">
+                  Sucursales POSADAS DEL SOL
+                </h2>
+              </div>
+              <p class="small text-muted m-0">
+                Ubicaciones estratégicas en los destinos más vibrantes de
+                México.
+              </p>
+            </div>
+
+            <div class="row g-4 justify-content-center">
+              <div
+                class="col-12 col-md-6 col-lg-6"
+                th:each="h, iterStat : ${hotelesPublicos}"
+              >
+                <div class="hotel-showcase-card">
+                  <div class="hotel-card-img-wrapper" style="height: 250px">
+                    <img
+                      th:src="${iterStat.index % 3 == 0 ? 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=80' : (iterStat.index % 3 == 1 ? 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=1000&q=80' : 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=1000&q=80')}"
+                      alt="Hotel POSADAS DEL SOL"
+                    />
+                    <span class="hotel-city-badge" th:text="${h.ciudad}"
+                      >Ciudad</span
+                    >
+                  </div>
+                  <div
+                    class="p-4 d-flex flex-column flex-grow-1 justify-content-between"
+                  >
+                    <div>
+                      <div
+                        class="d-flex justify-content-between align-items-start gap-2 mb-1"
+                      >
+                        <h4 class="fw-bold text-white m-0" th:text="${h.name}">
+                          Gran Hotel Centro
+                        </h4>
+                        <span class="badge bg-warning-subtle"
+                          >★★★★★ Resort</span
+                        >
+                      </div>
+                      <p
+                        class="text-light small mb-3"
+                        th:text="${'📍 ' + h.direccion}"
+                      >
+                        Dirección completa de la sucursal
+                      </p>
+                      <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="amenity-pill">Alberca Climatizada</span>
+                        <span class="amenity-pill">Restaurante de Autor</span>
+                      </div>
+                    </div>
+
+                    <div
+                      class="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center"
+                    >
+                      <span
+                        class="small fw-semibold"
+                        style="color: #506266"
+                        th:text="${'📞 ' + h.telefono}"
+                        >Teléfono</span
+                      >
+                      <div class="d-flex gap-2">
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-light px-3"
+                          data-bs-toggle="modal"
+                          data-bs-target="#modalInfoHotel"
+                          th:attr="data-nombre=${h.name}, data-ciudad=${h.ciudad}, data-direccion=${h.direccion}, data-telefono=${h.telefono}, data-correo=${h.email}, data-img=${iterStat.index % 3 == 0 ? 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80' : (iterStat.index % 3 == 1 ? 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80')}"
+                          onclick="cargarDatosModalHotel(this)"
+                        >
+                          Ver Ficha
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-primary px-3"
+                          onclick="cambiarTabPublico('login')"
+                        >
+                          Reservar aquí
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
+          </div>
 
-            <!-- Datos ocultos generados por Thymeleaf desde la BD para alimentar la rotación automática -->
-            <div id="datosTiposHabitacion" class="d-none">
+          <!-- 4. SANTUARIOS DE DESCANSO: GALERÍA DE HABITACIONES Y SUITES (DESDE LA BD) -->
+          <div class="mt-5 pt-5">
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2"
+            >
+              <div>
+                <span class="text-info fw-bold small text-uppercase"
+                  >Arquitectura Interior &amp; Confort</span
+                >
+                <h2 class="fw-bold text-white m-0">
+                  Nuestras Habitaciones y Suites
+                </h2>
+              </div>
+              <p class="small text-muted m-0">
+                Diseñadas con materiales orgánicos, aislamiento acústico y
+                domótica.
+              </p>
+            </div>
+
+            <div class="row g-4">
               <div
-                class="item-tipo-dato"
+                class="col-12 col-md-6 col-lg-4"
                 th:each="t : ${tiposPublicos}"
-                th:attr="
-                  data-nombre=${t.nombre},
-                  data-capacidad=${t.capacidad + (t.capacidad == 1 ? ' persona' : ' personas')},
-                  data-precio=${'$' + #numbers.formatDecimal(t.precioBase, 1, 'COMMA', 2, 'POINT')},
-                  data-descripcion=${t.descripcion},
-                  data-img=${#strings.containsIgnoreCase(t.nombre, 'suite') ? 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=1000&q=80' : (#strings.containsIgnoreCase(t.nombre, 'doble') ? 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80' : 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1000&q=80')}
-                "
-              ></div>
+              >
+                <div class="hotel-showcase-card">
+                  <div class="hotel-card-img-wrapper" style="height: 225px">
+                    <img
+                      th:src="${#strings.containsIgnoreCase(t.nombre, 'suite') ? 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=900&q=80' : (#strings.containsIgnoreCase(t.nombre, 'doble') ? 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=900&q=80' : 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=900&q=80')}"
+                      alt="Habitación de Lujo"
+                    />
+                    <span
+                      class="hotel-city-badge"
+                      th:text="${'Hasta ' + t.capacidad + (t.capacidad == 1 ? ' huésped' : ' huéspedes')}"
+                      >Capacidad</span
+                    >
+                  </div>
+                  <div
+                    class="p-4 d-flex flex-column flex-grow-1 justify-content-between"
+                  >
+                    <div>
+                      <div
+                        class="d-flex justify-content-between align-items-center mb-2"
+                      >
+                        <h5 class="fw-bold m-0" th:text="${t.nombre}">
+                          Categoría
+                        </h5>
+                        <div class="text-end">
+                          <span
+                            class="fs-5 fw-bold"
+                            style="color: #506266"
+                            th:text="${'$' + #numbers.formatDecimal(t.precioBase, 1, 'COMMA', 2, 'POINT')}"
+                            >$1,200.00</span
+                          >
+                          <small
+                            class="d-block text-muted"
+                            style="font-size: 0.7rem"
+                            >MXN / noche</small
+                          >
+                        </div>
+                      </div>
+                      <p
+                        class="small text-muted mb-3"
+                        th:text="${t.descripcion}"
+                      >
+                        Descripción detallada de la categoría.
+                      </p>
+                      <div class="d-flex flex-wrap gap-1 mb-3">
+                        <span class="amenity-pill">Wi-Fi 6 Alta Velocidad</span>
+                        <span class="amenity-pill">Clima Inteligente</span>
+                        <span class="amenity-pill">Cafetera Espresso</span>
+                      </div>
+                    </div>
+
+                    <div
+                      class="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center"
+                    >
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary"
+                        data-bs-toggle="modal"
+                        data-bs-target="#modalInfoHabitacion"
+                        th:attr="
+                          data-nombre=${t.nombre},
+                          data-capacidad=${t.capacidad + (t.capacidad == 1 ? ' persona' : ' personas')},
+                          data-precio=${'$' + #numbers.formatDecimal(t.precioBase, 1, 'COMMA', 2, 'POINT')},
+                          data-descripcion=${t.descripcion},
+                          data-img=${#strings.containsIgnoreCase(t.nombre, 'suite') ? 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80' : (#strings.containsIgnoreCase(t.nombre, 'doble') ? 'https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=1000&q=80' : 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?auto=format&fit=crop&w=1000&q=80')}
+                        "
+                        onclick="cargarDatosModalHabitacion(this)"
+                      >
+                        Detalles
+                      </button>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-primary px-3"
+                        onclick="cambiarTabPublico('registro')"
+                      >
+                        Elegir Habitación
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
 
-        <!-- CATÁLOGO DINÁMICO DE HOTELES DESDE LA BD -->
-        <div class="mt-5 pt-4 pb-5">
-          <div class="mb-4">
-            <span class="text-info fw-bold small text-uppercase"
-              >Nuestras Propiedades</span
-            >
-            <h2 class="fw-bold text-white m-0">Sucursales POSADAS DEL SOL</h2>
-          </div>
+          <!-- 5. BENTO GRID DE EXPERIENCIAS Y AMENIDADES CINCO ESTRELLAS -->
+          <div class="mt-5 pt-5">
+            <div class="mb-4">
+              <span class="text-info fw-bold small text-uppercase"
+                >Estilo de Vida &amp; Bienestar</span
+              >
+              <h2 class="fw-bold text-white m-0">Experiencias Inolvidables</h2>
+            </div>
 
-          <div class="row g-4">
-            <div
-              class="col-12 col-md-6 col-lg-4"
-              th:each="h, iterStat : ${hotelesPublicos}"
-            >
-              <div class="hotel-showcase-card">
-                <div class="hotel-card-img-wrapper">
+            <div class="row g-4">
+              <!-- Tarjeta Grande Izquierda: Infinity Pool -->
+              <div class="col-12 col-lg-6">
+                <div class="bento-card bento-card-tall">
                   <img
-                    th:src="${iterStat.index % 3 == 0 ? 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80' : (iterStat.index % 3 == 1 ? 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80')}"
-                    alt="Hotel POSADAS DEL SOL"
+                    class="bento-bg-img"
+                    src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=80"
+                    alt="Infinity Pool"
                   />
-                  <span class="hotel-city-badge" th:text="${h.ciudad}"
-                    >Ciudad</span
-                  >
-                </div>
-                <div
-                  class="p-4 d-flex flex-column flex-grow-1 justify-content-between"
-                >
-                  <div>
-                    <h5 class="fw-bold text-white mb-1" th:text="${h.name}">
-                      Gran Hotel Centro
-                    </h5>
-                    <p
-                      class="text-light small mb-3"
-                      style="opacity: 0.85"
-                      th:text="${h.direccion}"
+                  <div class="bento-glass-overlay">
+                    <span class="badge bg-warning-subtle mb-2"
+                      >Exclusivo Huéspedes</span
                     >
-                      Dirección completa de la sucursal
+                    <h4 class="fw-bold m-0 mb-1">
+                      Infinity Pool &amp; Sun Deck
+                    </h4>
+                    <p class="small m-0">
+                      Albercas panorámicas climatizadas con servicio de
+                      mixología artesanal y cabañas privadas frente al
+                      horizonte.
                     </p>
                   </div>
-                  <!-- CÓDIGO MODIFICADO -->
+                </div>
+              </div>
+
+              <!-- Columna Derecha con 2 filas -->
+              <div class="col-12 col-lg-6">
+                <div class="row g-4">
+                  <!-- Spa Botánico -->
+                  <div class="col-12 col-sm-6">
+                    <div class="bento-card">
+                      <img
+                        class="bento-bg-img"
+                        src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?auto=format&fit=crop&w=800&q=80"
+                        alt="Spa Botánico"
+                      />
+                      <div class="bento-glass-overlay">
+                        <h6 class="fw-bold m-0 mb-1">Spa Botánico</h6>
+                        <p class="small m-0" style="font-size: 0.78rem">
+                          Circuitos de hidroterapia, sauna finlandés y rituales
+                          relajantes.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Alta Gastronomía -->
+                  <div class="col-12 col-sm-6">
+                    <div class="bento-card">
+                      <img
+                        class="bento-bg-img"
+                        src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=800&q=80"
+                        alt="Gastronomía de Autor"
+                      />
+                      <div class="bento-glass-overlay">
+                        <h6 class="fw-bold m-0 mb-1">Cocina de Autor</h6>
+                        <p class="small m-0" style="font-size: 0.78rem">
+                          Ingredientes locales de temporada y cava internacional
+                          24h.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Tarjeta Destacada: Concierge IA Luchito -->
+                  <div class="col-12">
+                    <div
+                      class="bento-card"
+                      style="
+                        background: linear-gradient(
+                          135deg,
+                          rgba(80, 98, 102, 0.88) 0%,
+                          rgba(38, 51, 54, 0.94) 100%
+                        );
+                      "
+                    >
+                      <div
+                        class="w-100 d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 position-relative"
+                        style="z-index: 2"
+                      >
+                        <div>
+                          <span class="badge bg-warning-subtle mb-2"
+                            >Innovación Hotelera</span
+                          >
+                          <h4
+                            class="fw-bold m-0 mb-1"
+                            style="color: #f5dd9d !important"
+                          >
+                            Asistente Virtual IA "Luchito" 24/7
+                          </h4>
+                          <p
+                            class="small m-0"
+                            style="color: #faf8f5 !important; opacity: 0.9"
+                          >
+                            Cotiza fechas con tarifas dinámicas, consulta
+                            habitaciones por piso o modifica tu reservación
+                            conversando por voz o texto en tiempo real.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          class="btn btn-primary flex-shrink-0 px-4 py-2 fw-bold"
+                          style="
+                            background: #f5dd9d !important;
+                            color: #263336 !important;
+                            border-color: #f5dd9d !important;
+                          "
+                          onclick="cambiarTabPublico('login')"
+                        >
+                          Probar Asistente →
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. RESEÑAS VERIFICADAS DE HUÉSPEDES DISTINGUIDOS -->
+          <div class="mt-5 pt-5 pb-3">
+            <div class="text-center mb-4">
+              <span class="text-info fw-bold small text-uppercase"
+                >Voces de Nuestros Huéspedes</span
+              >
+              <h2 class="fw-bold text-white m-0">
+                Experiencias Cinco Estrellas
+              </h2>
+            </div>
+
+            <div class="row g-4">
+              <div class="col-12 col-md-4">
+                <div class="hotel-showcase-card p-4 justify-content-between">
+                  <div>
+                    <div
+                      class="mb-2"
+                      style="color: #d49b27; letter-spacing: 2px"
+                    >
+                      ★★★★★
+                    </div>
+                    <p class="small fst-italic mb-3">
+                      "Reservar con Luchito IA fue impresionante; en menos de un
+                      minuto me recomendó una Suite en Cancún libre para mis
+                      fechas y me envió mi folio por correo."
+                    </p>
+                  </div>
                   <div
-                    class="pt-3 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center"
+                    class="d-flex align-items-center gap-2 pt-3 border-top border-secondary border-opacity-25"
                   >
-                    <div class="d-flex gap-2">
-                      <!-- Botón que abre el modal y pasa los datos -->
-                      <button
-                        type="button"
-                        class="btn btn-sm btn-outline-light"
-                        data-bs-toggle="modal"
-                        data-bs-target="#modalInfoHotel"
-                        th:attr="data-nombre=${h.name}, data-ciudad=${h.ciudad}, data-direccion=${h.direccion}, data-telefono=${h.telefono}, data-correo=${h.email}, data-img=${iterStat.index % 3 == 0 ? 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=800&q=80' : (iterStat.index % 3 == 1 ? 'https://images.unsplash.com/photo-1582719508461-905c673771fd?auto=format&fit=crop&w=800&q=80' : 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=800&q=80')}"
-                        onclick="cargarDatosModalHotel(this)"
+                    <div
+                      class="rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                      style="
+                        width: 36px;
+                        height: 36px;
+                        background: #506266;
+                        color: #f5dd9d;
+                      "
+                    >
+                      VR
+                    </div>
+                    <div>
+                      <div class="fw-bold small">Valeria Robles</div>
+                      <small class="text-muted" style="font-size: 0.72rem"
+                        >Huésped VIP · Grand Resort Cancún</small
                       >
-                        Info
-                      </button>
-                      <button
-                        type="button"
-                        class="btn btn-sm btn-primary"
-                        onclick="cambiarTabPublico('login')"
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <div class="hotel-showcase-card p-4 justify-content-between">
+                  <div>
+                    <div
+                      class="mb-2"
+                      style="color: #d49b27; letter-spacing: 2px"
+                    >
+                      ★★★★★
+                    </div>
+                    <p class="small fst-italic mb-3">
+                      "La arquitectura interior de City Plaza CDMX tiene una paz
+                      increíble. El check-in en mostrador fue inmediato y las
+                      instalaciones son de primer nivel."
+                    </p>
+                  </div>
+                  <div
+                    class="d-flex align-items-center gap-2 pt-3 border-top border-secondary border-opacity-25"
+                  >
+                    <div
+                      class="rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                      style="
+                        width: 36px;
+                        height: 36px;
+                        background: #7b8f8a;
+                        color: #ffffff;
+                      "
+                    >
+                      CM
+                    </div>
+                    <div>
+                      <div class="fw-bold small">Carlos Mendoza</div>
+                      <small class="text-muted" style="font-size: 0.72rem"
+                        >Viaje Ejecutivo · City Plaza CDMX</small
                       >
-                        Reservar
-                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-4">
+                <div class="hotel-showcase-card p-4 justify-content-between">
+                  <div>
+                    <div
+                      class="mb-2"
+                      style="color: #d49b27; letter-spacing: 2px"
+                    >
+                      ★★★★★
+                    </div>
+                    <p class="small fst-italic mb-3">
+                      "Me encantó la transparencia en las tarifas y la atención
+                      personalizada. Recibimos un cupón de lealtad VIP para
+                      nuestra próxima estancia familiar."
+                    </p>
+                  </div>
+                  <div
+                    class="d-flex align-items-center gap-2 pt-3 border-top border-secondary border-opacity-25"
+                  >
+                    <div
+                      class="rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                      style="
+                        width: 36px;
+                        height: 36px;
+                        background: #92a68a;
+                        color: #263336;
+                      "
+                    >
+                      AL
+                    </div>
+                    <div>
+                      <div class="fw-bold small">Ana Laura Soto</div>
+                      <small class="text-muted" style="font-size: 0.72rem"
+                        >Estancia Familiar · Suite Presidencial</small
+                      >
                     </div>
                   </div>
                 </div>
@@ -329,6 +1011,109 @@
           </div>
         </div>
       </div>
+
+      <!-- 7. FOOTER EDITORIAL DE LUJO -->
+      <footer class="luxury-footer">
+        <div class="container">
+          <div
+            class="row g-4 pb-4 border-bottom border-secondary border-opacity-25"
+          >
+            <div class="col-12 col-lg-5">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <div
+                  style="
+                    width: 38px;
+                    height: 38px;
+                    border-radius: 10px;
+                    background: #506266;
+                    border: 1px solid #92a68a;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#F5DD9D"
+                    stroke-width="2"
+                  >
+                    <path d="M3 21h18" />
+                    <path d="M5 21V7l8-4v18" />
+                    <path d="M19 21V11l-6-4" />
+                  </svg>
+                </div>
+                <span
+                  class="fw-bold fs-5"
+                  style="letter-spacing: 1.5px; color: #263336"
+                  >POSADAS DEL SOL</span
+                >
+              </div>
+              <p class="small text-muted mb-0" style="max-width: 380px">
+                Colección de Hoteles &amp; Suites de Lujo en México.
+                Hospitalidad contemporánea impulsada por inteligencia
+                artificial.
+              </p>
+            </div>
+
+            <div class="col-6 col-lg-3">
+              <h6
+                class="fw-bold text-uppercase small mb-3"
+                style="color: #506266; letter-spacing: 0.06em"
+              >
+                Horarios Oficiales
+              </h6>
+              <div class="small text-muted mb-1">
+                <strong>Check-In:</strong> A partir de las 15:00 hrs
+              </div>
+              <div class="small text-muted mb-1">
+                <strong>Check-Out:</strong> Hasta las 12:00 hrs
+              </div>
+              <div class="small text-muted">
+                <strong>Concierge Luchito IA:</strong> Activo 24/7
+              </div>
+            </div>
+
+            <div class="col-6 col-lg-4">
+              <h6
+                class="fw-bold text-uppercase small mb-3"
+                style="color: #506266; letter-spacing: 0.06em"
+              >
+                Accesos Rápidos
+              </h6>
+              <div class="d-flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-secondary"
+                  onclick="cambiarTabPublico('login')"
+                >
+                  Iniciar Sesión
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-primary"
+                  onclick="cambiarTabPublico('registro')"
+                >
+                  Crear Cuenta de Huésped
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="d-flex flex-wrap justify-content-between align-items-center pt-3 small text-muted"
+          >
+            <div>
+              © 2026 POSADAS DEL SOL Hotels &amp; Suites. Todos los derechos
+              reservados.
+            </div>
+            <div>Pagos protegidos · Confirmación inmediata por correo</div>
+          </div>
+        </div>
+      </footer>
     </section>
 
     <!-- SECCIÓN 2: INICIAR SESIÓN -->
@@ -710,6 +1495,17 @@
       document.addEventListener("DOMContentLoaded", function () {
         const initialTab = /*[[${activeTab}]]*/ "login";
         const path = window.location.pathname;
+        const hoy = new Date();
+        const manana = new Date(hoy);
+        manana.setDate(hoy.getDate() + 1);
+        if (document.getElementById("qbCheckIn"))
+          document.getElementById("qbCheckIn").value = hoy
+            .toISOString()
+            .split("T")[0];
+        if (document.getElementById("qbCheckOut"))
+          document.getElementById("qbCheckOut").value = manana
+            .toISOString()
+            .split("T")[0];
         if (path.includes("registro")) cambiarTabPublico("registro", false);
         else if (
           path === "/" ||

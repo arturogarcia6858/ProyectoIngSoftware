@@ -26,6 +26,7 @@ import com.proyecto_ing_software.proyecto.models.Reservacion;
 import com.proyecto_ing_software.proyecto.models.Tipos_Habitacion;
 import com.proyecto_ing_software.proyecto.models.Usuario;
 import com.proyecto_ing_software.proyecto.repository.ConversacionUsuarioRepository;
+import com.proyecto_ing_software.proyecto.repository.CuponDescuentoRepository;
 import com.proyecto_ing_software.proyecto.repository.HabitacionesRepository;
 import com.proyecto_ing_software.proyecto.repository.HotelesRepository;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
@@ -57,8 +58,12 @@ public class ControllerGerente {
 
         @Autowired
         private EmailService emailService;
+
         @Autowired
         private TarifaTemporadaRepository tarifaTemporadaRepo;
+
+        @Autowired
+        private CuponDescuentoRepository cuponRepo;
 
         public record CategoriaMetricaDTO(
                         Integer idTipo,
@@ -542,6 +547,18 @@ public class ControllerGerente {
                                         codigoCupon.trim().toUpperCase(),
                                         porcentajeDescuento,
                                         mensajePersonalizado.trim());
+                        String codigoLimpio = codigoCupon.trim().toUpperCase();
+                        com.proyecto_ing_software.proyecto.models.CuponDescuento cupon = cuponRepo
+                                        .findByCodigoIgnoreCase(codigoLimpio)
+                                        .orElse(new com.proyecto_ing_software.proyecto.models.CuponDescuento());
+
+                        cupon.setCodigo(codigoLimpio);
+                        cupon.setCorreoAsociado(correoDestino.trim().toLowerCase());
+                        cupon.setPorcentajeDescuento(porcentajeDescuento);
+                        cupon.setFechaExpiracion(LocalDate.now().plusDays(30));
+                        cupon.setUsado(false);
+                        cupon.setFolioReservacionCanjeada(null);
+                        cuponRepo.save(cupon);
                         redirectAttributes.addFlashAttribute("exito",
                                         "Promoción VIP (" + codigoCupon.toUpperCase() + " -" + porcentajeDescuento
                                                         + "%) enviada por correo exitosamente a " + nombreDestino + " ("
