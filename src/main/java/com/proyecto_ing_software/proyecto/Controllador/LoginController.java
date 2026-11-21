@@ -78,7 +78,7 @@ public class LoginController {
     public String mostrarRegistroCliente(Model model) {
         cargarCatalogoPublico(model);
         model.addAttribute("activeTab", "registro");
-        return "registro";
+        return "login";
     }
 
     @GetMapping("/error")
