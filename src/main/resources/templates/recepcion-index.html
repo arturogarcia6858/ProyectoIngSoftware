@@ -235,6 +235,35 @@
                           th:text="${r.estatusPago}"
                         ></span>
                       </td>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary me-1"
+                        title="Ver detalles completos"
+                        th:attr="
+                            data-folio=${r.folio},
+                            data-huesped=${r.nombreHuesped},
+                            data-telefono=${r.telefonoHuesped != null ? r.telefonoHuesped : 'No registrado'},
+                            data-correo=${r.correoHuesped != null ? r.correoHuesped : 'No registrado'},
+                            data-hotel=${r.hotel != null ? r.hotel.name : 'S/N'},
+                            data-habitacion=${r.habitacion != null ? r.habitacion.numero : 'S/N'},
+                            data-categoria=${r.habitacion != null and r.habitacion.tipoHabitacion != null ? r.habitacion.tipoHabitacion.nombre : 'General'},
+                            data-llegada=${r.fechaLlegada},
+                            data-salida=${r.fechaSalida},
+                            data-noches=${r.noches},
+                            data-adultos=${r.adultos},
+                            data-ninos=${r.ninos != null ? r.ninos : 0},
+                            data-tarifa=${r.tarifaNoche != null ? #numbers.formatDecimal(r.tarifaNoche, 1, 'COMMA', 2, 'POINT') : '0.00'},
+                            data-extras=${r.cargosExtra != null ? #numbers.formatDecimal(r.cargosExtra, 1, 'COMMA', 2, 'POINT') : '0.00'},
+                            data-total=${r.total != null ? #numbers.formatDecimal(r.total, 1, 'COMMA', 2, 'POINT') : '0.00'},
+                            data-pendiente=${r.pendiente != null ? #numbers.formatDecimal(r.pendiente, 1, 'COMMA', 2, 'POINT') : '0.00'},
+                            data-pago=${r.estatusPago},
+                            data-estancia=${r.estatusEstancia != null ? r.estatusEstancia : 'Confirmada'},
+                            data-notas=${(r.notasPeticiones != null and !#strings.isEmpty(r.notasPeticiones)) ? r.notasPeticiones : 'Sin peticiones especiales'}
+                          "
+                        onclick="abrirModalDetalleReserva(this)"
+                      >
+                        Detalles
+                      </button>
                       <td class="text-center">
                         <button
                           type="button"

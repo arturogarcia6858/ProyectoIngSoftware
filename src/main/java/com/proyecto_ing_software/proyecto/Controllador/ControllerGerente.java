@@ -26,6 +26,7 @@ import com.proyecto_ing_software.proyecto.models.Reservacion;
 import com.proyecto_ing_software.proyecto.models.Tipos_Habitacion;
 import com.proyecto_ing_software.proyecto.models.Usuario;
 import com.proyecto_ing_software.proyecto.repository.ConversacionUsuarioRepository;
+import com.proyecto_ing_software.proyecto.repository.CuponDescuentoRepository;
 import com.proyecto_ing_software.proyecto.repository.HabitacionesRepository;
 import com.proyecto_ing_software.proyecto.repository.HotelesRepository;
 import com.proyecto_ing_software.proyecto.repository.ReservacionRepository;
@@ -57,8 +58,12 @@ public class ControllerGerente {
 
         @Autowired
         private EmailService emailService;
+
         @Autowired
         private TarifaTemporadaRepository tarifaTemporadaRepo;
+
+        @Autowired
+        private CuponDescuentoRepository cuponRepo;
 
         public record CategoriaMetricaDTO(
                         Integer idTipo,
@@ -116,6 +121,22 @@ public class ControllerGerente {
                         usuarioRepository.findByEmail(auth.getName())
                                         .ifPresent(u -> model.addAttribute("usuario", u));
                 }
+        }
+
+        private List<Integer> obtenerAniosDisponiblesDinamicos(List<Reservacion> todasReservas) {
+                java.util.Set<Integer> aniosSet = new java.util.TreeSet<>(Comparator.reverseOrder());
+                int anioActual = LocalDate.now().getYear();
+                for (int a = 2021; a <= anioActual; a++) {
+                        aniosSet.add(a);
+                }
+                if (todasReservas != null) {
+                        for (Reservacion r : todasReservas) {
+                                if (r.getFechaLlegada() != null) {
+                                        aniosSet.add(r.getFechaLlegada().getYear());
+                                }
+                        }
+                }
+                return new ArrayList<>(aniosSet);
         }
 
         @GetMapping("/gerencia")
@@ -299,7 +320,7 @@ public class ControllerGerente {
                 model.addAttribute("chartSucursalesExtras", sucursalesExtras);
                 model.addAttribute("chartCategoriasNoches", new ArrayList<>(nochesPorCategoria.values()));
 
-                model.addAttribute("aniosDisponibles", List.of(2026, 2025, 2024, 2023, 2022, 2021));
+                model.addAttribute("aniosDisponibles", obtenerAniosDisponiblesDinamicos(todasReservas));
                 model.addAttribute("anioSel", anioSeleccionado);
                 model.addAttribute("anioAnterior", anioAnterior);
                 model.addAttribute("idHotelSel", idHotel);
@@ -526,6 +547,18 @@ public class ControllerGerente {
                                         codigoCupon.trim().toUpperCase(),
                                         porcentajeDescuento,
                                         mensajePersonalizado.trim());
+                        String codigoLimpio = codigoCupon.trim().toUpperCase();
+                        com.proyecto_ing_software.proyecto.models.CuponDescuento cupon = cuponRepo
+                                        .findByCodigoIgnoreCase(codigoLimpio)
+                                        .orElse(new com.proyecto_ing_software.proyecto.models.CuponDescuento());
+
+                        cupon.setCodigo(codigoLimpio);
+                        cupon.setCorreoAsociado(correoDestino.trim().toLowerCase());
+                        cupon.setPorcentajeDescuento(porcentajeDescuento);
+                        cupon.setFechaExpiracion(LocalDate.now().plusDays(30));
+                        cupon.setUsado(false);
+                        cupon.setFolioReservacionCanjeada(null);
+                        cuponRepo.save(cupon);
                         redirectAttributes.addFlashAttribute("exito",
                                         "Promoción VIP (" + codigoCupon.toUpperCase() + " -" + porcentajeDescuento
                                                         + "%) enviada por correo exitosamente a " + nombreDestino + " ("
@@ -682,9 +715,11 @@ public class ControllerGerente {
                                 ((double) sumNoches / (numCuartosDisponibles * diasDelAnio)) * 100.0);
 
                 // 2. CONSTRUIR TABLA COMPARATIVA MULTIANUAL (2021 - 2026)
+                // 2. CONSTRUIR TABLA COMPARATIVA MULTIANUAL DINÁMICA (Incluye 2027+ si hay
+                // reservas)
+                List<Integer> aniosDinamicos = obtenerAniosDisponiblesDinamicos(todasReservas);
                 List<FilaReporteAnualDTO> tablaMultianual = new ArrayList<>();
-                int[] aniosHistoricos = { 2026, 2025, 2024, 2023, 2022, 2021 };
-                for (int a : aniosHistoricos) {
+                for (int a : aniosDinamicos) {
                         List<Reservacion> reservasAnio = todasReservas.stream()
                                         .filter(r -> r.getFechaLlegada() != null && r.getFechaLlegada().getYear() == a)
                                         .filter(r -> idHotel == null || (r.getHotel() != null
@@ -711,6 +746,8 @@ public class ControllerGerente {
                         tablaMultianual.add(new FilaReporteAnualDTO(
                                         a, efecA, cancA, nochesA, hospA, extrasA, totalA, adrA, ticketProm));
                 }
+
+                model.addAttribute("aniosDisponibles", aniosDinamicos);
 
                 model.addAttribute("aniosDisponibles", List.of(2026, 2025, 2024, 2023, 2022, 2021));
                 model.addAttribute("anioSel", anioSeleccionado);

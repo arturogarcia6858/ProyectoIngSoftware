@@ -1416,78 +1416,6 @@ body.en-vista-chat .boton-luchito-fijo-global {
         min-height: 44px;
     }
 
-    .table-responsive {
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        overflow: visible !important;
-    }
-
-    .table,
-    .table tbody {
-        display: block !important;
-        width: 100% !important;
-    }
-
-    .table thead {
-        display: none !important;
-    }
-
-    .table tbody tr:not(.empty-table-row) {
-        display: block !important;
-        background: #FFFFFF !important;
-        border: 1px solid #BCC499 !important;
-        border-left: 4px solid #506266 !important;
-        border-radius: 14px !important;
-        padding: 0.85rem 1rem !important;
-        margin-bottom: 0.95rem !important;
-        box-shadow: 0 6px 16px rgba(80, 98, 102, 0.08) !important;
-        overflow: hidden !important;
-    }
-
-    /* PUNTO 3: Evitar que correos o textos largos se salgan de la tarjeta */
-    .table tbody tr:not(.empty-table-row) td {
-        display: flex !important;
-        justify-content: space-between !important;
-        align-items: center !important;
-        gap: 0.65rem !important;
-        text-align: right !important;
-        padding: 0.55rem 0 !important;
-        border: none !important;
-        border-bottom: 1px dashed rgba(188, 196, 153, 0.55) !important;
-        background: transparent !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        overflow-wrap: anywhere !important;
-        word-break: break-word !important;
-    }
-
-    .table tbody tr:not(.empty-table-row) td:last-child {
-        border-bottom: none !important;
-        padding-top: 0.75rem !important;
-        padding-bottom: 0.15rem !important;
-    }
-
-    .table tbody tr:not(.empty-table-row) td::before {
-        content: attr(data-label);
-        font-size: 0.7rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-        color: #506266;
-        text-align: left;
-        flex: 0 0 38%;
-        max-width: 38%;
-    }
-
-    .table tbody tr.empty-table-row,
-    .table tbody tr.empty-table-row td {
-        display: block !important;
-        width: 100% !important;
-        background: #FFFFFF !important;
-        border-radius: 14px !important;
-        text-align: center !important;
-    }
 
     /* PUNTO 1: Espacio superior suficiente en el Inicio móvil para que la etiqueta amarilla no se recorte */
     .public-navbar {
@@ -2160,4 +2088,375 @@ body.en-vista-chat .boton-luchito-fijo-global {
         transform: scaleX(0.86);
         opacity: 0.18;
     }
+}
+
+/* ==========================================================================
+   TEMA GLOBAL "GLASSY" (GLASSMORPHISM BOUTIQUE ORGÁNICO + ALTO CONTRASTE)
+   ========================================================================== */
+
+/* 1. Fondo Ambiental Rico en Luz (Permite que el blur se note en todas las vistas) */
+html,
+body {
+    background-color: #F3EFE6 !important;
+    background-image:
+        radial-gradient(circle at 12% 18%, rgba(245, 221, 157, 0.48) 0%, transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(123, 143, 138, 0.38) 0%, transparent 48%),
+        radial-gradient(circle at 50% 85%, rgba(146, 166, 138, 0.36) 0%, transparent 50%),
+        radial-gradient(circle at 20% 80%, rgba(188, 196, 153, 0.35) 0%, transparent 45%) !important;
+    background-attachment: fixed !important;
+    color: #263336 !important;
+}
+
+.blob-container .bg-blob {
+    filter: blur(65px) !important;
+    opacity: 0.72 !important;
+}
+
+/* 2. Blindaje de Contraste de Texto Global */
+body,
+main,
+.main-card,
+.form-card,
+.content-card,
+.panel-card,
+.kpi-card,
+.filter-card,
+.hotel-showcase-card,
+.login-glass-card,
+.assistant-message,
+.custom-dark-modal,
+.modal-content {
+    color: #263336 !important;
+}
+
+/* Evitar letras blancas invisibles sobre tarjetas de cristal claro */
+main .text-white:not(.badge):not(.btn):not(.hotel-city-badge),
+main .text-light:not(.badge):not(.btn):not(.hotel-city-badge),
+.public-portal-body .text-white:not(.badge):not(.btn):not(.hotel-city-badge),
+.public-portal-body .text-light:not(.badge):not(.btn):not(.hotel-city-badge),
+.login-glass-card .text-white,
+.login-glass-card .text-light,
+.chat-sidebar .text-light,
+.chat-sidebar .text-white {
+    color: #263336 !important;
+}
+
+/* Subtítulos, etiquetas secundarias y textos de apoyo siempre legibles */
+.text-muted,
+.text-secondary,
+small,
+.kpi-label,
+.sidebar-group-label,
+.sidebar-section-title {
+    color: #435458 !important;
+    font-weight: 600;
+}
+
+.text-info {
+    color: #3d4c4f !important;
+    font-weight: 700;
+}
+
+/* Mantener texto claro/dorado únicamente sobre fondos oscuros (Botones, Banner, Mensaje Usuario) */
+.hotel-banner *,
+.user-message,
+.user-message *,
+.ai-chart-card,
+.ai-chart-card .ai-chart-title,
+.btn-primary,
+.btn-login-custom,
+.btn-nuevo-chat,
+.public-tab-pill.active,
+.nav-btn.active,
+.hotel-city-badge {
+    color: #FDFDFD !important;
+}
+
+.hotel-banner .hotel-brand-title,
+.user-message strong,
+.ai-chart-card .ai-chart-subtitle {
+    color: #F5DD9D !important;
+}
+
+/* 3. Navbar Público y Sidebars de Cristal Esmerilado */
+.public-navbar {
+    background: rgba(255, 255, 255, 0.42) !important;
+    backdrop-filter: blur(20px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.72) !important;
+    box-shadow: 0 8px 32px rgba(38, 51, 54, 0.08) !important;
+}
+
+.public-tab-pill {
+    background: rgba(255, 255, 255, 0.5) !important;
+    backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+    color: #263336 !important;
+    box-shadow: 0 2px 10px rgba(80, 98, 102, 0.06) !important;
+}
+
+.public-tab-pill:hover {
+    background: rgba(255, 255, 255, 0.78) !important;
+    color: #182022 !important;
+    transform: translateY(-1px);
+}
+
+.public-tab-pill.active {
+    background: rgba(80, 98, 102, 0.88) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.45) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 6px 18px rgba(80, 98, 102, 0.28) !important;
+}
+
+aside:not(.chat-sidebar),
+.chat-sidebar {
+    background: linear-gradient(180deg,
+            rgba(255, 255, 255, 0.48) 0%,
+            rgba(243, 239, 230, 0.42) 100%) !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.72) !important;
+    box-shadow: 6px 0 28px rgba(38, 51, 54, 0.06) !important;
+}
+
+.nav-btn {
+    color: #263336 !important;
+    border: 1px solid transparent;
+}
+
+.nav-btn:hover {
+    background: rgba(255, 255, 255, 0.58) !important;
+    border-color: rgba(255, 255, 255, 0.85) !important;
+    color: #182022 !important;
+    box-shadow: 0 4px 14px rgba(80, 98, 102, 0.08);
+}
+
+.nav-btn.active {
+    background: linear-gradient(135deg, rgba(80, 98, 102, 0.92), rgba(38, 51, 54, 0.92)) !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 8px 20px rgba(80, 98, 102, 0.28) !important;
+}
+
+/* 4. Tarjetas Principales, Paneles, KPIs, Login y Catálogo (Bisel de Cristal) */
+.main-card,
+.form-card,
+.content-card,
+.login-glass-card,
+.hotel-showcase-card {
+    background: linear-gradient(135deg,
+            rgba(255, 255, 255, 0.62) 0%,
+            rgba(243, 239, 230, 0.42) 100%) !important;
+    backdrop-filter: blur(22px) saturate(170%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(170%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.78) !important;
+    border-right-color: rgba(255, 255, 255, 0.45) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.45) !important;
+    box-shadow:
+        0 20px 48px rgba(38, 51, 54, 0.11),
+        inset 0 1px 2px rgba(255, 255, 255, 0.92) !important;
+}
+
+.panel-card,
+.kpi-card,
+.filter-card,
+.card {
+    background: linear-gradient(145deg,
+            rgba(255, 255, 255, 0.56) 0%,
+            rgba(250, 248, 245, 0.38) 100%) !important;
+    backdrop-filter: blur(16px) saturate(150%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+    box-shadow:
+        0 10px 28px rgba(38, 51, 54, 0.07),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85) !important;
+}
+
+.kpi-card {
+    border-left: 4px solid #506266 !important;
+}
+
+/* 5. Inputs, Selects y Buscadores Translúcidos con Letra Oscura Nítida */
+.form-control,
+.form-select,
+.search-box-dark {
+    background: rgba(255, 255, 255, 0.62) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(123, 143, 138, 0.42) !important;
+    color: #182022 !important;
+    font-weight: 500;
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02), 0 2px 8px rgba(80, 98, 102, 0.04) !important;
+}
+
+.form-control::placeholder,
+.search-box-dark input::placeholder,
+.chat-input-field::placeholder {
+    color: #506266 !important;
+    opacity: 0.78 !important;
+}
+
+.form-control:focus,
+.form-select:focus,
+.search-box-dark:focus-within {
+    background: rgba(255, 255, 255, 0.88) !important;
+    border-color: #506266 !important;
+    color: #182022 !important;
+    box-shadow: 0 0 0 4px rgba(123, 143, 138, 0.22) !important;
+}
+
+.form-select option {
+    background-color: #FAF8F5 !important;
+    color: #263336 !important;
+}
+
+/* 6. Tablas de Cristal */
+.table-responsive {
+    background: rgba(255, 255, 255, 0.5) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.78) !important;
+    box-shadow: 0 12px 32px rgba(38, 51, 54, 0.08) !important;
+}
+
+.table>thead th {
+    background: rgba(243, 239, 230, 0.75) !important;
+    backdrop-filter: blur(10px) !important;
+    color: #263336 !important;
+    border-bottom: 2px solid rgba(146, 166, 138, 0.65) !important;
+}
+
+.table>tbody>tr>td {
+    background: rgba(255, 255, 255, 0.35) !important;
+    color: #182022 !important;
+    border-color: rgba(123, 143, 138, 0.22) !important;
+}
+
+.table-hover>tbody>tr:hover>td {
+    background: rgba(245, 221, 157, 0.38) !important;
+}
+
+/* 7. Chat IA (Historial, Burbujas y Caja de Texto Cristalinos) */
+#chatList .chat-history-item {
+    background: rgba(255, 255, 255, 0.52) !important;
+    backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.75) !important;
+    color: #263336 !important;
+}
+
+#chatList .chat-history-item:hover {
+    background: rgba(255, 255, 255, 0.78) !important;
+}
+
+#chatList .chat-history-item.active {
+    background: rgba(188, 196, 153, 0.55) !important;
+    border-color: #506266 !important;
+    color: #182022 !important;
+    box-shadow: 0 4px 14px rgba(80, 98, 102, 0.12) !important;
+}
+
+.assistant-message {
+    background: linear-gradient(135deg,
+            rgba(255, 255, 255, 0.74) 0%,
+            rgba(250, 248, 245, 0.58) 100%) !important;
+    backdrop-filter: blur(16px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(160%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+    color: #182022 !important;
+    box-shadow: 0 10px 26px rgba(38, 51, 54, 0.08) !important;
+}
+
+.user-message {
+    background: linear-gradient(135deg,
+            rgba(80, 98, 102, 0.9) 0%,
+            rgba(38, 51, 54, 0.92) 100%) !important;
+    backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 10px 24px rgba(38, 51, 54, 0.2) !important;
+}
+
+.chat-input-wrapper {
+    background: rgba(255, 255, 255, 0.66) !important;
+    backdrop-filter: blur(18px) saturate(160%) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 12px 32px rgba(38, 51, 54, 0.12) !important;
+}
+
+/* 8. Modales con Cristal Esmerilado */
+.modal-content,
+.custom-dark-modal {
+    background: linear-gradient(145deg,
+            rgba(250, 248, 245, 0.82) 0%,
+            rgba(243, 239, 230, 0.72) 100%) !important;
+    backdrop-filter: blur(24px) saturate(170%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.85) !important;
+    box-shadow: 0 24px 55px rgba(38, 51, 54, 0.25) !important;
+    color: #263336 !important;
+}
+
+/* En móvil el menú lateral Offcanvas tiene un poco más de opacidad para no mezclarse con el texto de atrás */
+@media (max-width: 991.98px) {
+
+    aside:not(.chat-sidebar),
+    aside.chat-sidebar {
+        background: rgba(243, 239, 230, 0.86) !important;
+        backdrop-filter: blur(24px) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    }
+}
+
+/* ==========================================================================
+   SCROLL HORIZONTAL FLUIDO EN TABLAS (MÓVIL Y VENTANAS ESTRECHAS)
+   ========================================================================== */
+.table-responsive {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    -webkit-overflow-scrolling: touch !important;
+    /* Deslizamiento táctil suave en iOS/Android */
+    display: block !important;
+}
+
+.table-responsive>.table {
+    width: 100% !important;
+    min-width: 780px !important;
+    /* Fuerza el scroll horizontal antes de aplastar columnas */
+    margin-bottom: 0 !important;
+}
+
+/* Evitar que fechas, folios, montos o botones se partan en múltiples renglones */
+.table th,
+.table td {
+    white-space: nowrap !important;
+    vertical-align: middle !important;
+}
+
+/* Permitir que solo nombres largos o descripciones hagan salto de línea controlado si es necesario */
+.table td small {
+    white-space: normal !important;
+    min-width: 130px;
+}
+
+/* Estilizar la barra de desplazamiento horizontal de las tablas */
+.table-responsive::-webkit-scrollbar {
+    height: 7px !important;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background: rgba(243, 239, 230, 0.6) !important;
+    border-radius: 999px !important;
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background: rgba(123, 143, 138, 0.65) !important;
+    border-radius: 999px !important;
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #506266 !important;
 }
