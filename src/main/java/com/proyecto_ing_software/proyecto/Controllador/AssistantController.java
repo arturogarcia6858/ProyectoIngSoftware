@@ -131,7 +131,7 @@ public class AssistantController {
                                 .just(syncResponse != null ? syncResponse : "No se pudo obtener respuesta del modelo.");
                     } catch (Exception innerEx) {
                         innerEx.printStackTrace();
-                        System.out.println("ERROOOOOOR GEMINIIII: " + innerEx)
+                        log.error("Error Gemini:", e);
                         return Flux.just("Error al comunicar con el modelo de IA (" + request.model()
                                 + "). Verifica que el servicio esté activo.");
                     }
