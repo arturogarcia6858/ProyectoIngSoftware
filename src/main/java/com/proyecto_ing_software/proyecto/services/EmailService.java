@@ -17,7 +17,7 @@ public class EmailService {
     private JavaMailSender mailSender;
 
     public void enviarCorreoVerificacion(String paraEmail, String token) {
-        String urlVerificacion = "http://localhost:8081/api/auth/verificar?token=" + token;
+        String urlVerificacion = "https://proyectoingsoftware-production-63c69a0b.up.railway.app/api/auth/verificar?token=" + token;
 
         try {
             MimeMessage mensaje = mailSender.createMimeMessage();
@@ -88,7 +88,7 @@ public class EmailService {
                     + "</table>"
 
                     + "<div style='text-align: center; margin-top: 24px;'>"
-                    + "<a href='http://localhost:8081/login' style='display: inline-block; padding: 12px 26px; background-color: #506266; color: #F5DD9D; text-decoration: none; border-radius: 10px; font-weight: bold; font-size: 15px;'>Reservar en el Portal Oficial</a>"
+                    + "<a href='https://proyectoingsoftware-production-63c69a0b.up.railway.app/login' style='display: inline-block; padding: 12px 26px; background-color: #506266; color: #F5DD9D; text-decoration: none; border-radius: 10px; font-weight: bold; font-size: 15px;'>Reservar en el Portal Oficial</a>"
                     + "</div>"
 
                     + "<div style='text-align: center; margin-top: 25px; border-top: 1px solid rgba(123, 143, 138, 0.3); padding-top: 15px;'>"
@@ -209,7 +209,7 @@ public class EmailService {
     }
 
     public void enviarCorreoRecuperacion(String paraEmail, String token) {
-        String urlRecuperacion = "http://localhost:8081/reset-password?token=" + token;
+        String urlRecuperacion = "https://proyectoingsoftware-production-63c69a0b.up.railway.app/reset-password?token=" + token;
 
         System.out.println("Hola, cambiar contraseña \n");
 
