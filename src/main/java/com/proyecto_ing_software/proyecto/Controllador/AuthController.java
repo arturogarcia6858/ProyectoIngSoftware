@@ -89,7 +89,7 @@ public class AuthController {
             redirectAttributes.addFlashAttribute("exito", "Usuario registrado con éxito. Verifica tu cuenta");
             return "redirect:/login";
         } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
+            redirectAttributes.addFlashAttribute("error", "El correo ya está registrado");
             return "redirect:/registro/cliente";
         }
     }
