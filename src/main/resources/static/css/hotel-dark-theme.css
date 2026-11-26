@@ -277,8 +277,12 @@ aside:not(.chat-sidebar) {
     padding: 2rem !important;
     box-shadow: 0 18px 40px -15px rgba(80, 98, 102, 0.14) !important;
     width: 100%;
-    max-width: 1320px;
+    max-width: 100%;
     margin: 0 auto 1.5rem auto !important;
+}
+
+.form-card {
+    max-width: 1180px;
 }
 
 .panel-card {
@@ -2281,7 +2285,7 @@ aside:not(.chat-sidebar),
 .form-control,
 .form-select,
 .search-box-dark {
-    background: rgba(255, 255, 255, 0.62) !important;
+    background-color: rgba(255, 255, 255, 0.62) !important;
     backdrop-filter: blur(8px) !important;
     -webkit-backdrop-filter: blur(8px) !important;
     border: 1px solid rgba(123, 143, 138, 0.42) !important;
@@ -2300,7 +2304,7 @@ aside:not(.chat-sidebar),
 .form-control:focus,
 .form-select:focus,
 .search-box-dark:focus-within {
-    background: rgba(255, 255, 255, 0.88) !important;
+    background-color: rgba(255, 255, 255, 0.88) !important;
     border-color: #506266 !important;
     color: #182022 !important;
     box-shadow: 0 0 0 4px rgba(123, 143, 138, 0.22) !important;

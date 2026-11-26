@@ -136,7 +136,7 @@
       : esRecepcion
       ? "/recepcion/asistente/chat"
       :esGerencia
-      ?"/gerencia/asistente/chat/"
+      ?"/gerencia/asistente/chat"
       : "/cliente/asistente/chat";
   };
 

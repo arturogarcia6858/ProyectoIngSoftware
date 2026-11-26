@@ -34,6 +34,20 @@
         </aside>
 
         <main>
+          <style>
+            .ai-actions-container { margin-top: 16px; padding-top: 12px; border-top: 1px dashed rgba(80, 98, 102, 0.35); }
+            .ai-actions-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: #506266; margin-bottom: 8px; font-weight: 700; }
+            .ai-actions-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+            .ai-action-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 9px; font-size: 0.82rem; font-weight: 600; text-decoration: none !important; cursor: pointer; transition: all 0.2s ease; border: 1px solid transparent; }
+            .ai-action-btn-primary { background: #506266; color: #fdfdfd !important; border-color: #506266; }
+            .ai-action-btn-primary:hover { background: #3d4c4f; }
+            .ai-action-btn-gold { background: #263336; color: #f5dd9d !important; border-color: #d4b46a; }
+            .ai-action-btn-gold:hover { background: #182022; }
+            .ai-action-btn-outline { background: #182022; color: #f3efe6 !important; border-color: #506266; }
+            .ai-action-btn-outline:hover { background: #263336; color: #ffffff !important; }
+            .ai-action-btn-danger { background: #8c2d2d; color: #fdfdfd !important; border-color: #a83838; }
+          </style>
+          <div class="main-card">
           <div class="main-card">
             <div
               class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3"
@@ -729,19 +743,55 @@
       function descargarGraficaIA(canvasId, titulo) {
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
+
+        const cfg = window.__aiChartConfigs[canvasId] || {};
+        const tituloFinal = cfg.title || titulo || "Visualización Ejecutiva";
+        const subtituloFinal = cfg.subtitle || "";
+
+        // Escala proporcional para que el texto salga nítido en pantallas HiDPI/Retina
+        const dpr = canvas.clientWidth ? canvas.width / canvas.clientWidth : 1;
+        const padX = Math.round(24 * dpr);
+        const padY = Math.round(22 * dpr);
+        const headerHeight = Math.round((subtituloFinal ? 74 : 52) * dpr);
+
         const tempCanvas = document.createElement("canvas");
-        tempCanvas.width = canvas.width;
-        tempCanvas.height = canvas.height;
+        tempCanvas.width = canvas.width + padX * 2;
+        tempCanvas.height = canvas.height + headerHeight + padY * 2;
+
         const tCtx = tempCanvas.getContext("2d");
+
+        // Fondo oscuro igual al de .ai-chart-card
         tCtx.fillStyle = "#182022";
         tCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
-        tCtx.drawImage(canvas, 0, 0);
+
+        // Título principal
+        tCtx.fillStyle = "#FDFDFD";
+        tCtx.font = `700 ${Math.round(18 * dpr)}px 'Plus Jakarta Sans', system-ui, sans-serif`;
+        tCtx.textBaseline = "top";
+        tCtx.fillText(tituloFinal, padX, padY);
+
+        // Subtítulo (si existe)
+        if (subtituloFinal) {
+          tCtx.fillStyle = "#F5DD9D";
+          tCtx.font = `500 ${Math.round(13 * dpr)}px 'Plus Jakarta Sans', system-ui, sans-serif`;
+          tCtx.fillText(subtituloFinal, padX, padY + Math.round(26 * dpr));
+        }
+
+        // Línea divisoria sutil
+        const lineY = padY + headerHeight - Math.round(14 * dpr);
+        tCtx.strokeStyle = "rgba(123, 143, 138, 0.28)";
+        tCtx.lineWidth = Math.max(1, dpr);
+        tCtx.beginPath();
+        tCtx.moveTo(padX, lineY);
+        tCtx.lineTo(tempCanvas.width - padX, lineY);
+        tCtx.stroke();
+
+        // Gráfica original debajo del encabezado
+        tCtx.drawImage(canvas, padX, padY + headerHeight);
 
         const link = document.createElement("a");
         link.download =
-          (titulo || "grafica-hotel")
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, "-") + ".png";
+          tituloFinal.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".png";
         link.href = tempCanvas.toDataURL("image/png");
         link.click();
       }
@@ -798,7 +848,7 @@
         `;
         agregarChatALaLista(
           currentChatId,
-          "Nueva Conversación",
+          "Nueva conversación",
           obtenerFechaHoraActual(),
           true,
         );
@@ -812,6 +862,10 @@
       ) {
         const chatList = document.getElementById("chatList");
         const existente = document.getElementById(`chat-btn-${chatId}`);
+        const esNuevaConv = titulo === "Nueva conversación";
+        const estiloTitulo = esNuevaConv
+          ? "max-width: 92%;"
+          : "max-width: 82%;";
         if (existente) {
           document
             .querySelectorAll(".chat-history-item")
@@ -830,7 +884,7 @@
           "chat-history-item active text-start d-flex flex-column align-items-start position-relative";
         chatItem.innerHTML = `
           <div class="d-flex justify-content-between align-items-center w-100 pe-1">
-            <div class="text-truncate fw-semibold pe-2" style="max-width: 82%;">
+            <div class="text-truncate fw-semibold ${esNuevaConv ? "pe-1" : "pe-2"} chat-title-wrapper" style="${estiloTitulo}">
               <span class="chat-title-text">${escapeHtml(titulo)}</span>
             </div>
             <button class="delete-icon-btn" title="Eliminar chat" onclick="event.stopPropagation(); eliminarChat('${chatId}')">
@@ -907,9 +961,7 @@
             );
           });
 
-          if (conversaciones.length > 0) {
-            await seleccionarChat(conversaciones[0].conversationId);
-          }
+          crearNuevoChat();
         } catch (error) {
           console.error("Error al cargar el historial de chats:", error);
           crearNuevoChat();
@@ -1018,25 +1070,30 @@
         if (!currentChatId) crearNuevoChat();
 
         if (currentChatId) {
-          const shortId = currentChatId.substring(0, 8);
           const nuevoTituloVisual =
             promptText.length > 28
               ? promptText.substring(0, 28) + "..."
               : promptText;
 
-          // Escanea todos los elementos buscando el texto "Chat (e7355429...)" exacto y lo reemplaza en vivo
-          document
-            .querySelectorAll(".app-body aside *, .sidebar *")
-            .forEach((el) => {
-              el.childNodes.forEach((nodo) => {
-                if (
-                  nodo.nodeType === Node.TEXT_NODE &&
-                  nodo.nodeValue.includes("Chat (" + shortId)
-                ) {
-                  nodo.nodeValue = nuevoTituloVisual;
-                }
-              });
-            });
+          const itemActual = document.getElementById(
+            `chat-btn-${currentChatId}`,
+          );
+          if (itemActual) {
+            const titleSpan = itemActual.querySelector(".chat-title-text");
+            if (
+              titleSpan &&
+              (titleSpan.textContent === "Nueva conversación" ||
+                titleSpan.textContent.startsWith("Chat ("))
+            ) {
+              titleSpan.textContent = nuevoTituloVisual;
+              const titleWrapper = itemActual.querySelector(
+                ".chat-title-wrapper",
+              );
+              if (titleWrapper) {
+                titleWrapper.style.maxWidth = "82%";
+              }
+            }
+          }
         }
 
         if (chatContainer.querySelector(".text-center")) {
@@ -1222,7 +1279,32 @@
                   `<p class="small text-muted mt-2 mb-0"><em>[Respuesta detenida por el usuario]</em></p>`;
               }
             } else {
-              assistantDiv.innerHTML = `<strong>Asistente:</strong><br><em class="text-muted">Petición cancelada por el usuario.</em>`;
+              assistantDiv.innerHTML = `
+    <strong>Asistente:</strong><br>
+    <em class="text-muted">Petición cancelada por el usuario.</em>
+    <div class="mt-2">
+      <button type="button" class="ai-action-btn ai-action-btn-outline btn-reintentar-msg">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+          <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+          <path d="M21 3v5h-5"/>
+        </svg>
+        <span>Volver a intentar</span>
+      </button>
+    </div>
+  `;
+
+              const btnReintentar = assistantDiv.querySelector(
+                ".btn-reintentar-msg",
+              );
+              if (btnReintentar) {
+                btnReintentar.addEventListener("click", () => {
+                  if (isStreamingResponse) return;
+                  userDiv.remove();
+                  assistantDiv.remove();
+                  inputField.value = promptText;
+                  enviarMensajeStream();
+                });
+              }
             }
           } else {
             console.error(error);
@@ -1376,6 +1458,8 @@
             btnRegresarEl.setAttribute("href", "/recepcion/index");
           } else if (currentPath.indexOf("/gerencia") === 0) {
             btnRegresarEl.setAttribute("href", "/gerencia/dashboard");
+          } else if (currentPath.indexOf("/cliente") === 0) {
+            btnRegresarEl.setAttribute("href", "/cliente/index");
           }
         }
       } catch (e) {

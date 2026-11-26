@@ -585,11 +585,6 @@ public class ControllerGerente {
 
                 if (chatId == null || chatId.isEmpty()) {
                         chatId = UUID.randomUUID().toString();
-                        ConversacionUsuario nuevaConv = new ConversacionUsuario(
-                                        chatId,
-                                        usuario,
-                                        "Chat (" + chatId.substring(0, 8) + "...)");
-                        conversacionUsuarioRepository.save(nuevaConv);
                 } else {
                         boolean esSuyo = conversacionUsuarioRepository.existsByConversationIdAndUsuarioEmail(chatId,
                                         email);
