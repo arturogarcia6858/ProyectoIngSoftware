@@ -82,7 +82,8 @@
                 <input
                   type="date"
                   class="form-control"
-                  th:field="*{fechaLlegada}"
+                  name="fechaLlegada"
+                  th:value="${reservationForm.fechaLlegada != null ? #temporals.format(reservationForm.fechaLlegada, 'yyyy-MM-dd') : ''}"
                   id="fLlegada"
                   required
                   onchange="recalcularTotalRecep()"
@@ -93,7 +94,8 @@
                 <input
                   type="date"
                   class="form-control"
-                  th:field="*{fechaSalida}"
+                  name="fechaSalida"
+                  th:value="${reservationForm.fechaSalida != null ? #temporals.format(reservationForm.fechaSalida, 'yyyy-MM-dd') : ''}"
                   id="fSalida"
                   required
                   onchange="recalcularTotalRecep()"
@@ -311,6 +313,39 @@
               document.getElementById("fPendiente").value =
                 estatus === "Pagado" ? "0.00" : total.toFixed(2);
             };
+            (function configurarFechasRecep() {
+              const fLlegada = document.getElementById("fLlegada");
+              const fSalida = document.getElementById("fSalida");
+              if (!fLlegada || !fSalida) return;
+
+              const tzOffset = new Date().getTimezoneOffset() * 60000;
+              const today = new Date(Date.now() - tzOffset)
+                .toISOString()
+                .split("T")[0];
+              const tomorrow = new Date(Date.now() - tzOffset + 86400000)
+                .toISOString()
+                .split("T")[0];
+
+              fLlegada.setAttribute("min", today);
+              if (!fLlegada.value || fLlegada.value < today) {
+                fLlegada.value = today;
+              }
+
+              const actualizarMinSalida = () => {
+                const base = new Date(fLlegada.value + "T00:00:00");
+                const minSalida = new Date(base.getTime() + 86400000)
+                  .toISOString()
+                  .split("T")[0];
+                fSalida.setAttribute("min", minSalida);
+                if (!fSalida.value || fSalida.value <= fLlegada.value) {
+                  fSalida.value = minSalida;
+                }
+                window.recalcularTotalRecep();
+              };
+
+              fLlegada.addEventListener("change", actualizarMinSalida);
+              actualizarMinSalida();
+            })();
           </script>
         </main>
       </div>

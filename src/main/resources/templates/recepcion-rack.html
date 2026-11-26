@@ -48,9 +48,13 @@
               method="get"
               class="filter-card row g-3 align-items-end"
             >
-              <div class="col-md-5">
+              <div class="col-md-6">
                 <label class="form-label">Sucursal</label>
-                <select name="idHotel" class="form-select">
+                <select
+                  name="idHotel"
+                  class="form-select"
+                  onchange="this.form.requestSubmit()"
+                >
                   <option value="">Todas las sucursales</option>
                   <option
                     th:each="h : ${hoteles}"
@@ -60,9 +64,13 @@
                   ></option>
                 </select>
               </div>
-              <div class="col-md-4">
+              <div class="col-md-6">
                 <label class="form-label">Estado Físico</label>
-                <select name="estado" class="form-select">
+                <select
+                  name="estado"
+                  class="form-select"
+                  onchange="this.form.requestSubmit()"
+                >
                   <option value="">Todos los estados</option>
                   <option
                     value="Disponible"
@@ -89,16 +97,6 @@
                     Mantenimiento
                   </option>
                 </select>
-              </div>
-              <div class="col-md-3 d-flex gap-2">
-                <button type="submit" class="btn btn-primary w-100">
-                  Filtrar
-                </button>
-                <a
-                  th:href="@{/recepcion/rack}"
-                  class="btn btn-outline-secondary"
-                  >Limpiar</a
-                >
               </div>
             </form>
 

@@ -300,11 +300,6 @@ public class ClienteController {
 
         if (chatId == null || chatId.isEmpty()) {
             chatId = UUID.randomUUID().toString();
-            ConversacionUsuario nuevaConv = new ConversacionUsuario(
-                    chatId,
-                    usuario,
-                    "Chat (" + chatId.substring(0, 8) + "...)");
-            conversacionUsuarioRepository.save(nuevaConv);
         } else {
             boolean esSuyo = conversacionUsuarioRepository.existsByConversationIdAndUsuarioEmail(chatId, email);
             if (!esSuyo) {
@@ -317,7 +312,8 @@ public class ClienteController {
 
         model.addAttribute("chatIdActual", chatId);
         model.addAttribute("conversaciones", misConversaciones);
+        model.addAttribute("urlRegreso", "/cliente/index");
 
-        return "asistente-cliente";
+        return "asistente";
     }
 }
