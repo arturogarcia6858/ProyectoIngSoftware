@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -80,8 +82,18 @@ public class ControllerAdmin {
     }
 
     @GetMapping("/administracion/index")
-    public String index(Model model) {
-        model.addAttribute("reservations", reservacionRepo.findAll());
+    public String index(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "15") int size,
+            @RequestParam(required = false) String q,
+            Model model) {
+
+        String filtro = (q != null) ? q.trim() : "";
+        Page<Reservacion> pagina = reservacionRepo.buscarPaginadas(filtro, PageRequest.of(page, size));
+
+        model.addAttribute("reservations", pagina.getContent());
+        model.addAttribute("pagina", pagina);
+        model.addAttribute("q", filtro);
         return "index";
     }
 

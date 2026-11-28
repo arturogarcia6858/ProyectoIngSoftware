@@ -36,8 +36,12 @@
               </div>
             </div>
 
-            <!-- Buscador Oscuro sin recuadro blanco -->
-            <div class="row mb-3">
+            <!-- Buscador paginado en servidor -->
+            <form
+              th:action="@{/administracion/index}"
+              method="get"
+              class="row mb-3 g-2 align-items-center"
+            >
               <div class="col-12 col-md-6 col-lg-4">
                 <div class="search-box-dark">
                   <svg
@@ -55,11 +59,25 @@
                   <input
                     type="text"
                     id="searchInput"
-                    placeholder="Buscar por folio, huésped, habitación..."
+                    name="q"
+                    th:value="${q}"
+                    placeholder="Buscar folio, huésped, hotel, estatus..."
                   />
                 </div>
               </div>
-            </div>
+              <div class="col-auto d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm px-3">
+                  Buscar
+                </button>
+                <a
+                  th:if="${q != null and !#strings.isEmpty(q)}"
+                  th:href="@{/administracion/index}"
+                  class="btn btn-outline-secondary btn-sm px-3"
+                >
+                  Limpiar
+                </a>
+              </div>
+            </form>
 
             <div class="table-responsive">
               <table
@@ -223,29 +241,47 @@
                 </tbody>
               </table>
             </div>
+            <!-- Controles de Paginación -->
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2"
+              th:if="${pagina != null and pagina.totalPages > 0}"
+            >
+              <small class="text-muted">
+                Mostrando página
+                <strong th:text="${pagina.number + 1}">1</strong> de
+                <strong th:text="${pagina.totalPages}">1</strong>
+                (<span th:text="${pagina.totalElements}">0</span> reservaciones)
+              </small>
+
+              <div class="d-flex align-items-center gap-1">
+                <a
+                  class="btn btn-sm btn-outline-secondary"
+                  th:classappend="${pagina.first ? 'disabled' : ''}"
+                  th:href="@{/administracion/index(page=${pagina.number - 1}, q=${q})}"
+                >
+                  ← Anterior
+                </a>
+
+                <span
+                  class="btn btn-sm btn-primary disabled"
+                  th:text="${pagina.number + 1}"
+                  >1</span
+                >
+
+                <a
+                  class="btn btn-sm btn-outline-secondary"
+                  th:classappend="${pagina.last ? 'disabled' : ''}"
+                  th:href="@{/administracion/index(page=${pagina.number + 1}, q=${q})}"
+                >
+                  Siguiente →
+                </a>
+              </div>
+            </div>
           </div>
         </main>
       </div>
     </div>
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
-    <script>
-      (function () {
-        const searchInput = document.getElementById("searchInput");
-        if (!searchInput) return;
-        searchInput.addEventListener("keyup", function () {
-          const filterText = this.value.toLowerCase();
-          document
-            .querySelectorAll("#reservationsTable tbody tr.data-row")
-            .forEach((row) => {
-              row.style.display = row.textContent
-                .toLowerCase()
-                .includes(filterText)
-                ? ""
-                : "none";
-            });
-        });
-      })();
-    </script>
   </body>
 </html>

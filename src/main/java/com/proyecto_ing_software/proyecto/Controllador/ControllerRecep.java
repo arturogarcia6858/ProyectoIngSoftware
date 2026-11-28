@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -416,11 +418,20 @@ public class ControllerRecep {
         return "recepcion-disponibilidad";
     }
 
-    // VISTA 4: DIRECTORIO GENERAL DE RESERVACIONES Y WALK-IN
     @GetMapping("/recepcion/reservaciones")
-    public String listarReservacionesRecepcion(Model model, Authentication auth) {
+    public String listarReservacionesRecepcion(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "15") int size,
+            @RequestParam(required = false) String q,
+            Model model,
+            Authentication auth) {
         cargarUsuarioEnModelo(auth, model);
-        model.addAttribute("reservations", reservacionRepo.findAllConDetalles());
+        String filtro = (q != null) ? q.trim() : "";
+        Page<Reservacion> pagina = reservacionRepo.buscarPaginadas(filtro, PageRequest.of(page, size));
+
+        model.addAttribute("reservations", pagina.getContent());
+        model.addAttribute("pagina", pagina);
+        model.addAttribute("q", filtro);
         return "recepcion-reservaciones";
     }
 

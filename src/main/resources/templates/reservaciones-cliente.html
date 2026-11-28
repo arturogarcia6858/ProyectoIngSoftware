@@ -76,7 +76,7 @@
                   <div class="kpi-label">Reservaciones Totales</div>
                   <div
                     class="kpi-value"
-                    th:text="${reservaciones != null ? reservaciones.size() : 0}"
+                    th:text="${pagina != null ? pagina.totalElements : 0}"
                   >
                     0
                   </div>
@@ -149,7 +149,11 @@
             </div>
 
             <!-- Buscador Oscuro -->
-            <div class="row mb-3">
+            <form
+              th:action="@{/cliente/reservaciones}"
+              method="get"
+              class="row mb-3 g-2 align-items-center"
+            >
               <div class="col-12 col-md-6 col-lg-4">
                 <div class="search-box-dark">
                   <svg
@@ -167,11 +171,25 @@
                   <input
                     type="text"
                     id="clienteSearchInput"
+                    name="q"
+                    th:value="${q}"
                     placeholder="Buscar por folio, hotel, habitación..."
                   />
                 </div>
               </div>
-            </div>
+              <div class="col-auto d-flex gap-2">
+                <button type="submit" class="btn btn-primary btn-sm px-3">
+                  Buscar
+                </button>
+                <a
+                  th:if="${q != null and !#strings.isEmpty(q)}"
+                  th:href="@{/cliente/reservaciones}"
+                  class="btn btn-outline-secondary btn-sm px-3"
+                >
+                  Limpiar
+                </a>
+              </div>
+            </form>
 
             <div class="table-responsive">
               <table class="table table-hover align-middle" id="dataTable">
@@ -357,30 +375,44 @@
                 </tbody>
               </table>
             </div>
+            <div
+              class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2"
+              th:if="${pagina != null and pagina.totalPages > 0}"
+            >
+              <small class="text-muted">
+                Mostrando página
+                <strong th:text="${pagina.number + 1}">1</strong> de
+                <strong th:text="${pagina.totalPages}">1</strong>
+                (<span th:text="${pagina.totalElements}">0</span> reservaciones)
+              </small>
+
+              <div class="d-flex align-items-center gap-1">
+                <a
+                  class="btn btn-sm btn-outline-secondary"
+                  th:classappend="${pagina.first ? 'disabled' : ''}"
+                  th:href="@{/cliente/reservaciones(page=${pagina.number - 1}, q=${q})}"
+                >
+                  ← Anterior
+                </a>
+                <span
+                  class="btn btn-sm btn-primary disabled"
+                  th:text="${pagina.number + 1}"
+                  >1</span
+                >
+                <a
+                  class="btn btn-sm btn-outline-secondary"
+                  th:classappend="${pagina.last ? 'disabled' : ''}"
+                  th:href="@{/cliente/reservaciones(page=${pagina.number + 1}, q=${q})}"
+                >
+                  Siguiente →
+                </a>
+              </div>
+            </div>
           </div>
         </main>
       </div>
     </div>
 
     <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
-    <script>
-      (function () {
-        const input = document.getElementById("clienteSearchInput");
-        if (input) {
-          input.addEventListener("keyup", function () {
-            const filter = this.value.toLowerCase();
-            document
-              .querySelectorAll("#dataTable tbody tr.data-row")
-              .forEach((row) => {
-                row.style.display = row.textContent
-                  .toLowerCase()
-                  .includes(filter)
-                  ? ""
-                  : "none";
-              });
-          });
-        }
-      })();
-    </script>
   </body>
 </html>
