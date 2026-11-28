@@ -59,7 +59,7 @@ public class SecurityConfig {
                                     .anyMatch(a -> a.getAuthority().equals("ROLE_GERENTE"));
 
                             if (esAdmin) {
-                                response.sendRedirect("/administracion/index");
+                                response.sendRedirect("/administracion/reservacion");
                             } else if (esRecepcionistaMostrador) {
                                 response.sendRedirect("/recepcion/index");
                             } else if (esGerente) {
