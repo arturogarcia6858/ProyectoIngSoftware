@@ -38,7 +38,8 @@ public class EmailService {
         }
 
         public void enviarCorreoVerificacion(String paraEmail, String token) {
-                String urlVerificacion = "http://192.168.137.23:8080/api/auth/verificar?token=" + token;
+                String urlVerificacion = "https://proyectoingsoftware-production-63c69a0b.up.railway.app/api/auth/verificar?token="
+                                + token;
 
                 String contenidoHtml = "<div style='font-family: Arial, sans-serif; color: #263336; text-align: center; padding: 20px;'>"
                                 + "<h2 style='color: #506266;'>¡Bienvenido a POSADAS DEL SOL!</h2>"
@@ -88,7 +89,7 @@ public class EmailService {
                                 + "</table>"
 
                                 + "<div style='text-align: center; margin-top: 24px;'>"
-                                + "<a href='http://192.168.137.23:8080/login' style='display: inline-block; padding: 12px 26px; background-color: #506266; color: #F5DD9D; text-decoration: none; border-radius: 10px; font-weight: bold; font-size: 15px;'>Reservar en el Portal Oficial</a>"
+                                + "<a href='https://proyectoingsoftware-production-63c69a0b.up.railway.app/login' style='display: inline-block; padding: 12px 26px; background-color: #506266; color: #F5DD9D; text-decoration: none; border-radius: 10px; font-weight: bold; font-size: 15px;'>Reservar en el Portal Oficial</a>"
                                 + "</div>"
 
                                 + "<div style='text-align: center; margin-top: 25px; border-top: 1px solid rgba(123, 143, 138, 0.3); padding-top: 15px;'>"
@@ -179,7 +180,8 @@ public class EmailService {
         }
 
         public void enviarCorreoRecuperacion(String paraEmail, String token) {
-                String urlRecuperacion = "http://192.168.137.23:8080/reset-password?token=" + token;
+                String urlRecuperacion = "https://proyectoingsoftware-production-63c69a0b.up.railway.app/reset-password?token="
+                                + token;
 
                 String contenidoHtml = "<div style='font-family: Arial, sans-serif; color: #263336; text-align: center; padding: 20px;'>"
                                 + "<h2 style='color: #506266;'>Recuperación de Contraseña</h2>"
