@@ -441,11 +441,11 @@ public class AssistantController {
 
                 List<Map<String, Object>> mensajes;
                 try {
-                        String sql = "SELECT content, type FROM spring_ai_chat_memory WHERE conversation_id = ? ORDER BY timestamp ASC";
+                        String sql = "SELECT content, type FROM SPRING_AI_CHAT_MEMORY WHERE conversation_id = ? ORDER BY timestamp ASC";
                         mensajes = jdbcTemplate.queryForList(sql, chatId);
                 } catch (Exception e) {
                         // Fallback por si la tabla no tiene columna timestamp o sequence_id
-                        String sqlFallback = "SELECT content, type FROM spring_ai_chat_memory WHERE conversation_id = ?";
+                        String sqlFallback = "SELECT content, type FROM SPRING_AI_CHAT_MEMORY WHERE conversation_id = ?";
                         mensajes = jdbcTemplate.queryForList(sqlFallback, chatId);
                 }
 
@@ -475,7 +475,7 @@ public class AssistantController {
                         return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
                 }
 
-                jdbcTemplate.update("DELETE FROM spring_ai_chat_memory WHERE conversation_id = ?", chatId);
+                jdbcTemplate.update("DELETE FROM SPRING_AI_CHAT_MEMORY WHERE conversation_id = ?", chatId);
                 conversacionUsuarioRepository.deleteById(chatId);
 
                 return ResponseEntity.ok().build();

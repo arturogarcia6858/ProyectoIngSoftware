@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -89,14 +90,27 @@ public class AuthController {
             redirectAttributes.addFlashAttribute("exito", "Usuario registrado con éxito. Verifica tu cuenta");
             return "redirect:/login";
         } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("error", "El correo ya está registrado");
+            redirectAttributes.addFlashAttribute("errorRegistro", "El correo ya está registrado");
             return "redirect:/registro/cliente";
         }
     }
 
     @GetMapping("/verificar")
-    public ResponseEntity<String> verificar(@RequestParam String token) {
-        return ResponseEntity.ok(authService.verificarCuenta(token));
+    public String verificar(@RequestParam(required = false) String token, Model model) {
+        if (token == null || token.isBlank()) {
+            model.addAttribute("verificado", false);
+            model.addAttribute("mensaje", "El enlace de verificación no es válido.");
+            return "cuenta-verificada";
+        }
+        try {
+            String mensaje = authService.verificarCuenta(token);
+            model.addAttribute("verificado", true);
+            model.addAttribute("mensaje", mensaje);
+        } catch (RuntimeException e) {
+            model.addAttribute("verificado", false);
+            model.addAttribute("mensaje", "El enlace de verificación es inválido o ya fue utilizado.");
+        }
+        return "cuenta-verificada";
     }
 
     @PostMapping("/login")

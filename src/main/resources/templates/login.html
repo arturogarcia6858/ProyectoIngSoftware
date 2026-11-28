@@ -1283,6 +1283,11 @@
           <p class="text-center text-light small mb-4">
             Crea tu cuenta para gestionar tus reservaciones
           </p>
+          <div
+            th:if="${errorRegistro}"
+            class="alert alert-danger text-center py-2 fs-6 mb-3"
+            th:text="${errorRegistro}"
+          ></div>
 
           <form
             th:action="@{/api/auth/register}"

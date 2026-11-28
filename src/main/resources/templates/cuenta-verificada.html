@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Verificación de Cuenta - POSADAS DEL SOL Hotels</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}" />
+    <link rel="stylesheet" th:href="@{/css/hotel-dark-theme.css}" />
+  </head>
+  <body class="public-portal-body">
+    <div class="blob-container">
+      <div class="bg-blob blob-1"></div>
+      <div class="bg-blob blob-2"></div>
+      <div class="bg-blob blob-3"></div>
+      <div class="bg-blob blob-4"></div>
+    </div>
+
+    <div
+      class="container d-flex align-items-center justify-content-center"
+      style="min-height: 100vh; padding: 24px"
+    >
+      <div class="login-glass-card p-4 p-md-5 text-center">
+        <!-- Ícono dinámico según el resultado -->
+        <div
+          class="login-avatar-container mb-4"
+          th:style="${verificado ? 'background: #506266; color: #F5DD9D;' : 'background: #991b1b; color: #ffffff;'}"
+        >
+          <!-- Check de éxito -->
+          <svg
+            th:if="${verificado}"
+            xmlns="http://www.w3.org/2000/svg"
+            width="34"
+            height="34"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+
+          <!-- X de error -->
+          <svg
+            th:unless="${verificado}"
+            xmlns="http://www.w3.org/2000/svg"
+            width="34"
+            height="34"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </div>
+
+        <span
+          class="badge mb-3"
+          th:classappend="${verificado ? 'bg-success-subtle' : 'bg-danger-subtle'}"
+          th:text="${verificado ? 'Cuenta Activada' : 'Enlace Inválido'}"
+        ></span>
+
+        <h3
+          class="fw-bold mb-2"
+          th:text="${verificado ? '¡Bienvenido a POSADAS DEL SOL!' : 'No se pudo verificar tu cuenta'}"
+        ></h3>
+
+        <p class="small text-muted mb-4" th:text="${mensaje}"></p>
+
+        <div class="d-grid gap-2">
+          <a
+            th:href="@{/login}"
+            class="btn btn-login-custom py-3 fw-bold text-uppercase text-decoration-none"
+          >
+            Ir a Iniciar Sesión
+          </a>
+          <a
+            th:href="@{/inicio}"
+            class="btn btn-outline-secondary py-2 fw-semibold"
+          >
+            Explorar Hoteles
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
+  </body>
+</html>
